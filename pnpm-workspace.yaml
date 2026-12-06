@@ -1,0 +1,6 @@
+# pnpm 11 requires explicit opt-in for dependency build scripts (supply-chain hardening).
+allowBuilds:
+  esbuild: true # native binary used by drizzle-kit and Vite
+  supabase: true # downloads the Supabase CLI binary for local development
+  sharp: false
+  unrs-resolver: false
