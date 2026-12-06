@@ -168,11 +168,60 @@ Out (later milestones):
    Mercantil, RGSEAA number, legal text)?
 4. Wholesale prices: shown with or without VAT (question 1 above)?
 
+### Configuration model approved before Milestone 4 (2026-12-06) — [ADR-0019](docs/architecture/ADR/ADR-0019-configuration-model-weights-documents-presentation.md)
+**Confirmed architectural decisions:**
+- **Weights:**
+  - nominal weight belongs to the product format, actual weight to the
+    delivery-note line;
+  - the two are always independent and never overwrite each other or the
+    ordered quantity;
+  - configuration is per format, and the sale type is derived.
+- **Pricing bases documented:** ordered quantity, delivered quantity or
+  actual weight, with examples. None is implemented. A nominal weight does
+  not imply billing by actual weight.
+- **VAT presentation:**
+  - company setting, default net + VAT separately (the current behaviour);
+  - presentation only, never calculations;
+  - no customer-specific setting in the MVP.
+- **Company settings:** typed columns, including optional Registro
+  Mercantil, RGSEAA and legal text.
+- **Delivery notes:**
+  - company default, chosen per note at issue;
+  - immutable once issued; corrections by void (reason) and reissue;
+  - prices always stored.
+- **History:**
+  - orders keep their checkout prices, VAT and amounts;
+  - notes keep their own snapshot;
+  - configuration changes never rewrite history.
+
+**Pending manufacturer confirmation** (supersedes the list above):
+1. Pricing basis for variable weight: ordered quantity, delivered quantity
+   or actual weight? The same for every product?
+2. Which products are sold by weight, which are packages with a nominal
+   weight (and what weight), and which are fixed units?
+3. Is there a permitted weight tolerance?
+4. Should customers see the delivered quantities, actual weights and
+   amounts?
+5. Recargo de equivalencia: needed? where? which rates?
+6. Which legal or sanitary data do delivery notes need (Registro Mercantil,
+   RGSEAA, legal text)?
+7. Wholesale prices with or without VAT? This sets the default display
+   mode.
+8. Delivery notes valued or non-valued by default?
+
 **Affected future milestones:**
 - **M4:**
-  - company data screen and `COMPANY_DATA_INCOMPLETE` check;
-  - delivered quantity per delivery-note line;
-  - the valued-note amount basis waits for answer 1.
+  - company settings, including the optional legal fields, price display
+    mode and valued default;
+  - nominal weight on formats and order items;
+  - delivered quantity, actual weight and unit price on note lines;
+  - per-note valued choice;
+  - void and reissue.
+  The valued line amount waits for answer 1.
+- **Not in M4:**
+  - recargo de equivalencia;
+  - weight tolerance;
+  - customer-specific presentation and valued defaults.
 - **M5:** staging environment and demo profile on staging.
 - **Later:** recargo de equivalencia, only if confirmed.
 
