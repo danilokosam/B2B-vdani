@@ -116,10 +116,14 @@ ARCHITECTURE.md · DATABASE.md · SECURITY.md · TESTING.md · DECISIONS.md
 - Docker Desktop must be running for `pnpm db:start`, integration and E2E tests.
 - The repository should live **outside OneDrive** (sync conflicts with
   `node_modules`/`.next`).
+- Hosted environments (M5): staging and production with separate Supabase
+  projects and env variables; never use production data for testing (ADR-0018).
 
 ## 11. Current status
 - **Current milestone:** Milestone 3 — Cart and ordering. Status: completed,
   **awaiting product-owner review**. Milestones 0, 1 and 2: approved
   (2026-12-06). Next: Milestone 4 (do not start without approval).
 - CI starts local Supabase with Storage (product images, ADR-0016).
-- Open business questions: see MILESTONE.md § Open questions.
+- Business decisions of 2026-12-06 recorded in ADR-0018 and DECISIONS.md;
+  questions pending manufacturer confirmation: MILESTONE.md. Do not
+  implement unconfirmed rules.

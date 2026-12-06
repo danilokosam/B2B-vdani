@@ -41,7 +41,10 @@ pnpm check               # typecheck + lint + unit tests + build
   instructions instead of timing out.
 - Integration test files run sequentially; each test creates and cleans its own
   data (unique UUIDs, throwaway schemas).
-- Never run tests against production data.
+- Never run tests against production data. Destructive suites run only
+  against local Supabase (developer machine, CI). Staging (M5) gets only
+  non-destructive smoke checks; nothing runs against production
+  (ADR-0018 §4).
 
 ## 4. Test data and fixtures
 - Milestone 0: probes create their own schema (`rls_probe`) and drop it.
