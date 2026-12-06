@@ -10,6 +10,7 @@ import type {
   CatalogRow,
   FormatData,
   NewProductImage,
+  OrderableFormatInfo,
   PriceableFormat,
   ProductData,
   ProductDetail,
@@ -254,6 +255,33 @@ export class DrizzleCatalogRepository implements CatalogRepository {
         .innerJoin(products, eq(products.id, productFormats.productId))
         .where(and(isNull(productFormats.archivedAt), isNull(products.archivedAt)))
         .orderBy(asc(products.name), asc(productFormats.sortOrder), asc(productFormats.name)),
+    );
+  }
+
+  async findOrderableFormats(actor: Actor, formatIds: readonly string[]): Promise<ReadonlyMap<string, OrderableFormatInfo>> {
+    if (formatIds.length === 0) return new Map();
+    const rows = await withUserContext(this.db, actor, (tx) =>
+      tx
+        .select({
+          formatId: productFormats.id,
+          productId: products.id,
+          productName: products.name,
+          sku: products.sku,
+          formatName: productFormats.name,
+          unit: productFormats.unit,
+          decimals: productFormats.decimals,
+          minimumMilli: productFormats.minQuantityMilli,
+          stepMilli: productFormats.stepMilli,
+          vatRateBp: products.vatRateBp,
+          productAvailable: products.isAvailable,
+          formatAvailable: productFormats.isAvailable,
+        })
+        .from(productFormats)
+        .innerJoin(products, eq(products.id, productFormats.productId))
+        .where(and(inArray(productFormats.id, [...formatIds]), isNull(productFormats.archivedAt), isNull(products.archivedAt))),
+    );
+    return new Map(
+      rows.map(({ productAvailable, formatAvailable, ...row }) => [row.formatId, { ...row, orderable: productAvailable && formatAvailable }]),
     );
   }
 

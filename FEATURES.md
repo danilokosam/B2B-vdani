@@ -45,8 +45,17 @@ Statuses: NOT STARTED · IN PROGRESS · COMPLETED · BLOCKED
 | Server-side resolution | COMPLETED | Customer's list resolved in the database (only while ACTIVE); net price, VAT rate and VAT-inclusive price shown; RLS limits customers to their own list |
 
 ## Module D — Cart and ordering (M3)
-| Cart · delivery-date policy · transactional order creation · history · repeat last order · customer cancel while PENDING | NOT STARTED |
-|---|---|
+| Feature | Status | Acceptance criteria (summary) |
+|---|---|---|
+| Cart (`/carrito`, add from `/catalogo`) | COMPLETED | Active customers only; stored per customer; no prices stored; quantities validated by the format rule (minimum, increment, decimals); add sums, update replaces, remove; ≤ 200 lines; lines no longer orderable flagged |
+| Delivery-date policy | COMPLETED | Weekdays, cutoff, lead days, horizon and blackout dates from configuration, in the business time zone; server offers and re-validates the date |
+| Delivery settings (`/admin/ajustes`) | COMPLETED | Admin edits weekdays, cutoff, lead days, horizon, minimum order (net); adds/removes blackout dates; invented starting values |
+| Order placement | COMPLETED | One transaction: cart version check (double submission), number `PED-YYYY-NNNNNN`, snapshots (customer, address, items, prices, VAT), totals per ADR-0007, history, cart emptied; minimum order; client prices ignored |
+| Order history (`/pedidos`, `/pedidos/[id]`) | COMPLETED | Own orders only (another customer gets 404); items, VAT breakdown, totals, delivery data, status history |
+| Repeat order | COMPLETED | Adds items to the cart with current prices; skips and reports items no longer orderable |
+| Customer cancellation | COMPLETED | Only while PENDING; optional reason; history row; concurrent change detected |
+| Status transitions (ADR-0010) | COMPLETED (use case) | Transition table and admin use case tested; admin UI in M4 |
+| Admin: customer's orders | COMPLETED | Read-only list on `/admin/clientes/[id]` |
 
 ## Module E — Order administration (M4)
 | Dashboard + filters · order detail · status updates · status history | NOT STARTED |

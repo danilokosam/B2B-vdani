@@ -43,7 +43,11 @@ async function AccountContent() {
               <Link href="/catalogo" className="underline underline-offset-4">
                 catálogo con tus precios
               </Link>
-              . Los pedidos online llegarán muy pronto.
+              , hacer pedidos y ver{" "}
+              <Link href="/pedidos" className="underline underline-offset-4">
+                tus pedidos
+              </Link>
+              .
             </AlertDescription>
           </Alert>
         ) : null}

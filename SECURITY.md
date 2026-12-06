@@ -44,8 +44,10 @@ ADR-0006 (error handling), ADR-0015 (registration, provisioning, sessions).
   connections, after rollback, or under concurrency
   (`tests/integration/db/rls-context.int.test.ts`).
 - Privileged work: `withPrivilegedTransaction`, only for system operations
-  (public registration, counters, notification bookkeeping). Every new call
-  site requires review.
+  (public registration, notification bookkeeping). Every new call site
+  requires review. Order placement runs under the customer's RLS context;
+  document numbers come from the narrow `SECURITY DEFINER` function
+  `app.next_document_number()`.
 - **Supabase Data API does not expose `public`** (`supabase/config.jsonc`
   `api.schemas`, `auto_expose_new_tables: false`). The same must be configured
   in each hosted project (Dashboard → API settings) — see checklist below.
@@ -69,6 +71,11 @@ ADR-0006 (error handling), ADR-0015 (registration, provisioning, sessions).
 - Prices and totals are computed on the server from the customer's price list.
   The customer's list is resolved in the database (`app.current_price_list_id()`),
   never taken from the request.
+- Orders (M3): the browser sends only format ids, quantities, the chosen
+  date, notes and the cart version. Prices, line nets, VAT, totals, order
+  number and status are computed on the server; the delivery date is
+  re-validated against the configured rules (ADR-0017).
+- Order snapshots cannot be rewritten in the database by any role (trigger).
 
 ## 5. Secrets management
 - Secrets only in environment variables (`.env.local` locally, Vercel env in
@@ -100,7 +107,8 @@ ADR-0006 (error handling), ADR-0015 (registration, provisioning, sessions).
 | Authorization of every use case | Unit tests per use case (`*.test.ts` in each module) |
 | Auth admin adapter against local Auth | `tests/integration/identity/supabase-auth-admin.int.test.ts` |
 | E2E: pending customer and anonymous users cannot open admin/private pages | `tests/e2e/customer-onboarding.spec.ts` |
-| E2E: customer cannot open another customer's order URL | Milestone 3 |
+| Orders/cart RLS: isolation, PENDING-only inserts, frozen snapshots, insert-only items/history, numbering function, settings, anon | `tests/integration/orders/rls-orders.int.test.ts` |
+| E2E: customer cannot open another customer's order URL (404) | `tests/e2e/ordering.spec.ts` |
 
 ## 8. Hosted environment checklist (Milestone 5)
 - [ ] Data API: remove `public` from exposed schemas; disable auto-expose.

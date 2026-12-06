@@ -15,13 +15,16 @@ const ADMIN_NAV: readonly NavItem[] = [
   { href: "/admin/clientes", label: "Clientes" },
   { href: "/admin/productos", label: "Productos" },
   { href: "/admin/tarifas", label: "Tarifas" },
+  { href: "/admin/ajustes", label: "Ajustes" },
 ];
 
 /** Navigation follows the session: the catalog link appears only for active customers. */
 function navFor(session: Session): readonly NavItem[] {
   if (session.role === "ADMIN") return ADMIN_NAV;
   const items: NavItem[] = [{ href: "/cuenta", label: "Mi cuenta" }];
-  if (session.customer?.status === "ACTIVE") items.push({ href: "/catalogo", label: "Catálogo" });
+  if (session.customer?.status === "ACTIVE") {
+    items.push({ href: "/catalogo", label: "Catálogo" }, { href: "/carrito", label: "Carrito" }, { href: "/pedidos", label: "Mis pedidos" });
+  }
   items.push({ href: "/cuenta/perfil", label: "Mi perfil" });
   return items;
 }

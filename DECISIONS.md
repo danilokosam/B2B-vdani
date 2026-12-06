@@ -21,3 +21,4 @@ accepted ADR: create a new one that supersedes it and update this index.
 | [0014](docs/architecture/ADR/ADR-0014-testing-strategy.md) | Test pyramid: Vitest projects, local Supabase, Playwright | Accepted | 2026-12-06 |
 | [0015](docs/architecture/ADR/ADR-0015-registration-provisioning-and-sessions.md) | Registration, account provisioning, server-only sessions, cross-module FKs | Accepted | 2026-12-06 |
 | [0016](docs/architecture/ADR/ADR-0016-catalog-pricing-and-images.md) | Catalog/pricing ownership, price display, private product images, archive | Accepted | 2026-12-06 |
+| [0017](docs/architecture/ADR/ADR-0017-cart-ordering-and-delivery-rules.md) | Cart, atomic order placement, numbering, delivery rules as data | Accepted | 2026-12-06 |

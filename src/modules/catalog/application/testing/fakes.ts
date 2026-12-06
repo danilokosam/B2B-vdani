@@ -12,6 +12,7 @@ import type {
   FileStorage,
   FormatData,
   NewProductImage,
+  OrderableFormatInfo,
   PriceableFormat,
   ProductData,
   ProductDetail,
@@ -109,6 +110,29 @@ export class FakeCatalogRepository implements CatalogRepository {
         isAvailable: f.isAvailable,
       };
     });
+  }
+
+  async findOrderableFormats(_actor: Actor, formatIds: readonly string[]): Promise<ReadonlyMap<string, OrderableFormatInfo>> {
+    const found = new Map<string, OrderableFormatInfo>();
+    for (const id of formatIds) {
+      const format = this.formats.get(id);
+      const product = format ? this.products.get(format.productId) : undefined;
+      if (!format || !product || format.archivedAt || product.archivedAt) continue;
+      found.set(id, {
+        formatId: id,
+        productId: product.id,
+        productName: product.name,
+        sku: product.sku,
+        formatName: format.name,
+        unit: format.unit,
+        decimals: format.decimals,
+        minimumMilli: format.minimumMilli,
+        stepMilli: format.stepMilli,
+        vatRateBp: product.vatRateBp,
+        orderable: product.isAvailable && format.isAvailable,
+      });
+    }
+    return found;
   }
 
   private skuTaken(sku: string, exceptId?: string): boolean {

@@ -54,8 +54,8 @@ export async function registerCustomer(page: Page, customer: TestCustomer): Prom
 
 /** As a signed-in admin: approves a pending customer with the given price list. */
 export async function approveCustomer(page: Page, businessName: string, priceList: string): Promise<void> {
-  // Sign-in must finish (session cookie set) before navigating on.
-  await expect(page).toHaveURL(/\/admin\/clientes/);
+  // Sign-in must finish (session cookie set) before navigating on: any admin page proves it.
+  await expect(page).toHaveURL(/\/admin\//);
   await page.goto("/admin/clientes");
   await page.getByLabel("Buscar").fill(businessName);
   await page.getByRole("button", { name: "Filtrar" }).click();

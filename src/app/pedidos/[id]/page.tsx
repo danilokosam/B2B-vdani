@@ -1,0 +1,139 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { UNIT_SHORT } from "@/modules/catalog/presentation/labels";
+import { CancelOrderForm } from "@/modules/orders/presentation/customer/cancel-order-form";
+import { formatLongDate, ORDER_STATUS_LABELS } from "@/modules/orders/presentation/labels";
+import { OrderStatusBadge } from "@/modules/orders/presentation/status-badge";
+import { TotalsSummary } from "@/modules/orders/presentation/totals-summary";
+import { getContainer } from "@/server/container";
+import { ActionButton } from "@/shared/ui/components/action-button";
+import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/components/alert";
+import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
+import { Separator } from "@/shared/ui/components/separator";
+import { formatDateTime } from "@/shared/ui/lib/format";
+import { formatEuros, formatPercentFromBasisPoints, formatQuantity } from "@/shared/ui/lib/money-format";
+import { Quantity } from "@/shared/kernel/quantity";
+import { AppShell } from "../../_components/app-shell";
+import { requireActiveCustomerPage } from "../../_components/guards";
+import { cancelOrderAction, repeatOrderAction } from "./actions";
+
+export const metadata: Metadata = { title: "Pedido" };
+
+export default function OrderPage({ params, searchParams }: PageProps<"/pedidos/[id]">) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <OrderContent params={params} searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function OrderContent({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const session = await requireActiveCustomerPage();
+  const [{ id }, query] = await Promise.all([params, searchParams]);
+  const result = await getContainer().orders.getMyOrder(session, id);
+  // Another customer's order looks exactly like a missing one.
+  if (!result.ok) notFound();
+  const order = result.value;
+  const address = order.deliveryAddress;
+
+  return (
+    <AppShell session={session}>
+      <article className="grid gap-6">
+        <Link href="/pedidos" className="text-muted-foreground text-sm underline-offset-4 hover:underline">
+          ← Mis pedidos
+        </Link>
+        {query.nuevo === "1" ? (
+          <Alert>
+            <AlertTitle>Pedido enviado</AlertTitle>
+            <AlertDescription>Hemos recibido tu pedido {order.orderNumber}. Te avisaremos cuando lo confirmemos.</AlertDescription>
+          </Alert>
+        ) : null}
+        <header className="flex flex-wrap items-center gap-3">
+          <h1 className="text-2xl font-semibold tracking-tight">Pedido {order.orderNumber}</h1>
+          <OrderStatusBadge status={order.status} />
+        </header>
+        <dl className="grid gap-3 text-sm sm:grid-cols-2">
+          <div>
+            <dt className="text-muted-foreground">Fecha de entrega</dt>
+            <dd className="font-medium first-letter:uppercase">{formatLongDate(order.requestedDeliveryDate)}</dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">Realizado</dt>
+            <dd>{formatDateTime(order.placedAt)}</dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">Dirección de entrega</dt>
+            <dd>
+              {address.addressLine}, {address.postalCode} {address.city} ({address.province})
+              {address.instructions ? <span className="text-muted-foreground block">{address.instructions}</span> : null}
+            </dd>
+          </div>
+          {order.notes ? (
+            <div>
+              <dt className="text-muted-foreground">Observaciones</dt>
+              <dd className="whitespace-pre-line">{order.notes}</dd>
+            </div>
+          ) : null}
+        </dl>
+
+        <section aria-labelledby="items" className="grid gap-3">
+          <h2 id="items" className="text-lg font-medium">
+            Productos
+          </h2>
+          <ul className="divide-y rounded-lg border">
+            {order.items.map((item) => (
+              <li key={`${item.formatId}`} className="grid gap-1 p-3 sm:grid-cols-[1fr_auto]" data-testid="order-item">
+                <div>
+                  <p className="font-medium">
+                    {item.productName} · {item.formatName}
+                  </p>
+                  <p className="text-muted-foreground text-xs">
+                    {formatQuantity(Quantity.fromMilli(item.quantityMilli).toDecimalString())} {UNIT_SHORT[item.unit]} ×{" "}
+                    {formatEuros(item.unitPrice)} · IVA {formatPercentFromBasisPoints(item.vatRateBp)}
+                  </p>
+                </div>
+                <p className="font-semibold sm:text-right">{formatEuros(item.lineNet)}</p>
+              </li>
+            ))}
+          </ul>
+          <TotalsSummary taxBase={order.taxBase} breakdown={order.breakdown} vatTotal={order.vatTotal} total={order.total} />
+        </section>
+
+        <section aria-labelledby="history" className="grid gap-2">
+          <h2 id="history" className="text-lg font-medium">
+            Historial
+          </h2>
+          <ol className="grid gap-1 text-sm">
+            {order.history.map((entry, index) => (
+              <li key={index}>
+                <span className="text-muted-foreground">{formatDateTime(entry.changedAt)}</span> · {ORDER_STATUS_LABELS[entry.toStatus]}
+                {entry.reason ? <span className="text-muted-foreground"> — {entry.reason}</span> : null}
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <Separator />
+        <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
+          <div className="grid gap-2">
+            <ActionButton action={repeatOrderAction.bind(null, order.id)} variant="outline" pendingLabel="Añadiendo…" className="justify-self-start">
+              Repetir pedido
+            </ActionButton>
+            <p className="text-muted-foreground text-xs">
+              Añade estos productos al <Link href="/carrito" className="underline underline-offset-4">carrito</Link> con los precios de hoy.
+            </p>
+          </div>
+          {order.canCancel ? <CancelOrderForm action={cancelOrderAction.bind(null, order.id)} /> : null}
+        </div>
+      </article>
+    </AppShell>
+  );
+}

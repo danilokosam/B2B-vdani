@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { CustomerEditForm } from "@/modules/customers/presentation/admin/customer-edit-form";
 import { CustomerStatusActions } from "@/modules/customers/presentation/admin/customer-status-actions";
 import { CustomerStatusBadge } from "@/modules/customers/presentation/customer-status-badge";
+import { OrderList } from "@/modules/orders/presentation/order-list";
 import { getContainer } from "@/server/container";
 import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
 import { Separator } from "@/shared/ui/components/separator";
@@ -27,9 +28,10 @@ async function CustomerDetail({ params }: { params: Promise<{ id: string }> }) {
   const session = await requireAdminPage();
   const { id } = await params;
   const container = getContainer();
-  const [customerResult, priceListsResult] = await Promise.all([
+  const [customerResult, priceListsResult, ordersResult] = await Promise.all([
     container.customers.getForAdmin(session, id),
     container.pricing.listPriceLists(session),
+    container.orders.listCustomerOrders(session, id, {}),
   ]);
   // Unknown or malformed ids look the same: not found.
   if (!customerResult.ok) notFound();
@@ -95,6 +97,16 @@ async function CustomerDetail({ params }: { params: Promise<{ id: string }> }) {
             Datos del cliente
           </h2>
           <CustomerEditForm action={updateCustomerAction.bind(null, customer.id)} customer={customer} priceLists={priceLists} />
+        </section>
+
+        <Separator />
+
+        <section aria-labelledby="customer-orders" className="grid gap-3">
+          <h2 id="customer-orders" className="text-lg font-medium">
+            Pedidos {ordersResult.ok ? `(${ordersResult.value.total})` : ""}
+          </h2>
+          {/* Read-only until the order dashboard (Milestone 4). */}
+          <OrderList orders={ordersResult.ok ? ordersResult.value.items : []} />
         </section>
       </div>
     </AppShell>

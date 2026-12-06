@@ -19,7 +19,10 @@ export function formDataToObject(formData: FormData): Record<string, unknown> {
       target[segment] = next && typeof next === "object" ? next : {};
       target = target[segment] as Record<string, unknown>;
     });
-    target[path[path.length - 1] ?? name] = value;
+    const key = path[path.length - 1] ?? name;
+    const previous = target[key];
+    // A repeated name (checkbox group) becomes an array; a single value stays a string.
+    target[key] = previous === undefined ? value : Array.isArray(previous) ? [...previous, value] : typeof previous === "string" ? [previous, value] : value;
   }
   return result;
 }

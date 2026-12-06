@@ -32,6 +32,17 @@ const FIELD_ISSUE_MESSAGES: Record<string, string> = {
   invalid_price: "Introduce un precio válido (por ejemplo 12,50).",
   price_must_be_positive: "El precio debe ser mayor que cero.",
   price_too_high: "El precio es demasiado alto. Revisa la coma decimal.",
+  quantity_below_minimum: "Es menos que la cantidad mínima de este formato.",
+  quantity_step_mismatch: "La cantidad debe ir de incremento en incremento (mira la regla del formato).",
+  quantity_too_large: "La cantidad es demasiado grande. Revisa el número.",
+  invalid_date: "Introduce una fecha válida.",
+  invalid_time: "Introduce una hora válida (por ejemplo 12:00).",
+  out_of_range: "El valor está fuera del rango permitido.",
+  invalid_amount: "Introduce un importe válido, cero o mayor (por ejemplo 50,00).",
+  invalid_delivery_weekdays: "Marca al menos un día de reparto.",
+  invalid_cutoff_time: "Introduce una hora válida (por ejemplo 12:00).",
+  invalid_lead_days: "Usa entre 0 y 14 días.",
+  invalid_horizon_days: "Usa entre 1 y 90 días, y no menos que los días de antelación.",
 };
 
 const KIND_MESSAGES: Record<AppErrorKind, string> = {

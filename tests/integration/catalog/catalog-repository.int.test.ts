@@ -125,4 +125,33 @@ describe("DrizzleCatalogRepository", () => {
       isAvailable: true,
     });
   });
+
+  it("finds orderable formats by id for ordering: rule, VAT and availability; archived ones are absent for customers", async () => {
+    const productId = await createProduct(`J-${tag}`, `Morcilla ${tag}`);
+    const { formatId } = await repo.createFormat(admin, productId, formatData);
+    const { formatId: archived } = await repo.createFormat(admin, productId, { ...formatData, name: "Archivado" });
+    const { formatId: unavailable } = await repo.createFormat(admin, productId, { ...formatData, name: "Agotado", isAvailable: false });
+    const detail = await repo.findProduct(admin, productId);
+    const old = detail?.formats.find((f) => f.id === archived);
+    if (!old) throw new Error("missing");
+    await repo.saveFormat(admin, { ...old, archivedAt: new Date() });
+
+    const found = await repo.findOrderableFormats(customer, [formatId, archived, unavailable, randomUUID()]);
+    expect([...found.keys()].sort()).toEqual([formatId, unavailable].sort());
+    expect(found.get(formatId)).toEqual({
+      formatId,
+      productId,
+      productName: `Morcilla ${tag}`,
+      sku: `J-${tag}`,
+      formatName: "Kilo",
+      unit: "KILOGRAM",
+      decimals: 2,
+      minimumMilli: 500,
+      stepMilli: 250,
+      vatRateBp: 1000,
+      orderable: true,
+    });
+    expect(found.get(unavailable)?.orderable).toBe(false);
+    expect((await repo.findOrderableFormats(customer, [])).size).toBe(0);
+  });
 });

@@ -6,10 +6,12 @@ shops, distributors) place orders with their own prices; the business
 consolidates daily preparation, generates delivery notes (albaranes) and
 organizes deliveries.
 
-> Status: **Milestone 2 (catalog and pricing)** delivered: registration and
+> Status: **Milestone 3 (cart and ordering)** delivered: registration and
 > approval, admin customers, products with formats and photos, price lists,
-> and a private catalog with each customer's prices. Next: Milestone 3
-> (cart and ordering) — see [ROADMAP.md](ROADMAP.md) and [FEATURES.md](FEATURES.md).
+> a private catalog with each customer's prices, cart, delivery dates from
+> configurable rules, orders with history, repeat and cancellation. Next:
+> Milestone 4 (administration and operations) — see [ROADMAP.md](ROADMAP.md)
+> and [FEATURES.md](FEATURES.md).
 
 ## Main features (MVP)
 - Customer registration with admin approval; ADMIN and CUSTOMER roles.
