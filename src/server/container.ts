@@ -61,6 +61,30 @@ import {
 } from "@/modules/pricing";
 import { DrizzlePriceListRepository } from "@/modules/pricing/infrastructure/drizzle-price-list-repository";
 import { DrizzlePriceRepository } from "@/modules/pricing/infrastructure/drizzle-price-repository";
+import {
+  makeAddBlackoutDate,
+  makeAddToCart,
+  makeCancelMyOrder,
+  makeChangeOrderStatus,
+  makeGetCart,
+  makeGetCheckout,
+  makeGetDeliverySettings,
+  makeGetMyOrder,
+  makeListCustomerOrders,
+  makeListMyOrders,
+  makePlaceOrder,
+  makeRemoveBlackoutDate,
+  makeRemoveCartLine,
+  makeRepeatOrder,
+  makeUpdateCartLine,
+  makeUpdateDeliverySettings,
+  type OrderableFormatSource,
+  type OrderingCustomerSource,
+  type OrderingPriceSource,
+} from "@/modules/orders";
+import { DrizzleCartRepository } from "@/modules/orders/infrastructure/drizzle-cart-repository";
+import { DrizzleDeliverySettingsRepository } from "@/modules/orders/infrastructure/drizzle-delivery-settings-repository";
+import { DrizzleOrderRepository } from "@/modules/orders/infrastructure/drizzle-order-repository";
 import { getServerEnv } from "@/shared/config/env.server";
 import { createDatabase, type Database } from "@/shared/infrastructure/db/client";
 import { systemClock, type Clock } from "@/shared/kernel/clock";
@@ -89,6 +113,9 @@ function buildContainer() {
   const priceListRepository = new DrizzlePriceListRepository(db);
   const priceRepository = new DrizzlePriceRepository(db);
   const catalogRepository = new DrizzleCatalogRepository(db);
+  const cartRepository = new DrizzleCartRepository(db);
+  const orderRepository = new DrizzleOrderRepository(db);
+  const deliverySettingsRepository = new DrizzleDeliverySettingsRepository(db);
   const imageStorage = new SupabaseFileStorage({ url: env.SUPABASE_URL, secretKey: env.SUPABASE_SECRET_KEY, bucket: PRODUCT_IMAGES_BUCKET });
   const authSession = new SupabaseAuthSession({ url: env.SUPABASE_URL, publishableKey: env.SUPABASE_PUBLISHABLE_KEY });
   const authAdmin = new SupabaseAuthAdmin({ url: env.SUPABASE_URL, secretKey: env.SUPABASE_SECRET_KEY });
@@ -116,6 +143,45 @@ function buildContainer() {
   const imageDeps = { catalog: catalogRepository, storage: imageStorage };
   const priceListDeps = { priceLists: priceListRepository, usage: priceListUsage, clock };
   const priceDeps = { priceLists: priceListRepository, prices: priceRepository, formats: priceableFormats };
+
+  // Cross-module ports for orders (ADR-0017)
+  const orderableFormats: OrderableFormatSource = {
+    findOrderableFormats: (actor, formatIds) => catalogRepository.findOrderableFormats(actor, formatIds),
+  };
+  const orderingPrices: OrderingPriceSource = {
+    netPricesForCurrentCustomer: (actor, formatIds) => priceRepository.netPricesForCurrentCustomer(actor, formatIds),
+  };
+  const orderingCustomers: OrderingCustomerSource = {
+    findForOrdering: async (actor, customerId) => {
+      const customer = await customerRepository.findById(actor, customerId);
+      if (!customer || customer.status !== "ACTIVE") return null;
+      const address = customer.deliveryAddress;
+      return {
+        id: customer.id,
+        businessName: customer.businessName,
+        taxId: customer.taxId,
+        priceListId: customer.priceListId,
+        deliveryAddress: {
+          addressLine: address.line,
+          city: address.city,
+          postalCode: address.postalCode,
+          province: address.province,
+          instructions: address.instructions,
+        },
+      };
+    },
+  };
+  const cartDeps = { carts: cartRepository, formats: orderableFormats, prices: orderingPrices };
+  const timeZone = env.BUSINESS_TIMEZONE;
+  const checkoutDeps = {
+    ...cartDeps,
+    settings: deliverySettingsRepository,
+    customers: orderingCustomers,
+    orders: orderRepository,
+    clock,
+    timeZone,
+  };
+  const settingsDeps = { settings: deliverySettingsRepository, clock, timeZone };
 
   return {
     clock,
@@ -154,6 +220,24 @@ function buildContainer() {
       getImage: makeGetProductImage(imageDeps),
       browse: makeBrowseCatalog({ catalog: catalogRepository, prices: customerPrices }),
       getCatalogProduct: makeGetCatalogProduct({ catalog: catalogRepository, prices: customerPrices }),
+    },
+    orders: {
+      getCart: makeGetCart(cartDeps),
+      addToCart: makeAddToCart(cartDeps),
+      updateCartLine: makeUpdateCartLine(cartDeps),
+      removeCartLine: makeRemoveCartLine(cartDeps),
+      getCheckout: makeGetCheckout(checkoutDeps),
+      placeOrder: makePlaceOrder(checkoutDeps),
+      listMyOrders: makeListMyOrders({ orders: orderRepository }),
+      getMyOrder: makeGetMyOrder({ orders: orderRepository }),
+      cancelMyOrder: makeCancelMyOrder({ orders: orderRepository, clock }),
+      repeatOrder: makeRepeatOrder({ orders: orderRepository, ...cartDeps }),
+      changeStatus: makeChangeOrderStatus({ orders: orderRepository, clock }),
+      listCustomerOrders: makeListCustomerOrders({ orders: orderRepository }),
+      getDeliverySettings: makeGetDeliverySettings(settingsDeps),
+      updateDeliverySettings: makeUpdateDeliverySettings(settingsDeps),
+      addBlackoutDate: makeAddBlackoutDate(settingsDeps),
+      removeBlackoutDate: makeRemoveBlackoutDate(settingsDeps),
     },
     pricing: {
       listPriceLists: makeListPriceLists({ priceLists: priceListRepository }),

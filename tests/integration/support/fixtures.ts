@@ -137,6 +137,35 @@ export class TestData {
     return id;
   }
 
+  /**
+   * An order inserted directly (privileged), with one item, as if placed by
+   * `userId`. The number uses a random sequence so parallel files never clash.
+   */
+  async order(
+    customer: { customerId: string; userId: string },
+    item: { productId: string; formatId: string },
+    overrides: { status?: string; year?: number } = {},
+  ): Promise<string> {
+    const number = `PED-${overrides.year ?? 2099}-${String(Math.floor(Math.random() * 1e9)).padStart(9, "0")}`;
+    const rows = (await this.db.execute(sql`
+      insert into public.orders (order_number, customer_id, placed_by_user_id, status, requested_delivery_date,
+        customer_business_name, customer_tax_id, delivery_address_line, delivery_city, delivery_postal_code,
+        delivery_province, tax_base_cents, vat_total_cents, total_cents)
+      values (${number}, ${customer.customerId}, ${customer.userId}, ${overrides.status ?? "PENDING"}, '2099-01-05',
+        'Cliente test', 'B12345674', 'Calle 1', 'Madrid', '28001', 'Madrid', 1000, 100, 1100)
+      returning id`)) as unknown as { id: string }[];
+    const id = rows[0]?.id;
+    if (!id) throw new Error("order insert failed");
+    await this.db.execute(sql`
+      insert into public.order_items (order_id, product_id, product_format_id, product_name, sku, format_name, unit,
+        decimals, quantity_milli, unit_price_cents, vat_rate_bp, line_net_cents, position)
+      values (${id}, ${item.productId}, ${item.formatId}, 'Producto', 'SKU', 'Paquete', 'PACKAGE', 0, 1000, 1000, 1000, 1000, 1)`);
+    await this.db.execute(sql`
+      insert into public.order_status_history (order_id, from_status, to_status, changed_by_user_id, changed_by_role)
+      values (${id}, null, 'PENDING', ${customer.userId}, 'CUSTOMER')`);
+    return id;
+  }
+
   /** Registers rows created by code under test (e.g. repositories) for cleanup. */
   trackProduct(id: string): void {
     this.productIds.push(id);
@@ -148,6 +177,8 @@ export class TestData {
 
   async cleanup(): Promise<void> {
     if (this.customerIds.length > 0) {
+      // Orders restrict deletes of customers, products and users; items and history cascade.
+      await this.db.execute(sql`delete from public.orders where customer_id in ${this.customerIds}`);
       await this.db.execute(sql`delete from public.customers where id in ${this.customerIds}`);
     }
     if (this.priceListIds.length > 0) {

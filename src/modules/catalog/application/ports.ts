@@ -81,6 +81,8 @@ export interface CatalogRepository {
   listCatalog(actor: Actor, filter: { readonly search?: string | undefined; readonly productId?: string }): Promise<readonly CatalogRow[]>;
   /** Every non-archived format with its product, for price editing. */
   listPriceableFormats(actor: Actor): Promise<readonly PriceableFormat[]>;
+  /** Non-archived formats of non-archived products among `formatIds`, keyed by id (one query). */
+  findOrderableFormats(actor: Actor, formatIds: readonly string[]): Promise<ReadonlyMap<string, OrderableFormatInfo>>;
 }
 
 export interface PriceableFormat {
@@ -91,6 +93,22 @@ export interface PriceableFormat {
   readonly formatName: string;
   readonly unit: QuantityRuleProps["unit"];
   readonly isAvailable: boolean;
+}
+
+/** What ordering needs about a format (exposed to the orders module through a port). */
+export interface OrderableFormatInfo {
+  readonly formatId: string;
+  readonly productId: string;
+  readonly productName: string;
+  readonly sku: string;
+  readonly formatName: string;
+  readonly unit: QuantityRuleProps["unit"];
+  readonly decimals: number;
+  readonly minimumMilli: number;
+  readonly stepMilli: number;
+  readonly vatRateBp: number;
+  /** Product and format both available. */
+  readonly orderable: boolean;
 }
 
 /** Binary object storage for product images (private bucket). */

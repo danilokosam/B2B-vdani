@@ -8,6 +8,7 @@ export type {
   CatalogRepository,
   CustomerPriceSource,
   FileStorage,
+  OrderableFormatInfo,
   PriceableFormat,
   ProductDetail,
   ProductListPage,
