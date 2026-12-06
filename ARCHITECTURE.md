@@ -136,6 +136,7 @@ Tests construct use cases with in-memory fakes.
 | Cross-module: `AccountProvisioner`, `CustomerLinkLookup`, `PriceListDirectory` | Wired in the container from the owning module | 1 |
 | `FileStorage` (catalog) | `SupabaseFileStorage` (private bucket, secret key) | 2 |
 | Cross-module: `CustomerPriceSource` (catalog ← pricing), `PriceableFormatSource` (pricing ← catalog), `PriceListUsage` (pricing ← customers) | Wired in the container from the owning module (ADR-0016) | 2 |
+| Cross-module: `OrderableFormatSource` (orders ← catalog), `OrderingPriceSource` (orders ← pricing), `OrderingCustomerSource` (orders ← customers) | Wired in the container (ADR-0017) | 3 |
 | `DeliveryNoteRenderer` | `@react-pdf/renderer` (preferred) | 4 |
 | `NotificationSender` | Resend | 5 |
 | `Clock` | `systemClock` | 0 |
@@ -172,6 +173,12 @@ Details: [SECURITY.md](SECURITY.md).
   validation issue codes and error codes are translated to Spanish there and in
   each module's `presentation/` messages. After a mutation they call
   `refresh()` so the page re-renders with fresh data.
+- Routes may join two modules' presentation: the catalog list accepts a
+  `renderAction` slot, and `src/app/catalogo` fills it with the orders
+  module's add-to-cart form, so neither module imports the other's UI.
+- Delivery dates are `LocalDate` values (shared kernel): calendar dates
+  without time zone; "now" is converted to the business time zone with
+  `zonedNow` (`BUSINESS_TIMEZONE`).
 - Product images are served by the route handler
   `src/app/imagenes/productos/[id]/route.ts`, which calls the `getImage` use
   case; `next/image` uses `unoptimized` because the optimizer would fetch

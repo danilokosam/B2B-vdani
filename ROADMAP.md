@@ -7,8 +7,8 @@ the next one starts. Scope changes are recorded here.
 |---|---|---|
 | 0 | Project foundation and architecture | Approved (2026-12-06) |
 | 1 | Authentication and customer management | Approved (2026-12-06) |
-| 2 | Product catalog and pricing | Completed — awaiting review |
-| 3 | Shopping cart and orders | Not started |
+| 2 | Product catalog and pricing | Approved (2026-12-06) |
+| 3 | Shopping cart and orders | Completed — awaiting review |
 | 4 | Administration and operations | Not started |
 | 5 | Notifications and production readiness | Not started |
 
@@ -33,7 +33,9 @@ specification): categories, CSV import, image resizing.
 Cart, server-side pricing, configurable delivery-date policy (weekdays,
 cutoff, blackout dates, minimum order), transactional order creation with
 snapshots and totals, order history, repeat last order, status transitions
-with history, customer cancellation while PENDING.
+with history, customer cancellation while PENDING. Decisions in ADR-0017.
+Delivery rules are editable at `/admin/ajustes` with invented starting
+values (product owner, 2026-12-06).
 
 ## M4 — Administration and operations
 Admin dashboard with filters, order detail, status management, daily
@@ -44,7 +46,10 @@ routes, CSV export where justified.
 ## M5 — Notifications and production readiness
 Resend adapter and templates, notification log/retry, responsive polish, PWA
 evaluation, security and performance review, full E2E journeys, Vercel +
-Supabase production deployment, operations documentation.
+Supabase production deployment, operations documentation. **Demo profile**
+(requested by the product owner, 2026-12-06): a test environment/profile with
+fictitious data (products, prices, customers, orders) so the client can sign
+in and try the application before going live.
 
 ## Later (not in MVP)
 Invoicing integration, volume discounts and negotiated prices, catch-weight
