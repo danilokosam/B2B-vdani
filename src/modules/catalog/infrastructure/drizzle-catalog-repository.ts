@@ -1,6 +1,7 @@
 import { and, asc, count, eq, ilike, inArray, isNotNull, isNull, or, sql, type SQL } from "drizzle-orm";
 import type { Database, DatabaseTransaction } from "@/shared/infrastructure/db/client";
 import { isUniqueViolation } from "@/shared/infrastructure/db/errors";
+import { likePattern } from "@/shared/infrastructure/db/like";
 import { withUserContext } from "@/shared/infrastructure/db/rls";
 import type { Actor } from "@/shared/kernel/actor";
 import { conflictError, InfrastructureError, type AppError } from "@/shared/kernel/errors";
@@ -26,7 +27,6 @@ const SKU_CONSTRAINT = "products_sku_unique";
 const skuTaken = () => err(conflictError("SKU_ALREADY_EXISTS", "A product with this SKU already exists"));
 
 /** Escapes LIKE wildcards so user search text is matched literally. */
-const likePattern = (search: string) => `%${search.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
 type ProductRow = typeof products.$inferSelect;
 type FormatRow = typeof productFormats.$inferSelect;
@@ -53,6 +53,7 @@ const toFormat = (row: FormatRow): ProductFormat => ({
   stepMilli: row.stepMilli,
   isAvailable: row.isAvailable,
   sortOrder: row.sortOrder,
+  nominalWeightMilli: row.nominalWeightMilli,
   archivedAt: row.archivedAt,
 });
 
@@ -79,6 +80,7 @@ const formatValues = (data: FormatData) => ({
   stepMilli: data.stepMilli,
   isAvailable: data.isAvailable,
   sortOrder: data.sortOrder,
+  nominalWeightMilli: data.nominalWeightMilli,
 });
 
 /** All reads and writes run under the actor's RLS context (customers see only the active catalog). */
@@ -273,6 +275,7 @@ export class DrizzleCatalogRepository implements CatalogRepository {
           minimumMilli: productFormats.minQuantityMilli,
           stepMilli: productFormats.stepMilli,
           vatRateBp: products.vatRateBp,
+          nominalWeightMilli: productFormats.nominalWeightMilli,
           productAvailable: products.isAvailable,
           formatAvailable: productFormats.isAvailable,
         })

@@ -1,6 +1,7 @@
 import { and, count, desc, eq, ilike, isNotNull, or, type SQL } from "drizzle-orm";
 import type { Database, DatabaseTransaction } from "@/shared/infrastructure/db/client";
 import { isUniqueViolation } from "@/shared/infrastructure/db/errors";
+import { likePattern } from "@/shared/infrastructure/db/like";
 import { withPrivilegedTransaction, withUserContext } from "@/shared/infrastructure/db/rls";
 import type { Actor } from "@/shared/kernel/actor";
 import { conflictError, InfrastructureError, type AppError } from "@/shared/kernel/errors";
@@ -103,7 +104,6 @@ const deliveryAddressValues = (address: DeliveryAddress) => ({
 });
 
 /** Escapes LIKE wildcards so user search text is matched literally. */
-const likePattern = (search: string) => `%${search.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
 export class DrizzleCustomerRepository implements CustomerRepository {
   constructor(private readonly db: Database) {}

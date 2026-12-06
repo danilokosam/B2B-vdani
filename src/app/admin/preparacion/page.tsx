@@ -1,0 +1,69 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { UNIT_SHORT } from "@/modules/catalog/presentation/labels";
+import { ConsolidationTable } from "@/modules/orders/presentation/admin/consolidation-table";
+import { formatLongDate, ORDER_STATUS_LABELS } from "@/modules/orders/presentation/labels";
+import { getContainer } from "@/server/container";
+import { Button } from "@/shared/ui/components/button";
+import { CheckboxField } from "@/shared/ui/components/checkbox-field";
+import { TextField } from "@/shared/ui/components/form-field";
+import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
+import { AppShell } from "../../_components/app-shell";
+import { requireAdminPage } from "../../_components/guards";
+
+export const metadata: Metadata = { title: "Preparación" };
+
+const first = (value: string | string[] | undefined): string => (Array.isArray(value) ? (value[0] ?? "") : (value ?? ""));
+
+export default function PreparationPage({ searchParams }: PageProps<"/admin/preparacion">) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <PreparationContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function PreparationContent({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const session = await requireAdminPage();
+  const params = await searchParams;
+  const date = first(params.fecha);
+  const includePending = first(params.pendientes) === "on";
+  const result = await getContainer().orders.getConsolidation(session, { date, includePending: includePending ? "on" : undefined });
+
+  return (
+    <AppShell session={session}>
+      <div className="grid gap-6">
+        <div className="grid gap-1">
+          <h1 className="text-2xl font-semibold tracking-tight">Preparación</h1>
+          <p className="text-muted-foreground text-sm">Total a preparar por formato para un día de entrega. Nunca se suman formatos distintos.</p>
+        </div>
+        <form method="get" className="grid gap-3 sm:grid-cols-[200px_1fr_auto] sm:items-end">
+          <TextField name="fecha" type="date" label="Fecha de entrega" defaultValue={result.ok ? result.value.date.toString() : date} />
+          <CheckboxField name="pendientes" label="Incluir pedidos pendientes de confirmar" defaultChecked={includePending} />
+          <Button type="submit">Ver</Button>
+        </form>
+        {result.ok ? (
+          <>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm">
+                <span className="font-medium first-letter:uppercase">{formatLongDate(result.value.date)}</span>
+                <span className="text-muted-foreground"> · Estados: {result.value.statuses.map((status) => ORDER_STATUS_LABELS[status]).join(", ")}</span>
+              </p>
+              <a
+                href={`/admin/preparacion/csv?${new URLSearchParams({ fecha: result.value.date.toString(), ...(includePending ? { pendientes: "on" } : {}) }).toString()}`}
+                className="text-sm underline underline-offset-4"
+              >
+                Descargar CSV
+              </a>
+            </div>
+            <ConsolidationTable lines={result.value.lines} unitShort={UNIT_SHORT} />
+          </>
+        ) : (
+          <p role="alert" className="text-destructive text-sm">
+            Revisa la fecha.
+          </p>
+        )}
+      </div>
+    </AppShell>
+  );
+}

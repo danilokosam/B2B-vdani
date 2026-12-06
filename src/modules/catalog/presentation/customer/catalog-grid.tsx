@@ -19,9 +19,11 @@ export function ProductThumbnail({ imageId, alt, size }: { readonly imageId: str
 
 export function CatalogGrid({
   products,
+  priceDisplay,
   renderAction,
 }: {
   readonly products: readonly CatalogProductView[];
+  readonly priceDisplay: CatalogFormatListProps["priceDisplay"];
   readonly renderAction?: CatalogFormatListProps["renderAction"];
 }) {
   if (products.length === 0) {
@@ -41,7 +43,7 @@ export function CatalogGrid({
               {!product.isAvailable ? <Badge variant="secondary">No disponible temporalmente</Badge> : null}
             </div>
           </div>
-          <CatalogFormatList formats={product.formats} vatRateBp={product.vatRateBp} renderAction={renderAction} />
+          <CatalogFormatList formats={product.formats} vatRateBp={product.vatRateBp} priceDisplay={priceDisplay} renderAction={renderAction} />
         </li>
       ))}
     </ul>

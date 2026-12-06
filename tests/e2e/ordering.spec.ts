@@ -66,14 +66,16 @@ test("setup: an admin offers a product and approves two customers", async ({ pag
 
   // Delivery rules are editable by the business; a far-future blackout date does not affect the journey.
   await page.getByRole("link", { name: "Ajustes" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Ajustes de reparto" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Ajustes" })).toBeVisible();
   await expect(page.getByLabel("Lunes")).toBeVisible();
   const blackout = test.info().project.name === "mobile-chrome" ? "2099-12-24" : "2099-12-23";
   await page.getByLabel("Fecha sin reparto").fill(blackout);
-  await page.getByLabel("Motivo (opcional)").fill("Prueba E2E");
+  // Per-project reason: the other viewport blocks its own date in parallel.
+  const reason = `Prueba E2E ${test.info().project.name}`;
+  await page.getByLabel("Motivo (opcional)").fill(reason);
   await page.getByRole("button", { name: "Bloquear fecha" }).click();
   await expect(page.getByText(`Fecha ${blackout} bloqueada.`)).toBeVisible();
-  const row = page.getByRole("listitem").filter({ hasText: "Prueba E2E" });
+  const row = page.getByRole("listitem").filter({ hasText: reason });
   await row.getByRole("button", { name: "Desbloquear" }).click();
   // The row (and its button) disappears once the date is unblocked.
   await expect(row).toHaveCount(0);

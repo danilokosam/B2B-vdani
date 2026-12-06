@@ -12,9 +12,13 @@ interface AppShellProps {
 type NavItem = { readonly href: string; readonly label: string };
 
 const ADMIN_NAV: readonly NavItem[] = [
+  { href: "/admin/pedidos", label: "Pedidos" },
+  { href: "/admin/preparacion", label: "Preparación" },
+  { href: "/admin/reparto", label: "Reparto" },
   { href: "/admin/clientes", label: "Clientes" },
   { href: "/admin/productos", label: "Productos" },
   { href: "/admin/tarifas", label: "Tarifas" },
+  { href: "/admin/rutas", label: "Rutas" },
   { href: "/admin/ajustes", label: "Ajustes" },
 ];
 
@@ -41,7 +45,7 @@ export function AppShell({ session, children }: AppShellProps) {
             <Link href="/" className="font-semibold">
               Portal mayorista
             </Link>
-            <nav aria-label="Principal" className="flex gap-3 text-sm">
+            <nav aria-label="Principal" className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
               {nav.map((item) => (
                 <Link key={item.href} href={item.href} className="underline-offset-4 hover:underline">
                   {item.label}

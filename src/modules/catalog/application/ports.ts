@@ -48,6 +48,7 @@ export interface ProductData {
 
 export interface FormatData extends QuantityRuleProps {
   readonly name: string;
+  readonly nominalWeightMilli: number | null;
   readonly isAvailable: boolean;
   readonly sortOrder: number;
 }
@@ -107,6 +108,7 @@ export interface OrderableFormatInfo {
   readonly minimumMilli: number;
   readonly stepMilli: number;
   readonly vatRateBp: number;
+  readonly nominalWeightMilli: number | null;
   /** Product and format both available. */
   readonly orderable: boolean;
 }

@@ -7,6 +7,7 @@ import { CancelOrderForm } from "@/modules/orders/presentation/customer/cancel-o
 import { formatLongDate, ORDER_STATUS_LABELS } from "@/modules/orders/presentation/labels";
 import { OrderStatusBadge } from "@/modules/orders/presentation/status-badge";
 import { TotalsSummary } from "@/modules/orders/presentation/totals-summary";
+import { grossUnitPrice } from "@/modules/pricing";
 import { getContainer } from "@/server/container";
 import { ActionButton } from "@/shared/ui/components/action-button";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/components/alert";
@@ -17,6 +18,7 @@ import { formatEuros, formatPercentFromBasisPoints, formatQuantity } from "@/sha
 import { Quantity } from "@/shared/kernel/quantity";
 import { AppShell } from "../../_components/app-shell";
 import { requireActiveCustomerPage } from "../../_components/guards";
+import { getPriceDisplay } from "../../_components/price-display";
 import { cancelOrderAction, repeatOrderAction } from "./actions";
 
 export const metadata: Metadata = { title: "Pedido" };
@@ -38,7 +40,7 @@ async function OrderContent({
 }) {
   const session = await requireActiveCustomerPage();
   const [{ id }, query] = await Promise.all([params, searchParams]);
-  const result = await getContainer().orders.getMyOrder(session, id);
+  const [result, priceDisplay] = await Promise.all([getContainer().orders.getMyOrder(session, id), getPriceDisplay(session)]);
   // Another customer's order looks exactly like a missing one.
   if (!result.ok) notFound();
   const order = result.value;
@@ -97,7 +99,13 @@ async function OrderContent({
                   </p>
                   <p className="text-muted-foreground text-xs">
                     {formatQuantity(Quantity.fromMilli(item.quantityMilli).toDecimalString())} {UNIT_SHORT[item.unit]} ×{" "}
-                    {formatEuros(item.unitPrice)} · IVA {formatPercentFromBasisPoints(item.vatRateBp)}
+                    {priceDisplay === "VAT_INCLUSIVE"
+                      ? `${formatEuros(grossUnitPrice(item.unitPrice, item.vatRateBp))} IVA incl. (${formatEuros(item.unitPrice)} sin IVA)`
+                      : formatEuros(item.unitPrice)}{" "}
+                    · IVA {formatPercentFromBasisPoints(item.vatRateBp)}
+                    {item.nominalWeightMilli !== null
+                      ? ` · ≈ ${formatQuantity(Quantity.fromMilli(item.nominalWeightMilli).toDecimalString())} kg/${UNIT_SHORT[item.unit]}`
+                      : ""}
                   </p>
                 </div>
                 <p className="font-semibold sm:text-right">{formatEuros(item.lineNet)}</p>

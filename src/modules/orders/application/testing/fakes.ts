@@ -3,15 +3,20 @@ import { conflictError, type AppError } from "@/shared/kernel/errors";
 import type { LocalDate } from "@/shared/kernel/local-date";
 import { Money } from "@/shared/kernel/money";
 import { err, ok, type Result } from "@/shared/kernel/result";
+import type { ConsolidationRow } from "../../domain/consolidation";
 import type { OrderableFormat } from "../../domain/order";
+import type { OrderStatus } from "../../domain/order-status";
 import { formatOrderNumber } from "../../domain/order";
 import type {
+  AdminOrderFilter,
+  AdminOrderPage,
   BlackoutDate,
   Cart,
   CartLine,
   CartRepository,
   DeliverySettings,
   DeliverySettingsRepository,
+  DeliveryDayOrder,
   NewOrder,
   OrderableFormatSource,
   OrderDetail,
@@ -20,6 +25,7 @@ import type {
   OrderingPriceSource,
   OrderPage,
   OrderRepository,
+  RouteCustomerSource,
   StatusChange,
 } from "../ports";
 
@@ -123,7 +129,7 @@ export class FakeOrderRepository implements OrderRepository {
       notes: order.notes,
       taxBase: order.taxBase,
       vatTotal: order.vatTotal,
-      items: order.items,
+      items: order.items.map((item, index) => ({ ...item, id: fakeUuid("i000", this.sequence * 1000 + index + 1) })),
       history: [{ fromStatus: null, toStatus: "PENDING", changedByRole: "CUSTOMER", reason: null, changedAt: order.placedAt }],
     });
     this.carts.carts.set(order.customerId, { customerId: order.customerId, version: cart.version + 1, lines: [] });
@@ -148,5 +154,59 @@ export class FakeOrderRepository implements OrderRepository {
       history: [...order.history, { fromStatus: change.from, toStatus: change.to, changedByRole: change.role, reason: change.reason, changedAt: change.at }],
     });
     return ok(undefined);
+  }
+
+  async listForAdmin(_actor: Actor, filter: AdminOrderFilter): Promise<AdminOrderPage> {
+    const search = filter.search?.toLocaleLowerCase("es");
+    const all = [...this.orders.values()]
+      .filter((o) => !filter.status || o.status === filter.status)
+      .filter((o) => !filter.deliveryDate || o.requestedDeliveryDate.equals(filter.deliveryDate))
+      .filter((o) => !search || o.customerBusinessName.toLocaleLowerCase("es").includes(search) || o.orderNumber.toLowerCase().includes(search))
+      .filter((o) => !filter.customerIds || filter.customerIds.includes(o.customerId))
+      .sort((a, b) => b.requestedDeliveryDate.compareTo(a.requestedDeliveryDate) || b.placedAt.getTime() - a.placedAt.getTime());
+    return { items: all.slice((filter.page - 1) * filter.pageSize, filter.page * filter.pageSize), total: all.length };
+  }
+
+  async consolidationRows(_actor: Actor, query: { date: LocalDate; statuses: readonly OrderStatus[] }): Promise<readonly ConsolidationRow[]> {
+    return [...this.orders.values()]
+      .filter((o) => o.requestedDeliveryDate.equals(query.date) && query.statuses.includes(o.status))
+      .flatMap((o) =>
+        o.items.map((item) => ({
+          orderId: o.id,
+          orderNumber: o.orderNumber,
+          customerBusinessName: o.customerBusinessName,
+          status: o.status,
+          formatId: item.formatId,
+          productName: item.productName,
+          sku: item.sku,
+          formatName: item.formatName,
+          unit: item.unit,
+          decimals: item.decimals,
+          quantityMilli: item.quantityMilli,
+        })),
+      );
+  }
+
+  async listForDeliveryDate(_actor: Actor, date: LocalDate): Promise<readonly DeliveryDayOrder[]> {
+    return [...this.orders.values()]
+      .filter((o) => o.requestedDeliveryDate.equals(date) && o.status !== "CANCELLED")
+      .sort((a, b) => a.customerBusinessName.localeCompare(b.customerBusinessName, "es"))
+      .map((o) => ({
+        id: o.id,
+        orderNumber: o.orderNumber,
+        status: o.status,
+        customerId: o.customerId,
+        customerBusinessName: o.customerBusinessName,
+        deliveryAddress: o.deliveryAddress,
+        itemCount: o.itemCount,
+        total: o.total,
+      }));
+  }
+}
+
+export class FakeRouteCustomers implements RouteCustomerSource {
+  readonly routes = new Map<string, readonly string[]>();
+  async customerIdsOfRoute(_actor: Actor, routeId: string): Promise<readonly string[] | null> {
+    return this.routes.get(routeId) ?? null;
   }
 }

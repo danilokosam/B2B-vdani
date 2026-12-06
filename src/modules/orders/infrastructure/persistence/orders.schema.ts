@@ -128,6 +128,8 @@ export const orderItems = pgTable(
     formatName: text("format_name").notNull(),
     unit: measurementUnit("unit").notNull(),
     decimals: smallint("decimals").notNull(),
+    /** Snapshot of the format nominal weight (kg thousandths); null before M4 (ADR-0019). */
+    nominalWeightMilli: integer("nominal_weight_milli"),
     quantityMilli: integer("quantity_milli").notNull(),
     unitPriceCents: bigint("unit_price_cents", { mode: "bigint" }).notNull(),
     vatRateBp: integer("vat_rate_bp").notNull(),
@@ -142,6 +144,7 @@ export const orderItems = pgTable(
     check("order_items_line_net_non_negative", sql`${table.lineNetCents} >= 0`),
     check("order_items_vat_rate_range", sql`${table.vatRateBp} between 0 and 10000`),
     check("order_items_decimals_range", sql`${table.decimals} between 0 and 3`),
+    check("order_items_nominal_weight_positive", sql`${table.nominalWeightMilli} is null or ${table.nominalWeightMilli} > 0`),
   ],
 ).enableRLS();
 

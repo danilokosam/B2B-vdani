@@ -8,8 +8,8 @@ the next one starts. Scope changes are recorded here.
 | 0 | Project foundation and architecture | Approved (2026-12-06) |
 | 1 | Authentication and customer management | Approved (2026-12-06) |
 | 2 | Product catalog and pricing | Approved (2026-12-06) |
-| 3 | Shopping cart and orders | Completed — awaiting review |
-| 4 | Administration and operations | Not started |
+| 3 | Shopping cart and orders | Approved (2026-12-06) |
+| 4 | Administration and operations | Delivered, awaiting approval |
 | 5 | Notifications and production readiness | Not started |
 
 ## M0 — Foundation
@@ -64,6 +64,9 @@ ADR-0019:
   - recargo de equivalencia;
   - weight tolerance;
   - customer-specific presentation and valued defaults.
+- **Delivered** (ADR-0020): routes are a customer attribute (no route on
+  orders); PDFs are rendered on demand (none stored); valued notes show unit
+  price and VAT rate without amounts or totals (product owner, 2026-12-06).
 
 ## M5 — Notifications and production readiness
 Resend adapter and templates, notification log/retry, responsive polish, PWA

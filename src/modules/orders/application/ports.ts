@@ -5,6 +5,7 @@ import type { Money } from "@/shared/kernel/money";
 import type { MeasurementUnit } from "@/shared/kernel/quantity-rule";
 import type { Result } from "@/shared/kernel/result";
 import type { DeliverySchedule } from "../domain/delivery-date-policy";
+import type { ConsolidationRow } from "../domain/consolidation";
 import type { OrderableFormat } from "../domain/order";
 import type { OrderStatus, StatusChangeRole } from "../domain/order-status";
 
@@ -42,6 +43,11 @@ export interface OrderingCustomer {
 /** Customers: the customer placing the order. */
 export interface OrderingCustomerSource {
   findForOrdering(actor: Actor, customerId: string): Promise<OrderingCustomer | null>;
+}
+
+/** Delivery: the customers assigned to a route; null when the route does not exist. */
+export interface RouteCustomerSource {
+  customerIdsOfRoute(actor: Actor, routeId: string): Promise<readonly string[] | null>;
 }
 
 // ---------------------------------------------------------------------------
@@ -105,6 +111,8 @@ export interface OrderItemSnapshot {
   readonly formatName: string;
   readonly unit: MeasurementUnit;
   readonly decimals: number;
+  /** Null for orders placed before Milestone 4 and for formats without one. */
+  readonly nominalWeightMilli: number | null;
   readonly quantityMilli: number;
   readonly unitPrice: Money;
   readonly vatRateBp: number;
@@ -154,6 +162,11 @@ export interface StatusHistoryEntry {
   readonly changedAt: Date;
 }
 
+/** A stored order line: the snapshot plus its id (delivery notes reference it). */
+export interface OrderItem extends OrderItemSnapshot {
+  readonly id: string;
+}
+
 export interface OrderDetail extends OrderSummary {
   readonly customerId: string;
   readonly customerBusinessName: string;
@@ -162,8 +175,41 @@ export interface OrderDetail extends OrderSummary {
   readonly notes: string | null;
   readonly taxBase: Money;
   readonly vatTotal: Money;
-  readonly items: readonly OrderItemSnapshot[];
+  readonly items: readonly OrderItem[];
   readonly history: readonly StatusHistoryEntry[];
+}
+
+export interface AdminOrderSummary extends OrderSummary {
+  readonly customerId: string;
+  readonly customerBusinessName: string;
+}
+
+export interface AdminOrderFilter {
+  readonly status?: OrderStatus | undefined;
+  readonly deliveryDate?: LocalDate | undefined;
+  /** Case-insensitive match on the customer business name or the order number. */
+  readonly search?: string | undefined;
+  /** Restricts to these customers (route filter); an empty list matches nothing. */
+  readonly customerIds?: readonly string[] | undefined;
+  readonly page: number;
+  readonly pageSize: number;
+}
+
+export interface AdminOrderPage {
+  readonly items: readonly AdminOrderSummary[];
+  readonly total: number;
+}
+
+/** An order to deliver on a given day (route sheet, delivery notes). */
+export interface DeliveryDayOrder {
+  readonly id: string;
+  readonly orderNumber: string;
+  readonly status: OrderStatus;
+  readonly customerId: string;
+  readonly customerBusinessName: string;
+  readonly deliveryAddress: OrderingAddress;
+  readonly itemCount: number;
+  readonly total: Money;
 }
 
 export interface StatusChange {
@@ -188,4 +234,10 @@ export interface OrderRepository {
   findById(actor: Actor, orderId: string): Promise<OrderDetail | null>;
   /** Updates only if the status is still `from` (`ORDER_STATUS_CHANGED`), and writes history. */
   changeStatus(actor: Actor, change: StatusChange): Promise<Result<void, AppError>>;
+  /** Admin dashboard: newest delivery date first, then newest placement. */
+  listForAdmin(actor: Actor, filter: AdminOrderFilter): Promise<AdminOrderPage>;
+  /** Order lines of orders to deliver on `date` with one of `statuses` (one query). */
+  consolidationRows(actor: Actor, query: { readonly date: LocalDate; readonly statuses: readonly OrderStatus[] }): Promise<readonly ConsolidationRow[]>;
+  /** Every non-cancelled order to deliver on `date`, by customer name. */
+  listForDeliveryDate(actor: Actor, date: LocalDate): Promise<readonly DeliveryDayOrder[]>;
 }

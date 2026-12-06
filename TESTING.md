@@ -51,16 +51,17 @@ pnpm check               # typecheck + lint + unit tests + build
 - Integration: `tests/integration/support/fixtures.ts` (`TestData`: auth users,
   admins, customers with random valid NIFs, active customers, price lists,
   products, formats, prices, images and orders; `cleanup()` after each file,
-  in foreign-key order). Tests that change the single `delivery_settings`
-  row restore it in `finally`. Storage tests upload to the local bucket and remove
+  in foreign-key order; routes and delivery notes too). Tests that change
+  the single `delivery_settings` or `company_settings` row restore it. Storage tests upload to the local bucket and remove
   their objects.
 - Unit: in-memory fakes in each module's `application/testing/fakes.ts`.
 - E2E: `tests/e2e/support/global-setup.ts` creates a fresh admin per run with
   the real `admin:create` script; journeys register their own customers
   and products (unique emails, tax ids and SKUs per run and project), so runs
   never depend on existing data. Journeys: `customer-onboarding.spec.ts`
-  (M1), `catalog-pricing.spec.ts` (M2), `ordering.spec.ts` (M3). Journeys
-  never change the shared delivery settings; blackout dates use far-future,
+  (M1), `catalog-pricing.spec.ts` (M2), `ordering.spec.ts` (M3), `admin-operations.spec.ts` (M4). Journeys
+  never change the shared delivery settings or price display; company data
+  is filled in only when empty; blackout dates use far-future,
   per-project dates and are removed again.
 
 ## 5. Coverage expectations

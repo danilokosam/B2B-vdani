@@ -1,18 +1,29 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { issuingIdentity } from "@/modules/company";
+import { CompanySettingsForm } from "@/modules/company/presentation/admin/company-settings-form";
+import { LogoForm } from "@/modules/company/presentation/admin/logo-form";
 import { BlackoutDateForm } from "@/modules/orders/presentation/admin/blackout-date-form";
 import { DeliverySettingsForm } from "@/modules/orders/presentation/admin/delivery-settings-form";
 import { formatLongDate, formatMinutes } from "@/modules/orders/presentation/labels";
 import { getContainer } from "@/server/container";
 import { ActionButton } from "@/shared/ui/components/action-button";
+import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/components/alert";
 import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
 import { Separator } from "@/shared/ui/components/separator";
 import { toPriceInput } from "@/shared/ui/lib/money-format";
 import { AppShell } from "../../_components/app-shell";
 import { requireAdminPage } from "../../_components/guards";
-import { addBlackoutDateAction, removeBlackoutDateAction, updateDeliverySettingsAction } from "./actions";
+import {
+  addBlackoutDateAction,
+  removeBlackoutDateAction,
+  removeLogoAction,
+  updateCompanySettingsAction,
+  updateDeliverySettingsAction,
+  uploadLogoAction,
+} from "./actions";
 
-export const metadata: Metadata = { title: "Ajustes de reparto" };
+export const metadata: Metadata = { title: "Ajustes" };
 
 export default function SettingsPage() {
   return (
@@ -24,24 +35,56 @@ export default function SettingsPage() {
 
 async function SettingsContent() {
   const session = await requireAdminPage();
-  const result = await getContainer().orders.getDeliverySettings(session);
+  const container = getContainer();
+  const [result, companyResult] = await Promise.all([container.orders.getDeliverySettings(session), container.company.getSettings(session)]);
   if (!result.ok) throw new Error(result.error.code);
+  if (!companyResult.ok) throw new Error(companyResult.error.code);
+  const company = companyResult.value;
+  const identity = issuingIdentity(company);
   const { settings, blackoutDates } = result.value;
   const { schedule } = settings;
 
   return (
     <AppShell session={session}>
       <div className="grid max-w-3xl gap-8">
+        <h1 className="text-2xl font-semibold tracking-tight">Ajustes</h1>
+        <section aria-labelledby="company" className="grid gap-3">
+          <h2 id="company" className="text-lg font-medium">
+            Empresa
+          </h2>
+          {!identity.ok ? (
+            <Alert>
+              <AlertTitle>Faltan datos para emitir albaranes</AlertTitle>
+              <AlertDescription>Completa la razón social, el CIF/NIF y la dirección fiscal.</AlertDescription>
+            </Alert>
+          ) : null}
+          <CompanySettingsForm action={updateCompanySettingsAction} settings={company} />
+          <div className="grid gap-3 rounded-lg border p-4">
+            {company.logoStorageKey ? (
+              <div className="flex flex-wrap items-center gap-4">
+                {/* eslint-disable-next-line @next/next/no-img-element -- private, session-bound image */}
+                <img src="/admin/ajustes/logo" alt="Logotipo actual" className="max-h-16 max-w-48 object-contain" />
+                <ActionButton action={removeLogoAction} variant="outline" size="sm" confirmMessage="¿Quitar el logotipo de los nuevos albaranes?">
+                  Quitar logotipo
+                </ActionButton>
+              </div>
+            ) : (
+              <p className="text-muted-foreground text-sm">Sin logotipo.</p>
+            )}
+            <LogoForm action={uploadLogoAction} />
+          </div>
+        </section>
+        <Separator />
         <div className="grid gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Ajustes de reparto</h1>
+          <h2 className="text-xl font-semibold tracking-tight">Reparto</h2>
           <p className="text-muted-foreground text-sm">
             Estas reglas deciden qué fechas de entrega pueden elegir los clientes y el importe mínimo del pedido. Los cambios se aplican al momento.
           </p>
         </div>
         <section aria-labelledby="rules" className="grid gap-3">
-          <h2 id="rules" className="text-lg font-medium">
+          <h3 id="rules" className="text-lg font-medium">
             Reglas de pedido
-          </h2>
+          </h3>
           <DeliverySettingsForm
             action={updateDeliverySettingsAction}
             current={{
@@ -55,9 +98,9 @@ async function SettingsContent() {
         </section>
         <Separator />
         <section aria-labelledby="blackouts" className="grid gap-3">
-          <h2 id="blackouts" className="text-lg font-medium">
+          <h3 id="blackouts" className="text-lg font-medium">
             Días sin reparto
-          </h2>
+          </h3>
           <p className="text-muted-foreground text-sm">Festivos, vacaciones u otros días en los que no se entrega.</p>
           {blackoutDates.length > 0 ? (
             <ul className="divide-y rounded-lg border">

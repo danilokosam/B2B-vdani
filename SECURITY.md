@@ -76,6 +76,14 @@ ADR-0006 (error handling), ADR-0015 (registration, provisioning, sessions).
   number and status are computed on the server; the delivery date is
   re-validated against the configured rules (ADR-0017).
 - Order snapshots cannot be rewritten in the database by any role (trigger).
+- Delivery notes (M4): the browser sends only delivered quantities, actual
+  weights, observations, the valued choice and the void reason. Lines,
+  prices, snapshot, number and status come from the server. Issued notes are
+  frozen by database triggers for every role (ADR-0020 §6).
+- CSV export guards cells that spreadsheets would run as formulas.
+- Delivery-note PDFs and the company logo are served only to admins
+  (`Cache-Control: no-store`). The logo must be PNG or JPEG, checked by its
+  bytes, not its name.
 
 ## 5. Secrets management
 - Secrets only in environment variables (`.env.local` locally, Vercel env in
@@ -112,6 +120,8 @@ ADR-0006 (error handling), ADR-0015 (registration, provisioning, sessions).
 | E2E: pending customer and anonymous users cannot open admin/private pages | `tests/e2e/customer-onboarding.spec.ts` |
 | Orders/cart RLS: isolation, PENDING-only inserts, frozen snapshots, insert-only items/history, numbering function, settings, anon | `tests/integration/orders/rls-orders.int.test.ts` |
 | E2E: customer cannot open another customer's order URL (404) | `tests/e2e/ordering.spec.ts` |
+| Delivery/company RLS: admin-only routes and notes, draft-only inserts and deletes, frozen issued notes and lines, settings readable by active customers only | `tests/integration/delivery/rls-delivery.int.test.ts` |
+| E2E: customer cannot open admin order or note pages, the PDF or the CSV | `tests/e2e/admin-operations.spec.ts` |
 
 ## 8. Hosted environment checklist (Milestone 5, for staging and production)
 - [ ] Data API: remove `public` from exposed schemas; disable auto-expose.

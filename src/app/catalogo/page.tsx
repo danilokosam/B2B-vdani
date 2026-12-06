@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { CatalogGrid } from "@/modules/catalog/presentation/customer/catalog-grid";
 import { getContainer } from "@/server/container";
+import { getPriceDisplay } from "../_components/price-display";
 import { Button } from "@/shared/ui/components/button";
 import { TextField } from "@/shared/ui/components/form-field";
 import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
@@ -24,14 +25,16 @@ async function CatalogContent({ searchParams }: { searchParams: Promise<Record<s
   const session = await requireActiveCustomerPage();
   const raw = (await searchParams).q;
   const search = (Array.isArray(raw) ? raw[0] : raw) ?? "";
-  const result = await getContainer().catalog.browse(session, { search });
+  const [result, priceDisplay] = await Promise.all([getContainer().catalog.browse(session, { search }), getPriceDisplay(session)]);
 
   return (
     <AppShell session={session}>
       <div className="grid gap-6">
         <div className="grid gap-1">
           <h1 className="text-2xl font-semibold tracking-tight">Catálogo</h1>
-          <p className="text-muted-foreground text-sm">Precios de tu tarifa, sin IVA. El IVA se indica en cada producto.</p>
+          <p className="text-muted-foreground text-sm">
+            {priceDisplay === "VAT_INCLUSIVE" ? "Precios de tu tarifa, IVA incluido." : "Precios de tu tarifa, sin IVA."} El IVA se indica en cada producto.
+          </p>
           <Link href="/carrito" className="text-sm underline underline-offset-4">
             Ver carrito
           </Link>
@@ -41,7 +44,7 @@ async function CatalogContent({ searchParams }: { searchParams: Promise<Record<s
           <Button type="submit">Buscar</Button>
         </form>
         {result.ok ? (
-          <CatalogGrid products={result.value} renderAction={renderAddToCart} />
+          <CatalogGrid products={result.value} priceDisplay={priceDisplay} renderAction={renderAddToCart} />
         ) : (
           <p role="alert" className="text-destructive text-sm">
             Revisa la búsqueda.

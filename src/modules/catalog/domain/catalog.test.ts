@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { detectImageType, validateImageUpload, MAX_IMAGE_BYTES, MAX_IMAGES_PER_PRODUCT } from "./product-image";
-import { buildFormatRule, archiveFormat, restoreFormat, type ProductFormat } from "./product-format";
+import { buildFormatRule, archiveFormat, parseNominalWeight, restoreFormat, saleTypeOf, type ProductFormat } from "./product-format";
 import { archiveProduct, normalizeSku, restoreProduct, type Product } from "./product";
 
 const at = new Date("2026-12-06T10:00:00Z");
@@ -27,6 +27,7 @@ const format = (overrides: Partial<ProductFormat> = {}): ProductFormat => ({
   stepMilli: 1000,
   isAvailable: true,
   sortOrder: 0,
+  nominalWeightMilli: null,
   archivedAt: null,
   ...overrides,
 });
@@ -87,6 +88,37 @@ describe("buildFormatRule", () => {
   it("rejects malformed numbers and zero increments", () => {
     expect(code(buildFormatRule({ unit: "BOX", decimals: 0, minimum: "uno", step: "1" }))).toBe("INVALID_QUANTITY_FORMAT");
     expect(code(buildFormatRule({ unit: "BOX", decimals: 0, minimum: "1", step: "0" }))).toBe("INVALID_QUANTITY_STEP");
+  });
+});
+
+describe("nominal weight (ADR-0019)", () => {
+  it("is optional", () => {
+    expect(parseNominalWeight("PACKAGE", "")).toEqual({ ok: true, value: null });
+    expect(parseNominalWeight("KILOGRAM", "  ")).toEqual({ ok: true, value: null });
+  });
+
+  it("parses kilograms with up to three decimals for countable units", () => {
+    expect(parseNominalWeight("PACKAGE", "0,5")).toEqual({ ok: true, value: 500 });
+    expect(parseNominalWeight("BOX", "2.125")).toEqual({ ok: true, value: 2125 });
+    expect(parseNominalWeight("UNIT", "1000")).toEqual({ ok: true, value: 1_000_000 });
+  });
+
+  it("is not allowed for kilogram or litre formats", () => {
+    expect(code(parseNominalWeight("KILOGRAM", "1"))).toBe("NOMINAL_WEIGHT_NOT_ALLOWED");
+    expect(code(parseNominalWeight("LITER", "1"))).toBe("NOMINAL_WEIGHT_NOT_ALLOWED");
+  });
+
+  it("rejects zero, more than 1000 kg, extra decimals and text", () => {
+    for (const raw of ["0", "1000,001", "0,0005", "medio", "-1"]) {
+      expect(code(parseNominalWeight("PACKAGE", raw)), raw).toBe("INVALID_NOMINAL_WEIGHT");
+    }
+  });
+
+  it("derives the sale type from unit and nominal weight", () => {
+    expect(saleTypeOf({ unit: "KILOGRAM", nominalWeightMilli: null })).toBe("BY_WEIGHT");
+    expect(saleTypeOf({ unit: "PACKAGE", nominalWeightMilli: 500 })).toBe("NOMINAL_WEIGHT");
+    expect(saleTypeOf({ unit: "BOX", nominalWeightMilli: null })).toBe("FIXED_UNITS");
+    expect(saleTypeOf({ unit: "LITER", nominalWeightMilli: null })).toBe("FIXED_UNITS");
   });
 });
 

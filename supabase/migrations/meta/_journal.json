@@ -43,6 +43,20 @@
       "when": 1796556499339,
       "tag": "20261206112819_rls_orders",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796585651146,
+      "tag": "20261206193411_admin_operations",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796585682265,
+      "tag": "20261206193442_rls_admin_operations",
+      "breakpoints": true
     }
   ]
 }

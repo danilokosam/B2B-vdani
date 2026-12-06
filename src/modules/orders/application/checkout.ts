@@ -101,6 +101,7 @@ export function makePlaceOrder(deps: CheckoutDeps & { readonly customers: Orderi
               formatName: line.format.formatName,
               unit: line.format.unit,
               decimals: line.format.decimals,
+              nominalWeightMilli: line.format.nominalWeightMilli,
               quantityMilli: line.quantity.milli,
               unitPrice: line.unitPrice,
               vatRateBp: line.format.vatRateBp,
