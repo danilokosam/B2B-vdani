@@ -21,6 +21,15 @@ describe("formDataToObject", () => {
     expect(formDataToObject(data)).toEqual({ name: "x" });
   });
 
+  it("collects repeated field names (checkbox groups) into an array", () => {
+    const data = new FormData();
+    data.append("deliveryWeekdays", "1");
+    data.append("deliveryWeekdays", "3");
+    data.append("deliveryWeekdays", "5");
+    data.set("leadDays", "1");
+    expect(formDataToObject(data)).toEqual({ deliveryWeekdays: ["1", "3", "5"], leadDays: "1" });
+  });
+
   it("refuses prototype-polluting field names", () => {
     const data = new FormData();
     data.set("__proto__.polluted", "yes");
