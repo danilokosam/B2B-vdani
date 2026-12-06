@@ -187,6 +187,13 @@ Details: [SECURITY.md](SECURITY.md).
   without the user's cookies (ADR-0016).
 - React 19 resets forms after an action; `SelectField` remounts on a new
   default value so a failed submission keeps the chosen option.
+- Every page explains itself: `PageHeader` takes its summary and tips from
+  `src/app/_components/page-help.ts` (`helpFor(route)`), and the menu and
+  home cards reuse the same names and summaries (`navigation.ts`). A unit
+  test requires an entry for every `page.tsx` (ADR-0021).
+- Visual tokens (palette, status colours) live in `src/app/globals.css`;
+  components use the semantic names (`primary`, `success`, `warning`,
+  `info`, `brand`), never raw colours.
 - Visited routes are kept hidden in the DOM (React `<Activity>`); E2E
   locators must target visible content (e.g. `getByRole("main")`).
 - Props passed from a Server Component to a Client Component must be plain

@@ -14,6 +14,16 @@ Statuses: NOT STARTED · IN PROGRESS · COMPLETED · BLOCKED
 | RLS user context | COMPLETED | Transaction-scoped role+claims; isolation; no pool leak; deny-by-default writes | `tests/integration/db/rls-context.int.test.ts` |
 | Spanish app shell | COMPLETED | `lang="es"`, title, no `x-powered-by` | `tests/e2e/smoke.spec.ts` |
 
+## Visual design and in-app guidance (between M4 and M5, ADR-0021)
+| Feature | Status | Acceptance criteria (summary) |
+|---|---|---|
+| Palette and typeface | COMPLETED | Warm "obrador" palette with separate status colours (success, warning, info), WCAG AA text contrast; Figtree via `next/font` |
+| Help on every screen | COMPLETED | Title, one-sentence summary and "?" tips from `PAGE_HELP` on every page (unit test checks coverage and length); section descriptions |
+| Help popover | COMPLETED | Opens on hover (mouse) and on tap (phone); keyboard accessible; announced as "Ayuda: …" |
+| Home screens | COMPLETED | Admin home `/admin/inicio` (working day in four steps, one card per section; admins land here after sign-in); section cards on the active customer's `/cuenta` |
+| Main menu | COMPLETED | Icons, current section highlighted, scrolls sideways on a phone |
+| User manual (per screen, view and download as PDF) | NOT STARTED | Will reuse `PAGE_HELP`; planned later |
+
 ## Module A — Authentication and customer management (M1)
 | Feature | Status | Acceptance criteria (summary) |
 |---|---|---|

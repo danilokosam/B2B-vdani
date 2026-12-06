@@ -59,7 +59,8 @@ pnpm check               # typecheck + lint + unit tests + build
   the real `admin:create` script; journeys register their own customers
   and products (unique emails, tax ids and SKUs per run and project), so runs
   never depend on existing data. Journeys: `customer-onboarding.spec.ts`
-  (M1), `catalog-pricing.spec.ts` (M2), `ordering.spec.ts` (M3), `admin-operations.spec.ts` (M4). Journeys
+  (M1), `catalog-pricing.spec.ts` (M2), `ordering.spec.ts` (M3), `admin-operations.spec.ts` (M4),
+  `guidance.spec.ts` (home screen and help). Journeys
   never change the shared delivery settings or price display; company data
   is filled in only when empty; blackout dates use far-future,
   per-project dates and are removed again.
