@@ -154,7 +154,7 @@ M3 is complete:
 
 ### Definition of Done
 - [x] Tests written first; unit, integration, E2E green locally
-- [ ] Green in CI (pull request)
+- [x] Green in CI (pull request #4)
 - [x] `pnpm check` green; **all affected `.md` documents updated**
 - [ ] PR merged with all checks green
 - [ ] Product-owner review and explicit approval before Milestone 4
