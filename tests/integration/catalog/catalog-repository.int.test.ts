@@ -13,7 +13,7 @@ let customer: { userId: string };
 const tag = randomUUID().slice(0, 8).toUpperCase();
 
 const productData = (sku: string, name = `Chorizo ${tag}`) => ({ sku, name, description: "Ahumado", vatRateBp: 1000, isAvailable: true });
-const formatData = { name: "Kilo", unit: "KILOGRAM" as const, decimals: 2, minimumMilli: 500, stepMilli: 250, isAvailable: true, sortOrder: 1 };
+const formatData = { name: "Kilo", unit: "KILOGRAM" as const, decimals: 2, minimumMilli: 500, stepMilli: 250, isAvailable: true, sortOrder: 1, nominalWeightMilli: null };
 
 async function createProduct(sku: string, name?: string) {
   const created = await repo.createProduct(admin, productData(sku, name));
@@ -148,10 +148,22 @@ describe("DrizzleCatalogRepository", () => {
       decimals: 2,
       minimumMilli: 500,
       stepMilli: 250,
+      nominalWeightMilli: null,
       vatRateBp: 1000,
       orderable: true,
     });
     expect(found.get(unavailable)?.orderable).toBe(false);
     expect((await repo.findOrderableFormats(customer, [])).size).toBe(0);
+  });
+
+  it("stores the nominal weight of a format and gives it to ordering (ADR-0019)", async () => {
+    const productId = await createProduct(`N-${tag}`, `Chorizo ${tag}`);
+    const pack = { ...formatData, name: "Paquete ~500 g", unit: "PACKAGE" as const, decimals: 0, minimumMilli: 1000, stepMilli: 1000, nominalWeightMilli: 500 };
+    const { formatId } = await repo.createFormat(admin, productId, pack);
+    const stored = (await repo.findProduct(admin, productId))?.formats.find((f) => f.id === formatId);
+    expect(stored?.nominalWeightMilli).toBe(500);
+    if (!stored) throw new Error("missing");
+    await repo.saveFormat(admin, { ...stored, nominalWeightMilli: 750 });
+    expect((await repo.findOrderableFormats(customer, [formatId])).get(formatId)?.nominalWeightMilli).toBe(750);
   });
 });

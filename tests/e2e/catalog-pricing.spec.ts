@@ -105,7 +105,7 @@ test("an approved customer sees the product with its own price and photo", async
 
   const main = page.getByRole("main");
   await expect(main.getByRole("link", { name: product.name })).toBeVisible();
-  await expect(main.getByTestId("net-price")).toContainText("12,50 €");
+  await expect(main.getByTestId("unit-price")).toContainText("12,50 €");
   await expect(main.getByText("13,75 € con IVA (10 %)")).toBeVisible();
   await expect(main.getByText("Mínimo 0,5 kg · de 0,25 en 0,25 kg")).toBeVisible();
 

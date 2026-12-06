@@ -23,6 +23,7 @@ export class TestData {
   private readonly customerIds: string[] = [];
   private readonly productIds: string[] = [];
   private readonly priceListIds: string[] = [];
+  private readonly routeIds: string[] = [];
 
   constructor(private readonly db: Database) {}
 
@@ -144,15 +145,15 @@ export class TestData {
   async order(
     customer: { customerId: string; userId: string },
     item: { productId: string; formatId: string },
-    overrides: { status?: string; year?: number } = {},
+    overrides: { status?: string; year?: number; deliveryDate?: string; businessName?: string } = {},
   ): Promise<string> {
     const number = `PED-${overrides.year ?? 2099}-${String(Math.floor(Math.random() * 1e9)).padStart(9, "0")}`;
     const rows = (await this.db.execute(sql`
       insert into public.orders (order_number, customer_id, placed_by_user_id, status, requested_delivery_date,
         customer_business_name, customer_tax_id, delivery_address_line, delivery_city, delivery_postal_code,
         delivery_province, tax_base_cents, vat_total_cents, total_cents)
-      values (${number}, ${customer.customerId}, ${customer.userId}, ${overrides.status ?? "PENDING"}, '2099-01-05',
-        'Cliente test', 'B12345674', 'Calle 1', 'Madrid', '28001', 'Madrid', 1000, 100, 1100)
+      values (${number}, ${customer.customerId}, ${customer.userId}, ${overrides.status ?? "PENDING"}, ${overrides.deliveryDate ?? "2099-01-05"},
+        ${overrides.businessName ?? "Cliente test"}, 'B12345674', 'Calle 1', 'Madrid', '28001', 'Madrid', 1000, 100, 1100)
       returning id`)) as unknown as { id: string }[];
     const id = rows[0]?.id;
     if (!id) throw new Error("order insert failed");
@@ -175,9 +176,16 @@ export class TestData {
     this.priceListIds.push(id);
   }
 
+  trackRoute(id: string): void {
+    this.routeIds.push(id);
+  }
+
   async cleanup(): Promise<void> {
     if (this.customerIds.length > 0) {
-      // Orders restrict deletes of customers, products and users; items and history cascade.
+      // Delivery notes restrict deletes of orders (lines cascade); orders restrict
+      // deletes of customers, products and users; items and history cascade.
+      await this.db.execute(sql`
+        delete from public.delivery_notes where order_id in (select id from public.orders where customer_id in ${this.customerIds})`);
       await this.db.execute(sql`delete from public.orders where customer_id in ${this.customerIds}`);
       await this.db.execute(sql`delete from public.customers where id in ${this.customerIds}`);
     }
@@ -193,6 +201,9 @@ export class TestData {
     }
     if (this.priceListIds.length > 0) {
       await this.db.execute(sql`delete from public.price_lists where id in ${this.priceListIds}`);
+    }
+    if (this.routeIds.length > 0) {
+      await this.db.execute(sql`delete from public.delivery_routes where id in ${this.routeIds}`);
     }
     if (this.userIds.length > 0) {
       await this.db.execute(sql`delete from auth.users where id in ${this.userIds}`);
