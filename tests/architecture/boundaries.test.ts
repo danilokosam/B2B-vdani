@@ -82,4 +82,45 @@ export const t = thing;
     const code = `import { getContainer } from "@/server/container";\nexport default function Page() { return String(getContainer); }\n`;
     expect(await boundaryViolations(APP_ROUTE_FILE, code)).toEqual([]);
   });
+
+  const SCHEMA_FILE = "src/modules/sample/infrastructure/persistence/sample.schema.ts";
+  const IDENTITY_TABLES = `import { appUsers } from "@/modules/identity/infrastructure/persistence/identity.schema";\nexport const t = appUsers;\n`;
+  const IDENTITY_REPOSITORY = `import { DrizzleUserRepository } from "@/modules/identity/infrastructure/drizzle-user-repository";\nexport const r = DrizzleUserRepository;\n`;
+
+  it("allows table definitions to reference another module's tables (foreign keys only)", async () => {
+    expect(await boundaryViolations(SCHEMA_FILE, IDENTITY_TABLES)).toEqual([]);
+  });
+
+  it("forbids table definitions from importing another module's repositories", async () => {
+    expect(await boundaryViolations(SCHEMA_FILE, IDENTITY_REPOSITORY)).toHaveLength(1);
+  });
+
+  it("forbids use cases from importing table definitions", async () => {
+    expect(await boundaryViolations(APPLICATION_FILE, IDENTITY_TABLES)).toHaveLength(1);
+  });
+
+  it("allows the composition root to choose concrete adapters", async () => {
+    expect(await boundaryViolations("src/server/sample.ts", IDENTITY_REPOSITORY)).toEqual([]);
+  });
+
+  it("allows routes to render module presentation components", async () => {
+    const code = `import { SignInForm } from "@/modules/identity/presentation/sign-in-form";\nexport default function Page() { return String(SignInForm); }\n`;
+    expect(await boundaryViolations(APP_ROUTE_FILE, code)).toEqual([]);
+  });
+
+  it("forbids routes from importing infrastructure adapters directly", async () => {
+    const code = `import { SupabaseAuthAdmin } from "@/modules/identity/infrastructure/supabase/supabase-auth-admin";\nexport default function Page() { return String(SupabaseAuthAdmin); }\n`;
+    expect(await boundaryViolations(APP_ROUTE_FILE, code)).toHaveLength(1);
+  });
+
+  it("forbids presentation components from reaching the composition root", async () => {
+    const code = `import { getContainer } from "@/server/container";\nexport const c = getContainer;\n`;
+    expect(await boundaryViolations("src/modules/sample/presentation/sample.tsx", code)).toHaveLength(1);
+  });
+
+  it("restricts src/proxy.ts to delegating to the server layer", async () => {
+    const code = `import { createDatabase } from "@/shared/infrastructure/db/client";\nexport const p = createDatabase;\n`;
+    const [result] = await eslint.lintText(code, { filePath: path.join(ROOT, "src/proxy.ts") });
+    expect(result?.messages.map((m) => m.ruleId)).toContain("no-restricted-imports");
+  });
 });
