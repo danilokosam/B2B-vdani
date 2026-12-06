@@ -6,7 +6,7 @@ Previous milestones: [Milestone 0](docs/milestones/milestone-0.md) ·
 
 ## Milestone 3 — Cart and ordering
 
-**Status:** ✅ COMPLETED — awaiting product-owner review (started and finished 2026-12-06).
+**Status:** ✅ APPROVED by the product owner (2026-12-06).
 
 ### Objectives
 Active customers build a cart from the catalog, choose an available delivery

@@ -4,9 +4,9 @@ PostgreSQL (Supabase) accessed through Drizzle ORM. Decisions: ADR-0002 (ORM and
 migrations), ADR-0004 (RLS), ADR-0007 (money/VAT), ADR-0008 (quantities),
 ADR-0009 (snapshots), ADR-0010 (order lifecycle), ADR-0013 (configuration).
 
-> **Status:** Milestone 1–3 tables exist (identity, customers, catalog,
-> pricing, ordering); later sections are the target model for coming
-> milestones. Each
+> **Status:** Milestone 1–4 tables exist (identity, customers, catalog,
+> pricing, ordering, operations and delivery, company settings); later
+> sections are the target model for coming milestones. Each
 > milestone creates its tables in migrations. Changes to this design must be
 > reflected here (and in an ADR when significant).
 
@@ -44,7 +44,6 @@ erDiagram
   PRODUCT_FORMATS ||--o{ ORDER_ITEMS : "snapshot of"
   DELIVERY_ROUTES ||--o{ DELIVERY_ROUTE_CUSTOMERS : serves
   CUSTOMERS ||--o| DELIVERY_ROUTE_CUSTOMERS : "assigned"
-  DELIVERY_ROUTES ||--o{ ORDERS : "delivers"
   ORDERS ||--o{ DELIVERY_NOTES : documented
   DELIVERY_NOTES ||--|{ DELIVERY_NOTE_LINES : contains
   ORDER_ITEMS ||--o{ DELIVERY_NOTE_LINES : "delivered as"
@@ -72,7 +71,7 @@ Decisions: ADR-0016.
 | Table | Columns | Constraints and notes |
 |---|---|---|
 | `products` | `sku`, `name`, `description`, `vat_rate_bp`, `is_available`, `archived_at`, timestamps | Unique `sku`; check `^[A-Z0-9][A-Z0-9._-]{0,39}$`; VAT 0–10000 bp (ADR-0007). Index `name`. Archived, never deleted. |
-| `product_formats` | `product_id`, `name`, `unit` (`UNIT`/`PACKAGE`/`BOX`/`KILOGRAM`/`LITER`), `decimals` (0–3), `min_quantity_milli`, `step_milli`, `is_available`, `sort_order` (0–999), `archived_at`, timestamps | Checks mirror `createQuantityRule` (ADR-0008): step > 0 and representable with `decimals`; minimum > 0 and a multiple of step. FK product restrict. Index `product_id`. |
+| `product_formats` | `product_id`, `name`, `unit` (`UNIT`/`PACKAGE`/`BOX`/`KILOGRAM`/`LITER`), `decimals` (0–3), `min_quantity_milli`, `step_milli`, `nominal_weight_milli` (M4, nullable: kg in thousandths, 1–1,000,000, only for UNIT/PACKAGE/BOX), `is_available`, `sort_order` (0–999), `archived_at`, timestamps | Checks mirror `createQuantityRule` (ADR-0008): step > 0 and representable with `decimals`; minimum > 0 and a multiple of step. FK product restrict. Index `product_id`. |
 | `product_images` | `product_id`, `storage_key`, `content_type`, `alt_text`, `sort_order`, `created_at` | Unique `storage_key` (`products/<productId>/<uuid>` in bucket `product-images`); content type JPEG/PNG/WebP; cascade with product. |
 | `price_lists` | (above) | Unique index on `lower(name)`. |
 | `price_list_items` | PK (`price_list_id`, `product_format_id`), `unit_price_cents` (bigint, > 0, net of VAT), timestamps | Missing row ⇒ format not offered to that list. FKs restrict. Index `product_format_id`. |
@@ -91,35 +90,33 @@ settings row). Decisions: ADR-0017.
 |---|---|---|
 | `carts` | PK `customer_id` (cascade), `version`, `updated_at` | One per customer; `version` increases on every change and is checked when placing an order. |
 | `cart_items` | PK (`customer_id`, `product_format_id`), `quantity_milli`, `added_at` | 0 < quantity ≤ 99,999,000. No prices: always recalculated. Format FK restrict. |
-| `orders` | `order_number` (unique), `customer_id`, `placed_by_user_id`, `status` (enum `order_status`), `requested_delivery_date` (date), `price_list_id`, `customer_business_name`, `customer_tax_id`, `delivery_address_line`, `delivery_city`, `delivery_postal_code`, `delivery_province`, `delivery_instructions`, `notes`, `tax_base_cents`, `vat_total_cents`, `total_cents`, `placed_at`, `updated_at` | Number check `^PED-[0-9]{4}-[0-9]{6,}$`; amounts ≥ 0 and `total = base + VAT`; notes ≤ 500. Indexes (`customer_id`, `placed_at desc`) and (`requested_delivery_date`, `status`). FKs restrict. Only `status`/`updated_at` can change (trigger). `delivery_route_id` arrives in M4. |
-| `order_items` | `order_id` (cascade), `product_id`, `product_format_id`, `product_name`, `sku`, `format_name`, `unit`, `decimals`, `quantity_milli`, `unit_price_cents`, `vat_rate_bp`, `line_net_cents`, `position` | Unique (`order_id`, `position`); quantity > 0, price > 0, VAT 0–10000. Insert-only. Index `product_format_id`. |
+| `orders` | `order_number` (unique), `customer_id`, `placed_by_user_id`, `status` (enum `order_status`), `requested_delivery_date` (date), `price_list_id`, `customer_business_name`, `customer_tax_id`, `delivery_address_line`, `delivery_city`, `delivery_postal_code`, `delivery_province`, `delivery_instructions`, `notes`, `tax_base_cents`, `vat_total_cents`, `total_cents`, `placed_at`, `updated_at` | Number check `^PED-[0-9]{4}-[0-9]{6,}$`; amounts ≥ 0 and `total = base + VAT`; notes ≤ 500. Indexes (`customer_id`, `placed_at desc`) and (`requested_delivery_date`, `status`). FKs restrict. Only `status`/`updated_at` can change (trigger). No route column: the route is the customer's (ADR-0020 §2). |
+| `order_items` | `order_id` (cascade), `product_id`, `product_format_id`, `product_name`, `sku`, `format_name`, `unit`, `decimals`, `nominal_weight_milli` (M4, nullable snapshot; null on older orders), `quantity_milli`, `unit_price_cents`, `vat_rate_bp`, `line_net_cents`, `position` | Unique (`order_id`, `position`); quantity > 0, price > 0, VAT 0–10000. Insert-only. Index `product_format_id`. |
 | `order_status_history` | `order_id` (cascade), `from_status`, `to_status`, `changed_by_user_id`, `changed_by_role` (`ADMIN`/`CUSTOMER`), `reason` (≤ 500), `changed_at` | Append-only (ADR-0010). Index (`order_id`, `changed_at`). |
 | `delivery_settings` | PK `id` = 1, `delivery_weekdays` (smallint[] ⊆ 1–7, non-empty), `cutoff_minutes` (0–1439), `lead_days` (0–14), `horizon_days` (1–90, ≥ lead), `minimum_order_cents` (≥ 0), `updated_at` | Single row (ADR-0013). Migration inserts invented starting values. |
 | `delivery_blackout_dates` | PK `date`, `reason` (≤ 200), `created_at` | Days without delivery. |
-| `document_counters` | PK (`series`, `year`), `last_value` | No grants; only `app.next_document_number()`. Series `PED` (orders); `ALB` reserved for M4. |
+| `document_counters` | PK (`series`, `year`), `last_value` | No grants; only `app.next_document_number()`. Series `PED` (orders) and `ALB` (delivery notes, M4). |
 
-### Planned changes to existing tables (Milestone 4, ADR-0019)
+### Operations, delivery and company settings (Milestone 4 — implemented)
 
-| Table | Change | Notes |
+Migrations: `20261206193411_admin_operations.sql` (generated) and
+`20261206193442_rls_admin_operations.sql` (RLS, grants, immutability
+triggers, settings row). Decisions: ADR-0019, ADR-0020. The earlier plan's
+`orders.delivery_route_id` and `delivery_notes.pdf_storage_key` were dropped
+(ADR-0020 §2 and §8).
+
+| Table | Columns | Constraints and notes |
 |---|---|---|
-| `product_formats` | + `nominal_weight_milli` (integer, nullable, > 0) | Kilograms in thousandths. Only for units other than `KILOGRAM` (check). Sale type is derived: `KILOGRAM` = by weight; nominal weight set = package with nominal weight; otherwise fixed units. |
-| `order_items` | + `nominal_weight_milli` (nullable) | Snapshot for orders placed from M4 on; existing rows stay null. Insert-only as before. |
-
-### Operations and delivery (Milestone 4)
-
-| Table | Key columns | Notes |
-|---|---|---|
-| `delivery_routes` | `name` (unique), `description`, `is_active` | Basic grouping, no optimization. |
-| `delivery_route_customers` | PK `customer_id`, `route_id` | Default route per customer. |
-| `delivery_notes` | `number` (unique, `ALB-YYYY-NNNNNN`), `order_id`, `status` (`DRAFT`/`ISSUED`/`VOIDED`), `valued` (chosen per note at issue, default from `company_settings`), `issued_at`, `delivery_date`, `snapshot jsonb` (company incl. logo key and legal fields, customer, address, order number), `observations`, `pdf_storage_key`, `voided_at`, `voided_reason` | Immutable once ISSUED (trigger + use case); corrections = void with reason + new note with a new number (ADR-0019 §6). Number from `app.next_document_number('ALB', year)`. |
-| `delivery_note_lines` | `delivery_note_id`, `order_item_id`, snapshots (`product_name`, `sku`, `format_name`, `unit`, `decimals`, `nominal_weight_milli`), `requested_quantity_milli`, `delivered_quantity_milli`, `actual_weight_milli` (nullable), `unit_price_cents` (**NOT NULL**), `vat_rate_bp` | Requested, delivered and actual weight are independent; `order_items` and `product_formats.nominal_weight_milli` are never updated from them (ADR-0018 §1, ADR-0019 §2). Prices stored even on non-valued notes. Line amount and valued totals: only after the pricing basis is confirmed (ADR-0019 §3). |
-| `document_counters` | (implemented in M3, see above) | Delivery notes use series `ALB` through `app.next_document_number()`. |
+| `delivery_routes` | `name`, `description`, `is_active`, timestamps | Unique index on `lower(name)`; name 1–100, description ≤ 300. Deactivated, never deleted. |
+| `delivery_route_customers` | PK `customer_id` (cascade), `route_id` (restrict), `assigned_at` | One route per customer. Index `route_id`. |
+| `delivery_notes` | `order_id` (restrict), `status` (enum `delivery_note_status`: `DRAFT`/`ISSUED`/`VOIDED`), `number` (unique, null while DRAFT), `valued`, `observations` (≤ 1000), `snapshot` jsonb (supplier incl. logo key and legal fields, customer, delivery address, order number and date, delivery date, route name), `created_by_user_id`, `created_at`, `issued_at`, `issued_by_user_id`, `voided_at`, `voided_by_user_id`, `voided_reason` (1–500) | Partial unique index `delivery_notes_one_active_per_order` (`order_id` where status ≠ VOIDED). Number check `^ALB-[0-9]{4}-[0-9]{6,}$`. Shape checks per status (a draft has no number, snapshot or issue data; issued and voided rows have them; only voided rows have void data). Index (`order_id`, `created_at desc`). |
+| `delivery_note_lines` | `delivery_note_id` (cascade), `order_item_id` (restrict), `position`, snapshots (`product_name`, `sku`, `format_name`, `unit`, `decimals`, `nominal_weight_milli`), `requested_milli`, `delivered_milli`, `actual_weight_milli` (nullable), `unit_price_cents` (NOT NULL), `vat_rate_bp` | Unique (note, `position`) and (note, `order_item_id`). Requested > 0; delivered 0–99,999,000; actual weight > 0 and only with a nominal weight; price > 0; VAT 0–10000. Requested, delivered and actual weight are independent; orders and formats are never updated from them (ADR-0019 §2). Prices stored even on non-valued notes; no line amounts or totals until the pricing basis is confirmed (ADR-0020 §7). |
+| `company_settings` | PK `id` = 1, `legal_name`, `commercial_name`, `tax_id`, `fiscal_address_line`, `fiscal_postal_code`, `fiscal_city`, `fiscal_province`, `phone`, `email`, `logo_storage_key`, `mercantile_registry`, `sanitary_registry_number` (RGSEAA), `delivery_note_legal_text` (≤ 1000), `price_display_mode` (enum: `NET_PLUS_VAT` default / `VAT_INCLUSIVE`), `default_delivery_note_valued` (default false), `updated_at` | Single row, inserted empty by the migration. 5-digit postal code; logo key `^company/logo-<uuid>$` (private bucket `product-images`; old logos kept because issued notes reference them). Legal name, tax id and fiscal address required to issue notes (`COMPANY_DATA_INCOMPLETE`). Snapshotted into each issued note. |
 
 ### Configuration and notifications
 
 | Table | Milestone | Notes |
 |---|---|---|
-| `company_settings` | 4 | Single row, admin-editable, typed columns (ADR-0018 §3, ADR-0019 §5): `legal_name`, `commercial_name`, `tax_id`, `fiscal_address_line`, `fiscal_postal_code`, `fiscal_city`, `fiscal_province`, `phone`, `email`, `logo_storage_key` (private storage; replaced logos kept while referenced), `mercantile_registry`, `sanitary_registry_number` (RGSEAA), `delivery_note_legal_text` (≤ 1000), `price_display_mode` (`NET_PLUS_VAT` default / `VAT_INCLUSIVE`), `default_delivery_note_valued` (boolean). Legal name, tax id and fiscal address required to issue notes. Snapshotted into each delivery note. Delivery rules live in `delivery_settings` (ADR-0017). |
 | Equivalence surcharge | — | **Not modeled** (ADR-0018 §2). If confirmed: per-customer flag, surcharge rates as data, additive snapshot columns. |
 | `customer_delivery_rules` | later | Optional per-customer overrides (ADR-0013); deferred until the business needs them. |
 | `notification_log` | 5 | `type`, `recipient`, `entity_type`, `entity_id`, `status`, `attempts`, `last_error`, timestamps. |
@@ -133,10 +130,12 @@ settings row). Decisions: ADR-0017.
 
 ## 4. Important queries
 
-- **Preparation consolidation** (M4): sum `order_items.quantity_milli` grouped by
-  `product_format_id` for orders with `requested_delivery_date = :date` and
-  `status IN (:included)`; include order count and drill-down to contributing
-  orders. Single aggregate query, no N+1.
+- **Preparation consolidation** (M4, implemented): one query reads the lines
+  of orders with `requested_delivery_date = :date` and `status IN (:included)`
+  (index (`requested_delivery_date`, `status`)); the domain sums
+  `quantity_milli` per `product_format_id` with order count and drill-down.
+  No N+1. The route sheet uses one query for the day's orders and one for
+  their customers' routes.
 - **Price resolution** (M2, implemented): one query on `price_list_items`
   for all requested formats, filtered by `app.current_price_list_id()`.
   The customer catalog runs a fixed number of queries per page (products,
@@ -151,7 +150,8 @@ settings row). Decisions: ADR-0017.
 | products, formats, images | catalog | catalog |
 | price lists | pricing | pricing |
 | carts, orders, items, history, delivery settings, blackout dates, document counters | orders | orders |
-| routes, delivery notes, counters | delivery | delivery |
+| routes, route assignments, delivery notes and lines | delivery | delivery |
+| company settings, logo | company | company |
 | notification log | notifications | notifications |
 
 Modules read other modules' data only through their public APIs (or read-only
@@ -202,6 +202,11 @@ the current customer, only while it is ACTIVE).
 | `order_status_history` | SELECT, INSERT | read: own orders or admin; insert: as oneself, admin (role ADMIN) or own ACTIVE customer (role CUSTOMER, to PENDING/CANCELLED) |
 | `delivery_settings` | SELECT, UPDATE | read: admin or active customer; update: admin |
 | `delivery_blackout_dates` | SELECT, INSERT, DELETE | read: admin or active customer; write: admin |
+| `company_settings` | SELECT, UPDATE | read: admin or active customer; update: admin |
+| `delivery_routes` | SELECT, INSERT, UPDATE | admin only |
+| `delivery_route_customers` | SELECT, INSERT, UPDATE, DELETE | admin only |
+| `delivery_notes` | SELECT, INSERT, UPDATE, DELETE | admin only; insert only as DRAFT with `created_by_user_id = auth.uid()`; delete only DRAFT; updates limited by trigger |
+| `delivery_note_lines` | SELECT, INSERT, UPDATE | admin only; limited by trigger |
 | `document_counters` | none | only through `app.next_document_number(series, year)` (SECURITY DEFINER: PED for active customers, any series for admins) |
 
 Writes during registration and account creation run in
@@ -212,6 +217,14 @@ repositories.
 every column of `orders` except `status` and `updated_at` for every role,
 and lets a non-admin only move PENDING → CANCELLED (SQLSTATE 42501).
 
+**Delivery-note immutability triggers** (M4, for every role):
+`app.protect_delivery_notes` keeps `order_id`, creator and creation time
+fixed, lets a DRAFT stay a draft or become ISSUED, and lets an ISSUED note
+only become VOIDED changing the void columns; anything else fails ("Issued
+delivery notes cannot be changed"). `app.protect_delivery_note_lines` allows
+inserts and updates only while the note is a DRAFT, and updates only of
+`delivered_milli` and `actual_weight_milli`.
+
 **Column protection triggers** (`security invoker`): for a non-admin
 `authenticated` user, `app.protect_customer_columns` only allows
 `contact_name`, `phone` and `updated_at` to change on `customers`, and
@@ -220,7 +233,9 @@ and lets a non-admin only move PENDING → CANCELLED (SQLSTATE 42501).
 
 Integration tests (`tests/integration/customers/rls-policies.int.test.ts`,
 `tests/integration/catalog/rls-catalog-pricing.int.test.ts`,
-`tests/integration/orders/rls-orders.int.test.ts`) cover
+`tests/integration/orders/rls-orders.int.test.ts`,
+`tests/integration/delivery/rls-delivery.int.test.ts`) cover
 cross-customer isolation, protected columns, archived rows, other lists'
-prices, non-active customers, admin access, disabled admins and `anon`. New
+prices, non-active customers, admin access, disabled admins, `anon`, and
+the immutability of issued delivery notes. New
 policies must come with tests.

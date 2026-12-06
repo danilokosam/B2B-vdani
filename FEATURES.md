@@ -54,30 +54,43 @@ Statuses: NOT STARTED · IN PROGRESS · COMPLETED · BLOCKED
 | Order history (`/pedidos`, `/pedidos/[id]`) | COMPLETED | Own orders only (another customer gets 404); items, VAT breakdown, totals, delivery data, status history |
 | Repeat order | COMPLETED | Adds items to the cart with current prices; skips and reports items no longer orderable |
 | Customer cancellation | COMPLETED | Only while PENDING; optional reason; history row; concurrent change detected |
-| Status transitions (ADR-0010) | COMPLETED (use case) | Transition table and admin use case tested; admin UI in M4 |
+| Status transitions (ADR-0010) | COMPLETED | Transition table and admin use case tested; admin UI at `/admin/pedidos/[id]` (M4) |
 | Admin: customer's orders | COMPLETED | Read-only list on `/admin/clientes/[id]` |
 
 ## Module E — Order administration (M4)
-| Dashboard + filters · order detail · status updates · status history | NOT STARTED |
-|---|---|
+| Feature | Status | Acceptance criteria (summary) |
+|---|---|---|
+| Order dashboard (`/admin/pedidos`) | COMPLETED | Filters: order number or customer, status, delivery date, route (customer's current route); 25 per page; latest delivery date first |
+| Order detail (`/admin/pedidos/[id]`) | COMPLETED | Snapshot data, customer's current route, items, totals, status history, delivery notes |
+| Status changes | COMPLETED | Only the transitions allowed to an admin (ADR-0010); cancelling needs a reason; concurrent change detected; history row |
 
 ## Module F — Daily preparation consolidation (M4)
-| Totals by product format for a delivery date · configurable statuses (PENDING optional) · order count · drill-down | NOT STARTED |
-|---|---|
+| Feature | Status | Acceptance criteria (summary) |
+|---|---|---|
+| Preparation sheet (`/admin/preparacion`) | COMPLETED | Totals per product format for a delivery date (never across formats or units); CONFIRMED, PREPARING, READY_FOR_DELIVERY by default, PENDING optional; order count and drill-down per format |
+| CSV export | COMPLETED | Same data and filters; UTF-8 BOM, `;`, decimal comma; formula injection guarded |
 
 ## Module G — Delivery notes (M4)
-| Draft with delivered quantities · issue immutable PDF · valued / non-valued · unique number · void & reissue | NOT STARTED |
-|---|---|
-| Company data (`company_settings` at `/admin/ajustes`): legal and commercial name, CIF/NIF, fiscal address, phone, email, logo, optional Registro Mercantil, RGSEAA and legal text; snapshotted on issue; issuing blocked while incomplete (ADR-0019 §5) | NOT STARTED |
-| Valued / non-valued chosen per note at issue, defaulting from company settings; issued notes immutable; void with reason and reissue (ADR-0019 §6) | NOT STARTED |
-| Requested quantity, delivered quantity and actual weight per line, independent; order and nominal weight never overwritten (ADR-0019 §2) | NOT STARTED |
-| Nominal weight per product format (optional, non-kg units), snapshotted on new orders (ADR-0019 §2) | NOT STARTED |
-| Price display mode (company setting, default net + VAT separately; presentation only) (ADR-0019 §4) | NOT STARTED |
-| Valued line amount: ordered quantity, delivered quantity or actual weight | PENDING CONFIRMATION (ADR-0019 §3) |
+| Feature | Status | Acceptance criteria (summary) |
+|---|---|---|
+| Draft from an order | COMPLETED | Order PREPARING, READY_FOR_DELIVERY, IN_DELIVERY or DELIVERED; lines copied from the order snapshot; one active note per order |
+| Delivered quantity and actual weight per line | COMPLETED | Delivered ≥ 0 with the format's decimals; actual weight optional, kg with 3 decimals, only with a nominal weight; order and nominal weight never overwritten (ADR-0019 §2); observations |
+| Issue | COMPLETED | Valued or non-valued per note (company default); number `ALB-YYYY-NNNNNN`; full snapshot; blocked while company data is incomplete; immutable in the database |
+| Void and reissue | COMPLETED | Reason required; voided note kept; a new draft can be created |
+| PDF (`/admin/albaranes/[id]/pdf`) | COMPLETED | Rendered on demand from the snapshot; "no válido como factura"; ANULADO on voided notes; signature box; admins only |
+| Valued notes | COMPLETED | Unit price and VAT rate per line, without line amounts or totals (ADR-0020 §7) |
+| Company data (`/admin/ajustes`) | COMPLETED | Legal and commercial name, CIF/NIF, fiscal address, phone, email, logo (PNG/JPEG), optional Registro Mercantil, RGSEAA and legal text; price display; default valued |
+| Nominal weight per product format | COMPLETED | Optional, UNIT/PACKAGE/BOX only; shown in the catalog; snapshotted on new orders |
+| Price display mode | COMPLETED | Net + VAT (default) or VAT-inclusive in catalog, cart and orders; presentation only |
+| Valued line amount: ordered quantity, delivered quantity or actual weight | PENDING CONFIRMATION (ADR-0019 §3) |  |
+| Customers viewing their delivery notes | PENDING CONFIRMATION (question 4) |  |
 
 ## Module H — Delivery routes (M4)
-| Routes · customers per route · orders grouped by delivery date and route | NOT STARTED |
-|---|---|
+| Feature | Status | Acceptance criteria (summary) |
+|---|---|---|
+| Routes (`/admin/rutas`) | COMPLETED | Create, rename (unique, case-insensitive), describe, activate/deactivate; customer count |
+| Customer's route | COMPLETED | One active route per customer, set on `/admin/clientes/[id]` |
+| Route sheet (`/admin/reparto`) | COMPLETED | A delivery date's orders grouped by route, customers without route last |
 
 ## Module J — Environments (M5)
 | Staging and production with separate Supabase projects and env variables; staging with fictitious data and the demo profile; no production data in tests (ADR-0018 §4) | NOT STARTED |

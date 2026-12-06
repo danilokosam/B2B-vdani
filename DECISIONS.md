@@ -16,7 +16,7 @@ accepted ADR: create a new one that supersedes it and update this index.
 | [0009](docs/architecture/ADR/ADR-0009-historical-snapshots.md) | Historical snapshots for orders and delivery notes | Accepted | 2026-12-06 |
 | [0010](docs/architecture/ADR/ADR-0010-order-lifecycle.md) | Order lifecycle, cancellation, consolidation inclusion | Accepted | 2026-12-06 |
 | [0011](docs/architecture/ADR/ADR-0011-notifications.md) | Notifications behind a port, after commit, logged | Accepted | 2026-12-06 |
-| [0012](docs/architecture/ADR/ADR-0012-document-generation.md) | Delivery-note PDF behind a renderer port | Accepted (library TBC in M4) | 2026-12-06 |
+| [0012](docs/architecture/ADR/ADR-0012-document-generation.md) | Delivery-note PDF behind a renderer port | Accepted (library confirmed, storage dropped: ADR-0020) | 2026-12-06 |
 | [0013](docs/architecture/ADR/ADR-0013-configurable-business-rules.md) | Business schedules and settings as data | Accepted | 2026-12-06 |
 | [0014](docs/architecture/ADR/ADR-0014-testing-strategy.md) | Test pyramid: Vitest projects, local Supabase, Playwright | Accepted | 2026-12-06 |
 | [0015](docs/architecture/ADR/ADR-0015-registration-provisioning-and-sessions.md) | Registration, account provisioning, server-only sessions, cross-module FKs | Accepted | 2026-12-06 |
@@ -24,6 +24,7 @@ accepted ADR: create a new one that supersedes it and update this index.
 | [0017](docs/architecture/ADR/ADR-0017-cart-ordering-and-delivery-rules.md) | Cart, atomic order placement, numbering, delivery rules as data | Accepted | 2026-12-06 |
 | [0018](docs/architecture/ADR/ADR-0018-business-decisions-weight-surcharge-company-staging.md) | Variable weight, equivalence surcharge, company data, staging (refines 0007, 0009, 0012, 0013) | Accepted (parts pending confirmation) | 2026-12-06 |
 | [0019](docs/architecture/ADR/ADR-0019-configuration-model-weights-documents-presentation.md) | Configuration model: nominal vs actual weight, pricing bases, company settings, valued notes, price presentation (refines 0007, 0008, 0009, 0012, 0016, 0018; partly supersedes 0013) | Accepted (pricing rule pending confirmation) | 2026-12-06 |
+| [0020](docs/architecture/ADR/ADR-0020-administration-operations-delivery-notes.md) | Administration and operations: admin orders, consolidation, routes as a customer attribute, delivery-note lifecycle and immutability, valued notes without amounts, PDF on demand, company settings (refines 0010, 0012, 0019) | Accepted | 2026-12-06 |
 
 ## Business decisions (product owner)
 
@@ -35,10 +36,10 @@ still has to confirm. Unconfirmed rules are **not implemented**.
 | Delivery rules | Invented defaults, editable by the business at `/admin/ajustes` | Real weekdays, cutoff, lead days, minimum | M3 (done) | ADR-0017 |
 | Variable weight | Requested, delivered quantity and actual weight stored independently; nominal weight on the format, actual weight on the delivery-note line, never overwriting each other; per-format configuration (by weight / nominal package / fixed units) | Pricing basis: ordered quantity, delivered quantity or actual weight, and whether it varies by product; which products are which; tolerance; customer visibility | M4 (recording); amount after confirmation | ADR-0018 §1, ADR-0019 §2–3 |
 | Recargo de equivalencia | Not applied to anyone; tax model stays extensible; nothing hard-coded | Whether any customer needs it, where it appears, rates | Later (if confirmed) | ADR-0018 §2 |
-| Supplier data on delivery notes | Configurable `company_settings` (legal and commercial name, CIF/NIF, fiscal address, phone, email, logo, optional Registro Mercantil, RGSEAA and legal text), admin-editable, snapshotted on notes | Which optional legal data the manufacturer fills in | M4 | ADR-0018 §3, ADR-0019 §5 |
-| Valued / non-valued delivery notes | Company default + per-note choice at issue; issued notes immutable; corrections by void (reason) and reissue; prices always stored | The default (valued or not) | M4 | ADR-0019 §6 |
+| Supplier data on delivery notes | Configurable `company_settings` (legal and commercial name, CIF/NIF, fiscal address, phone, email, logo, optional Registro Mercantil, RGSEAA and legal text), admin-editable, snapshotted on notes | Which optional legal data the manufacturer fills in | M4 (done) | ADR-0018 §3, ADR-0019 §5, ADR-0020 §9 |
+| Valued / non-valued delivery notes | Company default + per-note choice at issue; issued notes immutable; corrections by void (reason) and reissue; prices always stored | The default (valued or not) | M4 (done) | ADR-0019 §6, ADR-0020 §6 |
 | Historical financial data | Orders keep checkout prices, VAT and amounts; delivery notes keep their own snapshot; later configuration changes never rewrite them | — | M3 (orders), M4 (notes) | ADR-0009, ADR-0019 §7 |
 | Staging environment | Yes: separate Supabase projects and env variables; never production data for testing | — | M5 | ADR-0018 §4 |
-| Wholesale prices with/without VAT | Company setting `price_display_mode`, default net + VAT shown separately (current behaviour); presentation only; no per-customer setting in the MVP | Which default the manufacturer wants | M4 | ADR-0016 §3, ADR-0019 §4 |
+| Wholesale prices with/without VAT | Company setting `price_display_mode`, default net + VAT shown separately (current behaviour); presentation only; no per-customer setting in the MVP | Which default the manufacturer wants | M4 (done) | ADR-0016 §3, ADR-0019 §4 |
 | Out of M4 (until a real need is confirmed) | Recargo de equivalencia, weight tolerance, customer-specific presentation and valued defaults, per-format valuation basis | — | — | ADR-0019 |
 | Demo profile | Fictitious data for the client to try the app | — | M5 (on staging) | ROADMAP |
