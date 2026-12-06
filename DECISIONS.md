@@ -22,3 +22,19 @@ accepted ADR: create a new one that supersedes it and update this index.
 | [0015](docs/architecture/ADR/ADR-0015-registration-provisioning-and-sessions.md) | Registration, account provisioning, server-only sessions, cross-module FKs | Accepted | 2026-12-06 |
 | [0016](docs/architecture/ADR/ADR-0016-catalog-pricing-and-images.md) | Catalog/pricing ownership, price display, private product images, archive | Accepted | 2026-12-06 |
 | [0017](docs/architecture/ADR/ADR-0017-cart-ordering-and-delivery-rules.md) | Cart, atomic order placement, numbering, delivery rules as data | Accepted | 2026-12-06 |
+| [0018](docs/architecture/ADR/ADR-0018-business-decisions-weight-surcharge-company-staging.md) | Variable weight, equivalence surcharge, company data, staging (refines 0007, 0009, 0012, 0013) | Accepted (parts pending confirmation) | 2026-12-06 |
+
+## Business decisions (product owner)
+
+Decisions taken by the product owner, kept apart from what the manufacturer
+still has to confirm. Unconfirmed rules are **not implemented**.
+
+| Topic | Confirmed | Pending manufacturer confirmation | Milestone | Record |
+|---|---|---|---|---|
+| Delivery rules | Invented defaults, editable by the business at `/admin/ajustes` | Real weekdays, cutoff, lead days, minimum | M3 (done) | ADR-0017 |
+| Variable weight | Requested and delivered quantities stored independently; order never overwritten; weight- and unit-based products | Whether the amount follows the delivered weight (preferred), tolerance, when weight is known | M4 | ADR-0018 §1 |
+| Recargo de equivalencia | Not applied to anyone; tax model stays extensible; nothing hard-coded | Whether any customer needs it, where it appears, rates | Later (if confirmed) | ADR-0018 §2 |
+| Supplier data on delivery notes | Configurable `company_settings` (legal and commercial name, CIF/NIF, fiscal address, phone, email, logo), admin-editable, snapshotted on notes | Extra legal or sanitary data (Registro Mercantil, RGSEAA) | M4 | ADR-0018 §3 |
+| Staging environment | Yes: separate Supabase projects and env variables; never production data for testing | — | M5 | ADR-0018 §4 |
+| Wholesale prices with/without VAT | Provisional: net + VAT shown | Final presentation | M4 (`company_settings`) | ADR-0016 |
+| Demo profile | Fictitious data for the client to try the app | — | M5 (on staging) | ROADMAP |

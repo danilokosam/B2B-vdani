@@ -83,6 +83,9 @@ More: [TESTING.md](TESTING.md).
   in Vercel (see `.env.example`); `DATABASE_URL` uses Supabase's transaction pooler.
 - **Supabase** hosted project (EU region) for Postgres, Auth and Storage.
   Migrations are applied with `supabase db push`.
+- **Two hosted environments** (Milestone 5, ADR-0018): staging (fictitious
+  data, demo profile) and production, each with its own Supabase project and
+  Vercel environment variables.
 - Full production guide: Milestone 5.
 
 ## Contributing

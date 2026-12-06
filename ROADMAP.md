@@ -41,17 +41,30 @@ values (product owner, 2026-12-06).
 Admin dashboard with filters, order detail, status management, daily
 preparation consolidation (with drill-down and PENDING toggle), delivery notes
 (draft → delivered quantities → issued PDF, valued/non-valued, voiding), basic
-routes, CSV export where justified.
+routes, CSV export where justified. Added by ADR-0018:
+- **Company data** (`company_settings`, at `/admin/ajustes`): legal and
+  commercial name, CIF/NIF, fiscal address, phone, email, logo. It is
+  snapshotted on each delivery note; notes cannot be issued until it is
+  complete.
+- **Delivered quantity** is recorded on each delivery-note line next to the
+  requested one; the order is never overwritten.
+- **Valued-note amount basis** (requested vs delivered weight) is pending
+  manufacturer confirmation; the product owner is asked before that task if
+  it is still open.
 
 ## M5 — Notifications and production readiness
 Resend adapter and templates, notification log/retry, responsive polish, PWA
 evaluation, security and performance review, full E2E journeys, Vercel +
-Supabase production deployment, operations documentation. **Demo profile**
+Supabase production deployment, operations documentation. **Staging
+environment** (ADR-0018): separate Supabase project and environment
+variables, migrations applied to staging first, fictitious data only, smoke
+checks; production data never used for testing. **Demo profile**
 (requested by the product owner, 2026-12-06): a test environment/profile with
 fictitious data (products, prices, customers, orders) so the client can sign
-in and try the application before going live.
+in and try the application before going live. It lives on staging.
 
 ## Later (not in MVP)
 Invoicing integration, volume discounts and negotiated prices, catch-weight
-price adjustment, multi-company SaaS, route optimization, mobile delivery
+price adjustment (unless confirmed for M4, ADR-0018), recargo de
+equivalencia (only if confirmed), multi-company SaaS, route optimization, mobile delivery
 signature, full i18n.

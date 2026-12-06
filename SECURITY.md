@@ -87,6 +87,9 @@ ADR-0006 (error handling), ADR-0015 (registration, provisioning, sessions).
   `ADMIN_PASSWORD`, never from command arguments.
 - Server-only modules import `server-only` (database client, env, container).
 - Env validation errors list variable names, never values (tested).
+- Staging and production use **separate** Supabase projects, keys and
+  Vercel environment variables; no secret is shared (ADR-0018 §4).
+- Production customer data is never copied to staging, local machines or CI.
 
 ## 6. Data protection
 - Personal data: contact names, emails, phones, addresses, tax ids.
@@ -110,7 +113,7 @@ ADR-0006 (error handling), ADR-0015 (registration, provisioning, sessions).
 | Orders/cart RLS: isolation, PENDING-only inserts, frozen snapshots, insert-only items/history, numbering function, settings, anon | `tests/integration/orders/rls-orders.int.test.ts` |
 | E2E: customer cannot open another customer's order URL (404) | `tests/e2e/ordering.spec.ts` |
 
-## 8. Hosted environment checklist (Milestone 5)
+## 8. Hosted environment checklist (Milestone 5, for staging and production)
 - [ ] Data API: remove `public` from exposed schemas; disable auto-expose.
 - [ ] Use transaction pooler URL for `DATABASE_URL`.
 - [ ] Rotate keys; secret key only in Vercel server env.

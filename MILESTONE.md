@@ -126,11 +126,8 @@ Out (later milestones):
    affects presentation.
 2. ~~Delivery rules for M3~~ **Answered (2026-12-06):** use invented defaults
    and let the client set their own at `/admin/ajustes` (decision 5).
-3. **Still open from Milestone 0:**
-   - catch weight: should totals follow the delivered weight? (ADR-0009)
-   - *recargo de equivalencia*: does any customer require it?
-   - supplier data for delivery notes: legal name, CIF, address and logo;
-   - do you want a staging environment before M5?
+3. ~~Still open from Milestone 0~~ **Decided by the product owner
+   (2026-12-06), see below and [ADR-0018](docs/architecture/ADR/ADR-0018-business-decisions-weight-surcharge-company-staging.md).**
 4. **Out of scope** (not in the specification; can be proposed later):
    product categories, CSV import, image resizing.
 
@@ -140,7 +137,46 @@ Out (later milestones):
   the client can sign in and try the application. Planned for Milestone 5
   (see ROADMAP.md); not part of this milestone.
 
-### Closing task (requested by the product owner, 2026-12-06, mid-milestone)
+### Business decisions (product owner, 2026-12-06) — ADR-0018
+**Confirmed:**
+- **Variable weight:**
+  - requested and delivered quantities are stored independently (delivered
+    on the delivery-note line, M4);
+  - the order is never overwritten;
+  - both weight-based and unit-based products are supported.
+- **Recargo de equivalencia:** not applied to anyone; the tax model stays
+  extensible; nothing is hard-coded.
+- **Supplier data:** configurable `company_settings` (legal and commercial
+  name, CIF/NIF, fiscal address, phone, email, logo), admin-editable,
+  snapshotted on delivery notes; planned for M4.
+- **Staging:** yes; separate Supabase projects and env variables;
+  production data is never used for testing; planned for M5.
+
+**⚠️ Pending manufacturer confirmation** (nothing implemented):
+1. Variable weight:
+   - Is the amount based on the delivered weight (the preferred rule)?
+   - Which products are sold by weight, and which are packs with a nominal
+     weight?
+   - Is there a tolerance?
+   - Should customers see the delivered weight and amount?
+   - When is the weight known?
+2. Recargo de equivalencia:
+   - Does any customer require it?
+   - Should it appear on orders and valued notes, or only on invoices?
+   - Which rates apply? (Confirm with the tax advisor.)
+3. Delivery notes: is extra legal or sanitary data needed (Registro
+   Mercantil, RGSEAA number, legal text)?
+4. Wholesale prices: shown with or without VAT (question 1 above)?
+
+**Affected future milestones:**
+- **M4:**
+  - company data screen and `COMPANY_DATA_INCOMPLETE` check;
+  - delivered quantity per delivery-note line;
+  - the valued-note amount basis waits for answer 1.
+- **M5:** staging environment and demo profile on staging.
+- **Later:** recargo de equivalencia, only if confirmed.
+
+### Closing task (requested by the product owner, 2026-12-06, mid-milestone) — ✅ done
 The product owner sent decisions on the four Milestone 0 business questions
 (variable weight, *recargo de equivalencia*, supplier data for delivery notes,
 staging environment). They do **not** change this milestone's scope. After

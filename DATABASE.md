@@ -310,14 +310,15 @@ served by `/imagenes/productos/[id]` after authorization (ADR-0016).
 | `delivery_routes` | `name` (unique), `description`, `is_active` | Basic grouping, no optimization. |
 | `delivery_route_customers` | PK `customer_id`, `route_id` | Default route per customer. |
 | `delivery_notes` | `number` (unique, `ALB-YYYY-NNNNNN`), `order_id`, `status` (`DRAFT`/`ISSUED`/`VOIDED`), `valued`, `issued_at`, `delivery_date`, `snapshot jsonb`, `observations`, `pdf_storage_key`, `voided_reason` | Immutable once ISSUED (enforced by trigger + use case). |
-| `delivery_note_lines` | `delivery_note_id`, `order_item_id`, description snapshot, `unit`, `requested_quantity_milli`, `delivered_quantity_milli`, `unit_price_cents` (nullable) | Delivered ≠ requested allowed (catch weight). |
+| `delivery_note_lines` | `delivery_note_id`, `order_item_id`, description snapshot, `unit`, `requested_quantity_milli`, `delivered_quantity_milli`, `unit_price_cents` (nullable) | Delivered ≠ requested allowed (catch weight). Both quantities kept independently; `order_items` is never updated (ADR-0018 §1). Whether the valued amount uses the delivered quantity is pending confirmation. |
 | `document_counters` | (implemented in M3, see above) | Delivery notes use series `ALB` through `app.next_document_number()`. |
 
 ### Configuration and notifications
 
 | Table | Milestone | Notes |
 |---|---|---|
-| `company_settings` | 4 | Single row (supplier data for documents, price display mode, valued notes default). Delivery rules live in `delivery_settings` (M3, ADR-0017). |
+| `company_settings` | 4 | Single row, admin-editable (ADR-0018 §3): `legal_name`, `commercial_name`, `tax_id`, `fiscal_address_line`, `fiscal_postal_code`, `fiscal_city`, `fiscal_province`, `phone`, `email`, `logo_storage_key` (private storage); plus price display mode and valued-notes default. Snapshotted into each delivery note. Delivery rules live in `delivery_settings` (M3, ADR-0017). |
+| Equivalence surcharge | — | **Not modeled** (ADR-0018 §2). If confirmed: per-customer flag, surcharge rates as data, additive snapshot columns. |
 | `customer_delivery_rules` | later | Optional per-customer overrides (ADR-0013); deferred until the business needs them. |
 | `notification_log` | 5 | `type`, `recipient`, `entity_type`, `entity_id`, `status`, `attempts`, `last_error`, timestamps. |
 

@@ -68,9 +68,20 @@ Statuses: NOT STARTED · IN PROGRESS · COMPLETED · BLOCKED
 ## Module G — Delivery notes (M4)
 | Draft with delivered quantities · issue immutable PDF · valued / non-valued · unique number · void & reissue | NOT STARTED |
 |---|---|
+| Company data (`company_settings` at `/admin/ajustes`): legal and commercial name, CIF/NIF, fiscal address, phone, email, logo; snapshotted on issue; issuing blocked while incomplete (ADR-0018 §3) | NOT STARTED |
+| Requested and delivered quantity per line, independent; order never overwritten (ADR-0018 §1) | NOT STARTED |
+| Valued amount from delivered weight | PENDING CONFIRMATION (ADR-0018 §1) |
 
 ## Module H — Delivery routes (M4)
 | Routes · customers per route · orders grouped by delivery date and route | NOT STARTED |
+|---|---|
+
+## Module J — Environments (M5)
+| Staging and production with separate Supabase projects and env variables; staging with fictitious data and the demo profile; no production data in tests (ADR-0018 §4) | NOT STARTED |
+|---|---|
+
+## Not planned unless confirmed
+| Recargo de equivalencia (opt-in per customer, rates as data) | PENDING CONFIRMATION (ADR-0018 §2) |
 |---|---|
 
 ## Module I — Notifications (M5)
