@@ -6,14 +6,17 @@ import { CartLineForm } from "@/modules/orders/presentation/customer/cart-line-f
 import { CheckoutForm } from "@/modules/orders/presentation/customer/checkout-form";
 import { formatLongDate, LINE_PROBLEM_LABELS } from "@/modules/orders/presentation/labels";
 import { TotalsSummary } from "@/modules/orders/presentation/totals-summary";
+import { grossUnitPrice } from "@/modules/pricing";
 import { getContainer } from "@/server/container";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/components/alert";
 import { buttonVariants } from "@/shared/ui/components/button";
 import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
 import { Separator } from "@/shared/ui/components/separator";
+import { UnitPrice } from "@/shared/ui/components/unit-price";
 import { formatEuros, formatQuantity } from "@/shared/ui/lib/money-format";
 import { AppShell } from "../_components/app-shell";
 import { requireActiveCustomerPage } from "../_components/guards";
+import { getPriceDisplay } from "../_components/price-display";
 import { placeOrderAction, removeCartLineAction, updateCartLineAction } from "./actions";
 
 export const metadata: Metadata = { title: "Carrito" };
@@ -30,7 +33,7 @@ const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1
 
 async function CartContent() {
   const session = await requireActiveCustomerPage();
-  const result = await getContainer().orders.getCheckout(session);
+  const [result, priceDisplay] = await Promise.all([getContainer().orders.getCheckout(session), getPriceDisplay(session)]);
   if (!result.ok) throw new Error(result.error.code);
   const { cart, deliveryDates, minimumOrder, minimumReached } = result.value;
   const { lines, totals, hasProblems } = cart.priced;
@@ -57,9 +60,16 @@ async function CartContent() {
                     <div className="grid gap-1">
                       <p className="font-medium">{label}</p>
                       {line.format && line.unitPrice ? (
-                        <p className="text-muted-foreground text-xs">
-                          {formatEuros(line.unitPrice)} / {unit} + IVA · Ref. {line.format.sku}
-                        </p>
+                        <div className="text-sm">
+                          <UnitPrice
+                            net={line.unitPrice}
+                            gross={grossUnitPrice(line.unitPrice, line.format.vatRateBp)}
+                            vatRateBp={line.format.vatRateBp}
+                            unit={unit}
+                            display={priceDisplay}
+                          />
+                          <p className="text-muted-foreground text-xs">Ref. {line.format.sku}</p>
+                        </div>
                       ) : null}
                       {line.problem ? (
                         <p role="alert" className="text-destructive text-xs">

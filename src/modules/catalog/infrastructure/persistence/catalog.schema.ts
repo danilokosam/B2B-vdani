@@ -47,11 +47,17 @@ export const productFormats = pgTable(
     stepMilli: integer("step_milli").notNull(),
     isAvailable: boolean("is_available").notNull().default(true),
     sortOrder: integer("sort_order").notNull().default(0),
+    /** Optional nominal weight in kg (thousandths), countable units only (ADR-0019 §2). */
+    nominalWeightMilli: integer("nominal_weight_milli"),
     archivedAt: timestamp("archived_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    check(
+      "product_formats_nominal_weight",
+      sql`${table.nominalWeightMilli} is null or (${table.nominalWeightMilli} between 1 and 1000000 and ${table.unit} in ('UNIT', 'PACKAGE', 'BOX'))`,
+    ),
     index("product_formats_product_id_idx").on(table.productId),
     check("product_formats_decimals_range", sql`${table.decimals} between 0 and 3`),
     check("product_formats_step_positive", sql`${table.stepMilli} > 0`),

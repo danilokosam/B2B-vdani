@@ -2,7 +2,7 @@ import { validationError, type AppError } from "@/shared/kernel/errors";
 import { parseInput, type SafeParser } from "@/shared/kernel/parse-input";
 import { err, ok, type Result } from "@/shared/kernel/result";
 import { normalizeSku } from "../domain/product";
-import { buildFormatRule } from "../domain/product-format";
+import { buildFormatRule, parseNominalWeight } from "../domain/product-format";
 import { productSchema, formatSchema, uuidSchema } from "./inputs";
 import type { FormatData, ProductData } from "./ports";
 
@@ -29,10 +29,14 @@ export function parseProductData(input: unknown): Result<ProductData, AppError> 
 export function parseFormatData(input: unknown): Result<FormatData, AppError> {
   const parsed = parseInput(formatSchema, input);
   if (!parsed.ok) return parsed;
-  const { name, unit, decimals, minimum, step, isAvailable, sortOrder } = parsed.value;
+  const { name, unit, decimals, minimum, step, nominalWeight, isAvailable, sortOrder } = parsed.value;
   const rule = buildFormatRule({ unit, decimals, minimum, step });
-  if (!rule.ok) return invalidInput({ [String(rule.error.details?.field ?? "minimum")]: rule.error.code.toLowerCase() });
-  return ok({ ...rule.value, name, isAvailable, sortOrder });
+  const weight = parseNominalWeight(unit, nominalWeight);
+  const fields: Record<string, string> = {};
+  if (!rule.ok) fields[String(rule.error.details?.field ?? "minimum")] = rule.error.code.toLowerCase();
+  if (!weight.ok) fields.nominalWeight = weight.error.code.toLowerCase();
+  if (!rule.ok || !weight.ok) return invalidInput(fields);
+  return ok({ ...rule.value, name, isAvailable, sortOrder, nominalWeightMilli: weight.value });
 }
 
 /** Malformed ids are treated as unknown ids (no information leak, same response). */

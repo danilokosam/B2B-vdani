@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { CatalogFormatList } from "@/modules/catalog/presentation/customer/catalog-format-list";
 import { ProductThumbnail } from "@/modules/catalog/presentation/customer/catalog-grid";
 import { getContainer } from "@/server/container";
+import { getPriceDisplay } from "../../_components/price-display";
 import { Badge } from "@/shared/ui/components/badge";
 import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
 import { AppShell } from "../../_components/app-shell";
@@ -24,7 +25,7 @@ export default function CatalogProductPage({ params }: PageProps<"/catalogo/[id]
 async function CatalogProduct({ params }: { params: Promise<{ id: string }> }) {
   const session = await requireActiveCustomerPage();
   const { id } = await params;
-  const result = await getContainer().catalog.getCatalogProduct(session, id);
+  const [result, priceDisplay] = await Promise.all([getContainer().catalog.getCatalogProduct(session, id), getPriceDisplay(session)]);
   if (!result.ok) notFound();
   const product = result.value;
 
@@ -53,7 +54,7 @@ async function CatalogProduct({ params }: { params: Promise<{ id: string }> }) {
           <h2 id="formats" className="text-lg font-medium">
             Formatos y precios
           </h2>
-          <CatalogFormatList formats={product.formats} vatRateBp={product.vatRateBp} renderAction={renderAddToCart} />
+          <CatalogFormatList formats={product.formats} vatRateBp={product.vatRateBp} priceDisplay={priceDisplay} renderAction={renderAddToCart} />
         </section>
       </article>
     </AppShell>

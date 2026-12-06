@@ -39,6 +39,8 @@ export const formatSchema = z.object({
   decimals: z.coerce.number({ error: "invalid_option" }).int({ error: "invalid_option" }).min(0, { error: "invalid_option" }).max(3, { error: "invalid_option" }),
   minimum: z.string({ error: "required" }).trim().min(1, { error: "required" }),
   step: z.string({ error: "required" }).trim().min(1, { error: "required" }),
+  /** Optional, in kg as typed ("0,5"); parsed by the domain (ADR-0019). */
+  nominalWeight: z.string({ error: "invalid_type" }).trim().max(20, { error: "too_long" }).optional(),
   isAvailable: checkbox,
   sortOrder: z.preprocess(
     (value) => (value === "" || value === undefined ? 0 : value),

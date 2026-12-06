@@ -129,6 +129,7 @@ export class FakeCatalogRepository implements CatalogRepository {
         minimumMilli: format.minimumMilli,
         stepMilli: format.stepMilli,
         vatRateBp: product.vatRateBp,
+        nominalWeightMilli: format.nominalWeightMilli,
         orderable: product.isAvailable && format.isAvailable,
       });
     }

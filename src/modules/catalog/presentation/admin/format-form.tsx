@@ -21,7 +21,8 @@ interface FormatFormProps {
   readonly resetOnSuccess?: boolean;
 }
 
-const quantityInput = (milli: number | undefined) => (milli === undefined ? "" : formatQuantity(Quantity.fromMilli(milli).toDecimalString()));
+const quantityInput = (milli: number | undefined | null) =>
+  milli === undefined || milli === null ? "" : formatQuantity(Quantity.fromMilli(milli).toDecimalString());
 
 /**
  * Minimum and increment are typed as decimals ("0,5") and converted exactly
@@ -49,6 +50,17 @@ export function FormatForm({ action, format, idPrefix, submitLabel, resetOnSucce
         <TextField id={id("step")} name="step" label="Incremento" inputMode="decimal" defaultValue={value("step", quantityInput(format?.stepMilli ?? 1000))} error={error("step")} required />
         <TextField id={id("sortOrder")} name="sortOrder" label="Orden" inputMode="numeric" defaultValue={value("sortOrder", String(format?.sortOrder ?? 0))} error={error("sortOrder")} />
       </div>
+      <TextField
+        id={id("nominalWeight")}
+        name="nominalWeight"
+        label="Peso nominal en kg (opcional)"
+        inputMode="decimal"
+        placeholder="0,5"
+        hint="Peso aproximado de cada unidad, paquete o caja. El peso real se anota en el albarán; el precio no cambia."
+        defaultValue={value("nominalWeight", quantityInput(format?.nominalWeightMilli))}
+        error={error("nominalWeight")}
+        className="sm:max-w-40"
+      />
       <CheckboxField key={String(available)} id={id("isAvailable")} name="isAvailable" label="Disponible" defaultChecked={available} />
       <SubmitButton pendingLabel="Guardando…" className="justify-self-start">
         {submitLabel}

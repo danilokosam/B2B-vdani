@@ -113,6 +113,24 @@ describe("format management", () => {
     expect(catalog.formats.get(formatId)).toMatchObject({ unit: "KILOGRAM", decimals: 2, minimumMilli: 500, stepMilli: 250, sortOrder: 0 });
   });
 
+  it("stores an optional nominal weight for package formats and clears it when emptied", async () => {
+    const productId = await seedProduct();
+    const formatId = await seedFormat(productId, { ...formatInput, nominalWeight: "0,5" });
+    expect(catalog.formats.get(formatId)?.nominalWeightMilli).toBe(500);
+    expect(catalog.formats.get(await seedFormat(productId))?.nominalWeightMilli).toBeNull();
+    await makeUpdateFormat({ catalog })(admin, productId, formatId, { ...formatInput, nominalWeight: "" });
+    expect(catalog.formats.get(formatId)?.nominalWeightMilli).toBeNull();
+  });
+
+  it("reports nominal weight errors on their field", async () => {
+    const productId = await seedProduct();
+    const kilo = { ...formatInput, unit: "KILOGRAM", decimals: "2", minimum: "0,5", step: "0,25", nominalWeight: "1" };
+    const notAllowed = await makeCreateFormat({ catalog })(admin, productId, kilo);
+    expect(!notAllowed.ok && notAllowed.error.details).toEqual({ nominalWeight: "nominal_weight_not_allowed" });
+    const invalid = await makeCreateFormat({ catalog })(admin, productId, { ...formatInput, nominalWeight: "0" });
+    expect(!invalid.ok && invalid.error.details).toEqual({ nominalWeight: "invalid_nominal_weight" });
+  });
+
   it("maps quantity rule errors to the offending field", async () => {
     const productId = await seedProduct();
     const result = await makeCreateFormat({ catalog })(admin, productId, { ...formatInput, minimum: "3", step: "2" });
@@ -214,7 +232,7 @@ describe("customer catalog", () => {
     expect(result.ok && result.value).toHaveLength(1);
     const [entry] = result.ok ? result.value : [];
     expect(entry?.formats).toHaveLength(1);
-    expect(entry?.formats[0]).toMatchObject({ id: priced, minimum: "1", step: "1", orderable: true });
+    expect(entry?.formats[0]).toMatchObject({ id: priced, minimum: "1", step: "1", orderable: true, nominalWeightMilli: null });
     expect(entry?.formats[0]?.netPrice.cents).toBe(1250n);
     expect(entry?.formats[0]?.grossPrice.cents).toBe(1375n);
   });

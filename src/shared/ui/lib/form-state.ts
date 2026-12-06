@@ -43,6 +43,10 @@ const FIELD_ISSUE_MESSAGES: Record<string, string> = {
   invalid_cutoff_time: "Introduce una hora válida (por ejemplo 12:00).",
   invalid_lead_days: "Usa entre 0 y 14 días.",
   invalid_horizon_days: "Usa entre 1 y 90 días, y no menos que los días de antelación.",
+  invalid_nominal_weight: "Introduce un peso en kg mayor que cero y de hasta 1.000 kg (por ejemplo 0,5).",
+  nominal_weight_not_allowed: "El peso nominal solo se usa en formatos por unidad, paquete o caja.",
+  invalid_actual_weight: "Introduce el peso real en kg, mayor que cero y con hasta 3 decimales (por ejemplo 4,68).",
+  actual_weight_not_allowed: "El peso real solo se anota en formatos con peso nominal y cuando se entrega algo.",
 };
 
 const KIND_MESSAGES: Record<AppErrorKind, string> = {

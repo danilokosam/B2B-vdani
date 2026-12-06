@@ -17,6 +17,8 @@ export interface CatalogFormatView {
   readonly decimals: number;
   readonly minimum: string;
   readonly step: string;
+  /** Approximate kg per unit, package or box (ADR-0019); null when not set. */
+  readonly nominalWeightMilli: number | null;
   /** False when the product or the format is temporarily unavailable. */
   readonly orderable: boolean;
   readonly netPrice: Money;
@@ -59,6 +61,7 @@ async function priceRows(
           decimals: format.decimals,
           minimum: Quantity.fromMilli(format.minimumMilli).toDecimalString(),
           step: Quantity.fromMilli(format.stepMilli).toDecimalString(),
+          nominalWeightMilli: format.nominalWeightMilli,
           orderable: product.isAvailable && format.isAvailable,
           netPrice,
           grossPrice: grossUnitPrice(netPrice, product.vatRateBp),
