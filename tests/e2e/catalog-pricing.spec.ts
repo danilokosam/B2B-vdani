@@ -34,7 +34,7 @@ test.beforeAll(({}, testInfo) => {
 test("an admin creates a product with a format, a photo and a price", async ({ page }) => {
   const admin = adminCredentials();
   await signIn(page, admin.email, admin.password);
-  await page.getByRole("link", { name: "Productos" }).click();
+  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Productos" }).click();
   await page.getByRole("link", { name: "Nuevo producto" }).click();
 
   await page.getByLabel("Referencia (SKU)").fill(product.sku.toLowerCase());
@@ -69,7 +69,7 @@ test("an admin creates a product with a format, a photo and a price", async ({ p
   await expect(page.getByText("Imagen «chorizo.png» subida.")).toBeVisible();
   await expect(page.getByRole("img", { name: "Chorizo a la brasa" })).toBeVisible();
 
-  await page.getByRole("link", { name: "Tarifas" }).click();
+  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Tarifas" }).click();
   await page.getByRole("link", { name: "Tarifa general" }).click();
   // The price grid groups formats by product: find this product's group by its SKU.
   const priceInput = page.getByRole("group", { name: new RegExp(product.sku) }).getByLabel(/Kilo/);

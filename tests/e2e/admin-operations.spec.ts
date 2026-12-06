@@ -43,7 +43,7 @@ async function signInAsAdmin(page: Page) {
 
 async function changeStatus(page: Page, label: string) {
   await page.getByLabel("Nuevo estado").selectOption({ label });
-  await page.getByRole("button", { name: "Cambiar estado" }).click();
+  await page.getByRole("button", { name: "Cambiar estado", exact: true }).click();
   await expect(page.getByRole("main").getByTestId("order-status").first()).toHaveText(label);
 }
 
@@ -87,7 +87,7 @@ test("setup: company data, a product with nominal weight, a route and an approve
   await page.getByRole("button", { name: "Guardar precios" }).click();
   await expect(page.getByText("1 precio actualizado.")).toBeVisible();
 
-  await page.getByRole("link", { name: "Rutas" }).click();
+  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Rutas" }).click();
   const newRoute = page.getByRole("region", { name: "Nueva ruta" });
   await newRoute.getByLabel("Nombre", { exact: true }).fill(routeName);
   await newRoute.getByLabel("Descripción (opcional)").fill("Lunes y jueves");

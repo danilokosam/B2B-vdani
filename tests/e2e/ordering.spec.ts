@@ -41,7 +41,7 @@ test("setup: an admin offers a product and approves two customers", async ({ pag
 
   const admin = adminCredentials();
   await signIn(page, admin.email, admin.password);
-  await expect(page).toHaveURL(/\/admin\/clientes/);
+  await expect(page).toHaveURL(/\/admin\/inicio$/);
   await page.goto("/admin/productos/nuevo");
   await page.getByLabel("Referencia (SKU)").fill(product.sku);
   await page.getByLabel("Nombre", { exact: true }).fill(product.name);
@@ -65,7 +65,7 @@ test("setup: an admin offers a product and approves two customers", async ({ pag
   await approveCustomer(page, outsider.businessName, "Tarifa general");
 
   // Delivery rules are editable by the business; a far-future blackout date does not affect the journey.
-  await page.getByRole("link", { name: "Ajustes" }).click();
+  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Ajustes" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Ajustes" })).toBeVisible();
   await expect(page.getByLabel("Lunes")).toBeVisible();
   const blackout = test.info().project.name === "mobile-chrome" ? "2099-12-24" : "2099-12-23";
@@ -130,7 +130,7 @@ test("a customer fills the cart and places an order priced on the server", async
 test("the customer finds the order, repeats it and cancels it", async ({ page }) => {
   await signIn(page, buyer.email, buyer.password);
   await expect(page).toHaveURL(/\/cuenta$/);
-  await page.getByRole("link", { name: "Mis pedidos" }).click();
+  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Mis pedidos" }).click();
   await page.getByRole("main").getByRole("link", { name: orderNumber }).click();
   await expect(page.getByRole("heading", { level: 1, name: `Pedido ${orderNumber}` })).toBeVisible();
 
@@ -162,7 +162,8 @@ test("another customer cannot open the order", async ({ page }) => {
 test("the admin sees the order on the customer's page", async ({ page }) => {
   const admin = adminCredentials();
   await signIn(page, admin.email, admin.password);
-  await expect(page).toHaveURL(/\/admin\/clientes/);
+  await expect(page).toHaveURL(/\/admin\/inicio$/);
+  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Clientes" }).click();
   await page.getByLabel("Buscar").fill(buyer.businessName);
   await page.getByRole("button", { name: "Filtrar" }).click();
   await page.getByRole("main").getByRole("link", { name: buyer.businessName }).first().click();
