@@ -28,6 +28,8 @@ Milestone 5 does **not** start until the product owner approves it.
 | 4 | Home screens and menu | `/admin/inicio` (admin landing), cards on `/cuenta`; icons and current section | ✅ |
 | 5 | E2E | `guidance.spec.ts`; existing journeys updated for the new landing page and menu | ✅ |
 | 6 | Docs | ADR-0021, FEATURES, ARCHITECTURE, TESTING, DECISIONS, CLAUDE.md | ✅ |
+| 7 | Responsive header | One row aligned with the content; side menu below 1280 px; no overflow from 375 px | ✅ |
+| 8 | Realistic demo data (brought forward at the owner's request, 2026-12-06) | `pnpm demo:seed`: coherent invented business through the use cases; local databases only | ✅ |
 
 ### Results
 - Unit 403, integration 92 and E2E 50 (mobile and desktop) tests pass;

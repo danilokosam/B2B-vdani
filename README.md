@@ -75,8 +75,35 @@ pnpm dev                            # http://localhost:3000
 | `pnpm db:generate` | Generate SQL migration from Drizzle schemas |
 | `pnpm db:studio` | Drizzle Studio |
 | `pnpm admin:create` | Create an ACTIVE administrator (password from `ADMIN_PASSWORD`) |
+| `pnpm demo:seed` | Fill the **local** database with an invented, coherent business (run after `pnpm db:reset`) |
 
 More: [TESTING.md](TESTING.md).
+
+### Demo data (local only)
+```bash
+pnpm db:reset && pnpm demo:seed
+```
+- **The business:** "La Montaña Paisa", an invented artisan Colombian sausage
+  maker in Pinto (Madrid), with:
+  - 11 products and their formats;
+  - three price lists: general, hospitality and distributors;
+  - three routes;
+  - 13 customers in every status (active, pending, rejected, deactivated);
+  - six weeks of delivered orders with issued delivery notes (one partial
+    delivery, one voided and reissued note, one cancelled order);
+  - this week's orders, some still pending.
+- **Sign-ins:**
+  - admin: `admin@demo.local` / `Admin-demo-2026`;
+  - each customer: their e-mail on the Clientes page, password `Cliente-demo-2026`.
+- **How it is built:**
+  - it goes through the application's use cases, with a simulated clock for
+    past days;
+  - names and tax ids are fictitious, and e-mails use the reserved
+    `.example` domain;
+  - it refuses to run unless the database and Supabase are on localhost and
+    have no customers yet.
+- **Tests add their own records** to the same local database. Rerun both
+  commands to get a clean demo again.
 
 ## Deployment overview
 - **Vercel** hosts the Next.js app (Node runtime). Environment variables are set
