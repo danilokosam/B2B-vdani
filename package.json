@@ -24,7 +24,8 @@
     "db:reset": "supabase db reset",
     "db:generate": "drizzle-kit generate",
     "db:studio": "drizzle-kit studio",
-    "admin:create": "tsx --conditions=react-server scripts/create-admin.ts"
+    "admin:create": "tsx --conditions=react-server scripts/create-admin.ts",
+    "demo:seed": "tsx --conditions=react-server scripts/seed-demo.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
