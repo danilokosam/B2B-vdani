@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { clientEnvSchema, EnvValidationError, parseClientEnv, parseServerEnv } from "./env.schema";
+import { EnvValidationError, parseServerEnv, serverEnvSchema } from "./env.schema";
 
 const VALID_SERVER_ENV = {
   DATABASE_URL: "postgresql://postgres:postgres@127.0.0.1:55322/postgres",
+  SUPABASE_URL: "http://127.0.0.1:55321",
+  SUPABASE_PUBLISHABLE_KEY: "sb_publishable_local_test_key_0000",
+  SUPABASE_SECRET_KEY: "sb_secret_local_test_key_000000000",
 };
 
 const validationMessage = (fn: () => unknown): string => {
@@ -24,8 +27,11 @@ describe("parseServerEnv", () => {
     expect(env.APP_URL).toBe("http://localhost:3000");
   });
 
-  it("reports a missing database URL by name", () => {
-    expect(validationMessage(() => parseServerEnv({}))).toContain("DATABASE_URL");
+  it("reports every missing required variable by name", () => {
+    const message = validationMessage(() => parseServerEnv({}));
+    for (const name of ["DATABASE_URL", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "SUPABASE_SECRET_KEY"]) {
+      expect(message).toContain(name);
+    }
   });
 
   it("rejects non-PostgreSQL database URLs", () => {
@@ -54,6 +60,15 @@ describe("parseServerEnv", () => {
     ).toBe("https://portal.example.com");
   });
 
+  it("allows plain http in production only for a loopback host (local production build, E2E)", () => {
+    const production = { ...VALID_SERVER_ENV, NODE_ENV: "production" };
+    expect(parseServerEnv({ ...production, APP_URL: "http://localhost:3100" }).APP_URL).toBe("http://localhost:3100");
+    expect(parseServerEnv({ ...production, APP_URL: "http://127.0.0.1:3100" }).APP_URL).toBe("http://127.0.0.1:3100");
+    expect(validationMessage(() => parseServerEnv({ ...production, APP_URL: "http://localhost.example.com" }))).toContain(
+      "APP_URL",
+    );
+  });
+
   it("validates the Resend API key format when provided", () => {
     expect(validationMessage(() => parseServerEnv({ ...VALID_SERVER_ENV, RESEND_API_KEY: "nope" }))).toContain(
       "RESEND_API_KEY",
@@ -66,6 +81,7 @@ describe("parseServerEnv", () => {
         DATABASE_URL: "mysql://admin:SuperSecretPw123@db.example.com/prod",
         RESEND_API_KEY: "leaked-resend-secret",
         SUPABASE_SECRET_KEY: "x",
+        SUPABASE_URL: "http://127.0.0.1:55321",
       }),
     );
     expect(message).not.toContain("SuperSecretPw123");
@@ -73,16 +89,10 @@ describe("parseServerEnv", () => {
   });
 });
 
-describe("parseClientEnv", () => {
-  it("only declares variables that Next.js is allowed to expose to the browser", () => {
-    for (const key of Object.keys(clientEnvSchema.shape)) {
-      expect(key.startsWith("NEXT_PUBLIC_")).toBe(true);
+describe("serverEnvSchema", () => {
+  it("never declares NEXT_PUBLIC_ variables: no configuration is shipped to the browser", () => {
+    for (const key of Object.keys(serverEnvSchema.shape)) {
+      expect(key.startsWith("NEXT_PUBLIC_")).toBe(false);
     }
-  });
-
-  it("validates the public Supabase URL when provided", () => {
-    expect(validationMessage(() => parseClientEnv({ NEXT_PUBLIC_SUPABASE_URL: "not a url" }))).toContain(
-      "NEXT_PUBLIC_SUPABASE_URL",
-    );
   });
 });

@@ -6,6 +6,9 @@ import { z } from "zod";
  *
  * Variables needed only by later milestones are optional here and become
  * required in the milestone that starts using them (see .env.example).
+ *
+ * All configuration is server-only: authentication runs in Server Actions, so
+ * no Supabase URL or key is ever shipped to the browser (no NEXT_PUBLIC_*).
  */
 const postgresUrl = z
   .string()
@@ -24,6 +27,8 @@ const timeZone = z.string().refine(
   { message: "must be a valid IANA time zone" },
 );
 
+const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
 export const serverEnvSchema = z
   .object({
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
@@ -31,25 +36,22 @@ export const serverEnvSchema = z
     DATABASE_URL: postgresUrl,
     DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(50).default(5),
     BUSINESS_TIMEZONE: timeZone.default("Europe/Madrid"),
-    // Milestone 1: privileged Supabase key for admin-only auth operations.
-    SUPABASE_SECRET_KEY: z.string().min(20).optional(),
+    SUPABASE_URL: z.string().url(),
+    SUPABASE_PUBLISHABLE_KEY: z.string().min(20),
+    // Privileged key: account creation/deletion through the Auth admin API only.
+    SUPABASE_SECRET_KEY: z.string().min(20),
     // Milestone 5: transactional email.
     RESEND_API_KEY: z.string().startsWith("re_").optional(),
     EMAIL_FROM: z.string().email().optional(),
   })
   .superRefine((env, ctx) => {
-    if (env.NODE_ENV === "production" && !env.APP_URL.startsWith("https://")) {
+    // Loopback is exempt so the production build can run locally (pnpm start, E2E).
+    if (env.NODE_ENV === "production" && !env.APP_URL.startsWith("https://") && !LOOPBACK_HOSTS.has(new URL(env.APP_URL).hostname)) {
       ctx.addIssue({ code: "custom", path: ["APP_URL"], message: "must use https in production" });
     }
   });
 
-export const clientEnvSchema = z.object({
-  NEXT_PUBLIC_SUPABASE_URL: z.string().url().optional(),
-  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(20).optional(),
-});
-
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
-export type ClientEnv = z.infer<typeof clientEnvSchema>;
 export type RawEnv = Readonly<Record<string, string | undefined>>;
 
 /**
@@ -74,4 +76,3 @@ function parseWith<S extends z.ZodType>(schema: S, raw: RawEnv): z.infer<S> {
 }
 
 export const parseServerEnv = (raw: RawEnv): ServerEnv => parseWith(serverEnvSchema, raw);
-export const parseClientEnv = (raw: RawEnv): ClientEnv => parseWith(clientEnvSchema, raw);
