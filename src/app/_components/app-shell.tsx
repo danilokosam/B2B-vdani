@@ -6,12 +6,29 @@ import { signOutAction } from "./sign-out-action";
 
 interface AppShellProps {
   readonly session: Session;
-  readonly nav: readonly { readonly href: string; readonly label: string }[];
   readonly children: ReactNode;
 }
 
+type NavItem = { readonly href: string; readonly label: string };
+
+const ADMIN_NAV: readonly NavItem[] = [
+  { href: "/admin/clientes", label: "Clientes" },
+  { href: "/admin/productos", label: "Productos" },
+  { href: "/admin/tarifas", label: "Tarifas" },
+];
+
+/** Navigation follows the session: the catalog link appears only for active customers. */
+function navFor(session: Session): readonly NavItem[] {
+  if (session.role === "ADMIN") return ADMIN_NAV;
+  const items: NavItem[] = [{ href: "/cuenta", label: "Mi cuenta" }];
+  if (session.customer?.status === "ACTIVE") items.push({ href: "/catalogo", label: "Catálogo" });
+  items.push({ href: "/cuenta/perfil", label: "Mi perfil" });
+  return items;
+}
+
 /** Header with navigation and sign-out for the private areas. */
-export function AppShell({ session, nav, children }: AppShellProps) {
+export function AppShell({ session, children }: AppShellProps) {
+  const nav = navFor(session);
   const who = session.customer?.businessName ?? session.fullName;
   return (
     <div className="flex flex-1 flex-col">
@@ -44,9 +61,3 @@ export function AppShell({ session, nav, children }: AppShellProps) {
   );
 }
 
-export const CUSTOMER_NAV = [
-  { href: "/cuenta", label: "Mi cuenta" },
-  { href: "/cuenta/perfil", label: "Mi perfil" },
-] as const;
-
-export const ADMIN_NAV = [{ href: "/admin/clientes", label: "Clientes" }] as const;

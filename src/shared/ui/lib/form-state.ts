@@ -23,6 +23,15 @@ const FIELD_ISSUE_MESSAGES: Record<string, string> = {
   invalid_option: "Selecciona una opción válida.",
   invalid_id: "Selecciona una opción válida.",
   invalid_type: "Valor no válido.",
+  invalid_sku: "Usa de 1 a 40 letras, números, puntos, guiones o guiones bajos (sin espacios).",
+  invalid_quantity_format: "Introduce un número (por ejemplo 0,5).",
+  quantity_precision_exceeded: "Tiene más decimales de los permitidos para este formato.",
+  invalid_quantity_decimals: "Selecciona entre 0 y 3 decimales.",
+  invalid_quantity_step: "El incremento debe ser mayor que cero y respetar los decimales permitidos.",
+  invalid_quantity_minimum: "El mínimo debe ser mayor que cero y múltiplo del incremento.",
+  invalid_price: "Introduce un precio válido (por ejemplo 12,50).",
+  price_must_be_positive: "El precio debe ser mayor que cero.",
+  price_too_high: "El precio es demasiado alto. Revisa la coma decimal.",
 };
 
 const KIND_MESSAGES: Record<AppErrorKind, string> = {

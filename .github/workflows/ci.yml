@@ -49,9 +49,9 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # Only Postgres, Auth and the gateway are needed by integration tests.
+      # Only Postgres, Auth, Storage and the gateway are needed by integration tests.
       - name: Start local Supabase
-        run: pnpm exec supabase start -x realtime,storage-api,imgproxy,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+        run: pnpm exec supabase start -x realtime,imgproxy,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
       # Throwaway keys of the ephemeral local stack; nothing here is a real secret.
       - name: Write .env.local from the local Supabase stack
         run: |
@@ -81,9 +81,9 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
-      # Only Postgres, Auth and the gateway are needed by the application.
+      # Only Postgres, Auth, Storage and the gateway are needed by the application.
       - name: Start local Supabase
-        run: pnpm exec supabase start -x realtime,storage-api,imgproxy,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+        run: pnpm exec supabase start -x realtime,imgproxy,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
       # Throwaway keys of the ephemeral local stack; nothing here is a real secret.
       - name: Write .env.local from the local Supabase stack
         run: |

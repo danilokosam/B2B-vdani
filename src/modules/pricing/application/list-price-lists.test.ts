@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { Session } from "@/modules/identity";
 import { makeListPriceLists } from "./list-price-lists";
+import { FakePriceListRepository } from "./testing/fakes";
 
-const lists = [{ id: "00000000-0000-4000-8000-0000000011a1", name: "Tarifa general", description: null }];
-const listPriceLists = makeListPriceLists({ priceLists: { list: async () => lists, exists: async () => true } });
+const LIST_ID = "00000000-0000-4000-8000-0000000011a1";
+const priceLists = new FakePriceListRepository();
+priceLists.lists.set(LIST_ID, { id: LIST_ID, name: "Tarifa general", description: null, archivedAt: null });
+priceLists.lists.set("archived", { id: "archived", name: "Antigua", description: null, archivedAt: new Date() });
+const listPriceLists = makeListPriceLists({ priceLists });
 
 const session = (role: Session["role"]): Session => ({
   userId: "00000000-0000-4000-8000-000000000001",
@@ -14,9 +18,9 @@ const session = (role: Session["role"]): Session => ({
 });
 
 describe("listPriceLists", () => {
-  it("returns price lists to admins", async () => {
+  it("returns the non-archived price lists to admins", async () => {
     const result = await listPriceLists(session("ADMIN"));
-    expect(result.ok && result.value).toEqual(lists);
+    expect(result.ok && result.value.map((l) => l.name)).toEqual(["Tarifa general"]);
   });
 
   it("is forbidden to customers", async () => {

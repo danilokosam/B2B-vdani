@@ -139,15 +139,16 @@
     // The maximum file size allowed (e.g. "5MB", "500KB").
     "file_size_limit": "50MiB",
 
-    // Uncomment to configure local storage buckets
-    // "buckets": {
-    //   "images": {
-    //     "public": false,
-    //     "file_size_limit": "50MiB",
-    //     "allowed_mime_types": ["image/png", "image/jpeg"],
-    //     "objects_path": "./images"
-    //   }
-    // },
+    // Product images (ADR-0016): PRIVATE bucket. Only the server reads/writes it
+    // with the secret key; the app serves images through /imagenes/productos/[id].
+    // Hosted projects need the same bucket (SECURITY.md checklist).
+    "buckets": {
+      "product-images": {
+        "public": false,
+        "file_size_limit": "4MiB",
+        "allowed_mime_types": ["image/jpeg", "image/png", "image/webp"]
+      }
+    },
 
     // Allow connections via S3 compatible clients
     "s3_protocol": {

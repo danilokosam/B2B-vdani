@@ -5,7 +5,7 @@ import { BUSINESS_TYPE_LABELS } from "@/modules/customers/presentation/labels";
 import { ProfileForm } from "@/modules/customers/presentation/profile-form";
 import { getContainer } from "@/server/container";
 import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
-import { AppShell, CUSTOMER_NAV } from "../../_components/app-shell";
+import { AppShell } from "../../_components/app-shell";
 import { requireCustomerPage } from "../../_components/guards";
 import { updateProfileAction } from "./actions";
 
@@ -28,7 +28,7 @@ async function ProfileContent() {
   const billing = profile.billingAddress;
 
   return (
-    <AppShell session={session} nav={CUSTOMER_NAV}>
+    <AppShell session={session}>
       <div className="grid gap-6">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">Mi perfil</h1>

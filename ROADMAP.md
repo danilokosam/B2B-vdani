@@ -5,9 +5,9 @@ the next one starts. Scope changes are recorded here.
 
 | # | Milestone | Status |
 |---|---|---|
-| 0 | Project foundation and architecture | Completed — awaiting review |
-| 1 | Authentication and customer management | Not started |
-| 2 | Product catalog and pricing | Not started |
+| 0 | Project foundation and architecture | Approved (2026-12-06) |
+| 1 | Authentication and customer management | Approved (2026-12-06) |
+| 2 | Product catalog and pricing | Completed — awaiting review |
 | 3 | Shopping cart and orders | Not started |
 | 4 | Administration and operations | Not started |
 | 5 | Notifications and production readiness | Not started |
@@ -26,7 +26,8 @@ M2); RLS policies + cross-customer tests; E2E: registration, approval, login.
 ## M2 — Catalog and pricing
 Products, formats with quantity rules, VAT per product, availability,
 archive, images (Supabase Storage via port), price lists and items, customer
-catalog with own prices.
+catalog with own prices. Decisions in ADR-0016. Out of scope (not in the
+specification): categories, CSV import, image resizing.
 
 ## M3 — Cart and orders
 Cart, server-side pricing, configurable delivery-date policy (weekdays,

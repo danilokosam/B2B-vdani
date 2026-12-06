@@ -50,12 +50,25 @@ ADR-0006 (error handling), ADR-0015 (registration, provisioning, sessions).
   `api.schemas`, `auto_expose_new_tables: false`). The same must be configured
   in each hosted project (Dashboard → API settings) — see checklist below.
 
+## 3b. Product images (ADR-0016)
+- Private bucket `product-images`; only the server uploads, with the secret
+  key, after the admin use case authorizes the request.
+- File type detected from the signature (JPEG/PNG/WebP), never from the name
+  or the browser-reported type; ≤ 4 MB; ≤ 8 per product.
+- Served only by `/imagenes/productos/[id]`: admins and active customers
+  (401 anonymous, 404 otherwise, same answer for "missing" and "forbidden").
+  Headers: `Cache-Control: private`, `X-Content-Type-Options: nosniff`,
+  `Content-Security-Policy: default-src 'none'`. No Storage URL or key
+  reaches the browser.
+
 ## 4. Server-side validation
 - All external input parsed with zod at the presentation boundary; domain rules
   (quantities, dates, status transitions) re-validated in the domain.
 - **Never trusted from the client:** prices, totals, VAT, roles, customer ids,
   order status, delivery note numbers.
 - Prices and totals are computed on the server from the customer's price list.
+  The customer's list is resolved in the database (`app.current_price_list_id()`),
+  never taken from the request.
 
 ## 5. Secrets management
 - Secrets only in environment variables (`.env.local` locally, Vercel env in
@@ -63,7 +76,7 @@ ADR-0006 (error handling), ADR-0015 (registration, provisioning, sessions).
 - There are **no `NEXT_PUBLIC_*` variables**: all configuration, including
   the Supabase URL and keys, is server-only (tested in `env.schema.test.ts`).
 - `SUPABASE_SECRET_KEY` is used only by the Auth admin adapter (create/delete
-  accounts). `pnpm admin:create` reads the admin password from
+  accounts) and the Storage adapter (product images). `pnpm admin:create` reads the admin password from
   `ADMIN_PASSWORD`, never from command arguments.
 - Server-only modules import `server-only` (database client, env, container).
 - Env validation errors list variable names, never values (tested).
@@ -82,6 +95,8 @@ ADR-0006 (error handling), ADR-0015 (registration, provisioning, sessions).
 | Architecture boundaries (no infra from domain/routes) | `tests/architecture/boundaries.test.ts` |
 | Env secrets not echoed / not public | `src/shared/config/env.schema.test.ts` |
 | Per-table RLS: isolation, protected columns, admin, anon | `tests/integration/customers/rls-policies.int.test.ts` |
+| Catalog/pricing RLS: archived rows, other lists' prices, non-active customers, admin-only writes, anon | `tests/integration/catalog/rls-catalog-pricing.int.test.ts` |
+| E2E: pending customer cannot open the catalog; image route refuses anonymous users | `tests/e2e/catalog-pricing.spec.ts` |
 | Authorization of every use case | Unit tests per use case (`*.test.ts` in each module) |
 | Auth admin adapter against local Auth | `tests/integration/identity/supabase-auth-admin.int.test.ts` |
 | E2E: pending customer and anonymous users cannot open admin/private pages | `tests/e2e/customer-onboarding.spec.ts` |
@@ -96,6 +111,7 @@ ADR-0006 (error handling), ADR-0015 (registration, provisioning, sessions).
 - [ ] CAPTCHA / rate limiting for the public registration form.
 - [ ] Security headers (CSP, HSTS, frame-ancestors).
 - [ ] Backups / PITR enabled.
+- [ ] Storage: bucket `product-images` created **private** (4 MiB, JPEG/PNG/WebP).
 
 ## 9. Reporting
 Security issues: report privately to the project owner; do not open public issues.

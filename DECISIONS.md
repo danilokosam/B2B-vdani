@@ -20,3 +20,4 @@ accepted ADR: create a new one that supersedes it and update this index.
 | [0013](docs/architecture/ADR/ADR-0013-configurable-business-rules.md) | Business schedules and settings as data | Accepted | 2026-12-06 |
 | [0014](docs/architecture/ADR/ADR-0014-testing-strategy.md) | Test pyramid: Vitest projects, local Supabase, Playwright | Accepted | 2026-12-06 |
 | [0015](docs/architecture/ADR/ADR-0015-registration-provisioning-and-sessions.md) | Registration, account provisioning, server-only sessions, cross-module FKs | Accepted | 2026-12-06 |
+| [0016](docs/architecture/ADR/ADR-0016-catalog-pricing-and-images.md) | Catalog/pricing ownership, price display, private product images, archive | Accepted | 2026-12-06 |

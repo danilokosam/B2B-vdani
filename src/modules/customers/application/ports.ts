@@ -65,6 +65,8 @@ export interface CustomerRepository {
   saveDetails(actor: Actor, customer: Customer): Promise<Result<void, AppError>>;
   saveProfile(actor: Actor, customerId: string, profile: CustomerProfileUpdate): Promise<void>;
   findLinkForUser(actor: Actor): Promise<CustomerLink | null>;
+  /** Customers (any status) per assigned price list, so a list in use is never archived. */
+  countByPriceList(actor: Actor): Promise<ReadonlyMap<string, number>>;
 }
 
 /** Account creation, provided by the identity module through the composition root. */

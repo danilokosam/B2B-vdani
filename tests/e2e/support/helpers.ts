@@ -25,3 +25,42 @@ export function adminCredentials(): { email: string; password: string } {
   if (!email || !password) throw new Error("E2E admin credentials missing (global setup did not run)");
   return { email, password };
 }
+
+export interface TestCustomer {
+  businessName: string;
+  taxId: string;
+  email: string;
+  password: string;
+}
+
+/** Fills and submits the public registration form. */
+export async function registerCustomer(page: Page, customer: TestCustomer): Promise<void> {
+  await page.goto("/registro");
+  await page.getByLabel("Nombre del negocio").fill(customer.businessName);
+  await page.getByLabel("CIF / NIF / NIE").fill(customer.taxId);
+  await page.getByLabel("Tipo de negocio").selectOption({ label: "Restaurante" });
+  await page.getByLabel("Persona de contacto").fill("Ana Pérez");
+  await page.getByLabel("Correo electrónico").fill(customer.email);
+  await page.getByLabel("Teléfono").fill("+34 600 000 000");
+  const billing = page.getByRole("group", { name: "Dirección de facturación" });
+  await billing.getByLabel("Dirección").fill("Calle Mayor 1");
+  await billing.getByLabel("Ciudad").fill("Madrid");
+  await billing.getByLabel("Código postal").fill("28001");
+  await billing.getByLabel("Provincia").fill("Madrid");
+  await page.getByLabel("Contraseña").fill(customer.password);
+  await page.getByRole("button", { name: "Enviar solicitud" }).click();
+  await expect(page).toHaveURL(/\/registro\/enviada$/);
+}
+
+/** As a signed-in admin: approves a pending customer with the given price list. */
+export async function approveCustomer(page: Page, businessName: string, priceList: string): Promise<void> {
+  // Sign-in must finish (session cookie set) before navigating on.
+  await expect(page).toHaveURL(/\/admin\/clientes/);
+  await page.goto("/admin/clientes");
+  await page.getByLabel("Buscar").fill(businessName);
+  await page.getByRole("button", { name: "Filtrar" }).click();
+  await page.getByRole("main").getByRole("link", { name: businessName }).first().click();
+  await page.getByLabel("Tarifa", { exact: true }).selectOption({ label: priceList });
+  await page.getByRole("button", { name: "Aprobar" }).click();
+  await expect(page.getByRole("main").getByTestId("customer-status")).toHaveText("Activo");
+}

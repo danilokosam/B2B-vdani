@@ -21,6 +21,8 @@ export const uniqueEmail = (prefix: string) => `${prefix}-${randomUUID().slice(0
 export class TestData {
   private readonly userIds: string[] = [];
   private readonly customerIds: string[] = [];
+  private readonly productIds: string[] = [];
+  private readonly priceListIds: string[] = [];
 
   constructor(private readonly db: Database) {}
 
@@ -63,6 +65,69 @@ export class TestData {
     return { customerId, userId, taxId };
   }
 
+  /** A customer approved with the given price list (status set directly: tests bypass use cases). */
+  async activeCustomer(priceListId: string): Promise<{ customerId: string; userId: string; taxId: string }> {
+    const customer = await this.customer();
+    await this.setCustomerStatus(customer.customerId, "ACTIVE", priceListId);
+    return customer;
+  }
+
+  async setCustomerStatus(customerId: string, status: "ACTIVE" | "DEACTIVATED" | "PENDING_APPROVAL", priceListId?: string): Promise<void> {
+    await this.db.execute(sql`
+      update public.customers
+      set status = ${status}, price_list_id = coalesce(${priceListId ?? null}::uuid, price_list_id)
+      where id = ${customerId}`);
+  }
+
+  async priceList(name = `Tarifa ${randomUUID().slice(0, 8)}`): Promise<string> {
+    const rows = (await this.db.execute(
+      sql`insert into public.price_lists (name) values (${name}) returning id`,
+    )) as unknown as { id: string }[];
+    const id = rows[0]?.id;
+    if (!id) throw new Error("price list insert failed");
+    this.priceListIds.push(id);
+    return id;
+  }
+
+  async product(overrides: { name?: string; archived?: boolean; available?: boolean } = {}): Promise<string> {
+    const sku = `T-${randomUUID().slice(0, 12).toUpperCase()}`;
+    const rows = (await this.db.execute(sql`
+      insert into public.products (sku, name, vat_rate_bp, is_available, archived_at)
+      values (${sku}, ${overrides.name ?? `Producto ${sku}`}, 1000, ${overrides.available ?? true},
+              ${overrides.archived ? sql`now()` : sql`null`})
+      returning id`)) as unknown as { id: string }[];
+    const id = rows[0]?.id;
+    if (!id) throw new Error("product insert failed");
+    this.productIds.push(id);
+    return id;
+  }
+
+  async format(productId: string, overrides: { name?: string; archived?: boolean } = {}): Promise<string> {
+    const rows = (await this.db.execute(sql`
+      insert into public.product_formats (product_id, name, unit, decimals, min_quantity_milli, step_milli, archived_at)
+      values (${productId}, ${overrides.name ?? "Paquete"}, 'PACKAGE', 0, 1000, 1000,
+              ${overrides.archived ? sql`now()` : sql`null`})
+      returning id`)) as unknown as { id: string }[];
+    const id = rows[0]?.id;
+    if (!id) throw new Error("format insert failed");
+    return id;
+  }
+
+  async price(priceListId: string, formatId: string, cents: number): Promise<void> {
+    await this.db.execute(sql`
+      insert into public.price_list_items (price_list_id, product_format_id, unit_price_cents)
+      values (${priceListId}, ${formatId}, ${cents})`);
+  }
+
+  async image(productId: string): Promise<string> {
+    const rows = (await this.db.execute(sql`
+      insert into public.product_images (product_id, storage_key, content_type)
+      values (${productId}, ${`test/${randomUUID()}`}, 'image/png') returning id`)) as unknown as { id: string }[];
+    const id = rows[0]?.id;
+    if (!id) throw new Error("image insert failed");
+    return id;
+  }
+
   async defaultPriceListId(): Promise<string> {
     const rows = (await this.db.execute(sql`select id from public.price_lists where name = 'Tarifa general'`)) as unknown as {
       id: string;
@@ -72,9 +137,31 @@ export class TestData {
     return id;
   }
 
+  /** Registers rows created by code under test (e.g. repositories) for cleanup. */
+  trackProduct(id: string): void {
+    this.productIds.push(id);
+  }
+
+  trackPriceList(id: string): void {
+    this.priceListIds.push(id);
+  }
+
   async cleanup(): Promise<void> {
     if (this.customerIds.length > 0) {
       await this.db.execute(sql`delete from public.customers where id in ${this.customerIds}`);
+    }
+    if (this.priceListIds.length > 0) {
+      await this.db.execute(sql`delete from public.price_list_items where price_list_id in ${this.priceListIds}`);
+    }
+    if (this.productIds.length > 0) {
+      await this.db.execute(sql`
+        delete from public.price_list_items where product_format_id in
+          (select id from public.product_formats where product_id in ${this.productIds})`);
+      await this.db.execute(sql`delete from public.product_formats where product_id in ${this.productIds}`);
+      await this.db.execute(sql`delete from public.products where id in ${this.productIds}`);
+    }
+    if (this.priceListIds.length > 0) {
+      await this.db.execute(sql`delete from public.price_lists where id in ${this.priceListIds}`);
     }
     if (this.userIds.length > 0) {
       await this.db.execute(sql`delete from auth.users where id in ${this.userIds}`);

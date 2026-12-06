@@ -9,7 +9,7 @@ import { getContainer } from "@/server/container";
 import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
 import { Separator } from "@/shared/ui/components/separator";
 import { formatDate, formatDateTime } from "@/shared/ui/lib/format";
-import { AppShell, ADMIN_NAV } from "../../../_components/app-shell";
+import { AppShell } from "../../../_components/app-shell";
 import { requireAdminPage } from "../../../_components/guards";
 import { approveAction, deactivateAction, reactivateAction, rejectAction, updateCustomerAction } from "./actions";
 
@@ -37,7 +37,7 @@ async function CustomerDetail({ params }: { params: Promise<{ id: string }> }) {
   const priceLists = priceListsResult.ok ? priceListsResult.value.map(({ id: listId, name }) => ({ id: listId, name })) : [];
 
   return (
-    <AppShell session={session} nav={ADMIN_NAV}>
+    <AppShell session={session}>
       <div className="grid gap-6">
         <Link href="/admin/clientes" className="text-muted-foreground text-sm underline-offset-4 hover:underline">
           ← Volver a clientes
