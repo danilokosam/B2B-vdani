@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { adminCredentials, approveCustomer, randomNif, registerCustomer, signIn, signOut, type TestCustomer } from "./support/helpers";
+import { adminCredentials, approveCustomer, randomNif, registerCustomer, signIn, signOut, type TestCustomer, mainMenu, openSection } from "./support/helpers";
 
 /**
  * Milestone 2 journey: the admin builds a product with a format, a price and a
@@ -34,7 +34,7 @@ test.beforeAll(({}, testInfo) => {
 test("an admin creates a product with a format, a photo and a price", async ({ page }) => {
   const admin = adminCredentials();
   await signIn(page, admin.email, admin.password);
-  await page.getByRole("link", { name: "Productos" }).click();
+  await openSection(page, "Productos");
   await page.getByRole("link", { name: "Nuevo producto" }).click();
 
   await page.getByLabel("Referencia (SKU)").fill(product.sku.toLowerCase());
@@ -69,7 +69,7 @@ test("an admin creates a product with a format, a photo and a price", async ({ p
   await expect(page.getByText("Imagen «chorizo.png» subida.")).toBeVisible();
   await expect(page.getByRole("img", { name: "Chorizo a la brasa" })).toBeVisible();
 
-  await page.getByRole("link", { name: "Tarifas" }).click();
+  await openSection(page, "Tarifas");
   await page.getByRole("link", { name: "Tarifa general" }).click();
   // The price grid groups formats by product: find this product's group by its SKU.
   const priceInput = page.getByRole("group", { name: new RegExp(product.sku) }).getByLabel(/Kilo/);
@@ -86,7 +86,9 @@ test("a pending customer cannot open the catalog", async ({ page }) => {
   await registerCustomer(page, customer);
   await signIn(page, customer.email, customer.password);
   await expect(page).toHaveURL(/\/cuenta$/);
-  await expect(page.getByRole("link", { name: "Catálogo", exact: true })).toHaveCount(0);
+  const menu = await mainMenu(page);
+  await expect(menu.getByRole("link", { name: "Mi cuenta", exact: true })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Catálogo", exact: true })).toHaveCount(0);
   await page.goto("/catalogo");
   await expect(page).toHaveURL(/\/cuenta$/);
   await signOut(page);
@@ -99,7 +101,7 @@ test("an approved customer sees the product with its own price and photo", async
   await signOut(page);
 
   await signIn(page, customer.email, customer.password);
-  await page.getByRole("link", { name: "Catálogo", exact: true }).click();
+  await openSection(page, "Catálogo");
   await page.getByLabel("Buscar producto").fill(product.name);
   await page.getByRole("button", { name: "Buscar" }).click();
 

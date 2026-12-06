@@ -18,6 +18,8 @@ import { AppShell } from "../_components/app-shell";
 import { requireActiveCustomerPage } from "../_components/guards";
 import { getPriceDisplay } from "../_components/price-display";
 import { placeOrderAction, removeCartLineAction, updateCartLineAction } from "./actions";
+import { PageHeader, SectionHeader } from "@/shared/ui/components/page-header";
+import { helpFor } from "../_components/page-help";
 
 export const metadata: Metadata = { title: "Carrito" };
 
@@ -41,7 +43,7 @@ async function CartContent() {
   return (
     <AppShell session={session}>
       <div className="grid gap-6">
-        <h1 className="text-2xl font-semibold tracking-tight">Carrito</h1>
+        <PageHeader title="Carrito" {...helpFor("/carrito")} />
         {lines.length === 0 ? (
           <div className="grid justify-items-start gap-3 rounded-lg border border-dashed p-6">
             <p className="text-muted-foreground text-sm">Tu carrito está vacío.</p>
@@ -110,9 +112,7 @@ async function CartContent() {
             ) : null}
             <Separator />
             <section aria-labelledby="checkout" className="grid gap-3">
-              <h2 id="checkout" className="text-lg font-medium">
-                Entrega y confirmación
-              </h2>
+              <SectionHeader id="checkout" title="Entrega y confirmación" description="Elige el día de entrega, añade una nota si quieres y confirma el pedido." />
               <p className="text-muted-foreground text-sm">Los precios y el total se calculan de nuevo al confirmar, con tu tarifa vigente.</p>
               <CheckoutForm
                 action={placeOrderAction}

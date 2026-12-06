@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { adminCredentials, randomNif, signIn, signOut } from "./support/helpers";
+import { adminCredentials, randomNif, signIn, signOut, openSection } from "./support/helpers";
 
 /**
  * Milestone 1 journeys: registration → admin approval → customer login →
@@ -72,7 +72,8 @@ test("wrong credentials show a generic error", async ({ page }) => {
 test("an administrator approves the application with a price list", async ({ page }) => {
   const admin = adminCredentials();
   await signIn(page, admin.email, admin.password);
-  await expect(page).toHaveURL(/\/admin\/clientes/);
+  await expect(page).toHaveURL(/\/admin\/inicio$/);
+  await openSection(page, "Clientes");
 
   await page.getByLabel("Buscar").fill(customer.businessName);
   await page.getByRole("button", { name: "Filtrar" }).click();
@@ -90,7 +91,7 @@ test("the approved customer signs in and updates its profile", async ({ page }) 
   await signIn(page, customer.email, customer.password);
   await expect(page.getByText("Tu cuenta está activa")).toBeVisible();
 
-  await page.getByRole("link", { name: "Mi perfil" }).click();
+  await openSection(page, "Mi perfil");
   await expect(page.getByRole("heading", { level: 1, name: "Mi perfil" })).toBeVisible();
   // Business data is visible but not editable by the customer.
   await expect(page.getByText(customer.taxId)).toBeVisible();

@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Figtree, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
 // Variable names match the tokens declared in globals.css (shadcn/ui theme).
-const fontSans = Geist({ variable: "--font-sans", subsets: ["latin"] });
-const fontMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+// Figtree: friendly and very legible at small sizes, with clear figures for
+// prices and quantities; self-hosted by next/font (no request to Google at runtime).
+const fontSans = Figtree({ variable: "--font-sans", subsets: ["latin", "latin-ext"] });
+const fontMono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: { default: "Portal mayorista", template: "%s · Portal mayorista" },
@@ -16,6 +18,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  themeColor: "#3b2a22",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

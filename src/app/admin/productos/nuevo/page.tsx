@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { ProductForm } from "@/modules/catalog/presentation/admin/product-form";
 import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
 import { AppShell } from "../../../_components/app-shell";
 import { requireAdminPage } from "../../../_components/guards";
 import { createProductAction } from "./actions";
+import { BackLink } from "@/shared/ui/components/back-link";
+import { PageHeader } from "@/shared/ui/components/page-header";
+import { helpFor } from "../../../_components/page-help";
 
 export const metadata: Metadata = { title: "Nuevo producto" };
 
@@ -22,11 +24,8 @@ async function NewProduct() {
   return (
     <AppShell session={session}>
       <div className="grid max-w-2xl gap-6">
-        <Link href="/admin/productos" className="text-muted-foreground text-sm underline-offset-4 hover:underline">
-          ← Volver a productos
-        </Link>
-        <h1 className="text-2xl font-semibold tracking-tight">Nuevo producto</h1>
-        <p className="text-muted-foreground text-sm">Después podrás añadir sus formatos de venta, fotos y precios.</p>
+        <BackLink href="/admin/productos">Volver a productos</BackLink>
+        <PageHeader title="Nuevo producto" {...helpFor("/admin/productos/nuevo")} />
         <ProductForm action={createProductAction} submitLabel="Crear producto" />
       </div>
     </AppShell>

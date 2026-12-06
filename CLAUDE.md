@@ -63,6 +63,9 @@ Node ≥ 24.15. Deploy: Vercel + Supabase.
 
 ## 6. Conventions
 - Code, identifiers, comments, technical docs: **English**. UI text: **Spanish**.
+- Every page has a help entry in `src/app/_components/page-help.ts`, shown by
+  `PageHeader`; keep it short and plain (ADR-0021). Use the semantic colour
+  tokens (`primary`, `success`, `warning`, `info`), not raw colours.
 - Comments explain *why*, not *what*.
 - Strict TypeScript; no `any`; `import type` for types.
 - Expected failures → `Result<T, AppError>` with stable `code`; unexpected →

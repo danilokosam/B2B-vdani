@@ -135,9 +135,14 @@ import { systemClock, type Clock } from "@/shared/kernel/clock";
 /** Private Storage bucket for product images and the company logo under company/ (declared in supabase/config.jsonc). */
 const PRODUCT_IMAGES_BUCKET = "product-images";
 
-function buildContainer() {
+export interface ContainerOptions {
+  /** Defaults to the system clock; the demo seed simulates past days with its own. */
+  readonly clock?: Clock;
+}
+
+function buildContainer(options: ContainerOptions = {}) {
   const env = getServerEnv();
-  const clock: Clock = systemClock;
+  const clock: Clock = options.clock ?? systemClock;
   // One pool per server instance; serverless instances each hold a small pool.
   const database = createDatabase({ url: env.DATABASE_URL, maxConnections: env.DATABASE_POOL_MAX });
   const db: Database = database.db;
@@ -349,5 +354,10 @@ let container: Container | undefined;
 export function getContainer(): Container {
   container ??= buildContainer();
   return container;
+}
+
+/** A separate instance for scripts (demo seed); the application always uses getContainer. */
+export function createContainer(options: ContainerOptions): Container {
+  return buildContainer(options);
 }
 

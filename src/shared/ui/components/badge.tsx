@@ -18,6 +18,10 @@ const badgeVariants = cva(
         ghost:
           "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
         link: "text-primary underline-offset-4 hover:underline",
+        // Status colours: finished, waiting for someone, in progress.
+        success: "bg-success/12 text-success",
+        warning: "bg-warning/14 text-warning",
+        info: "bg-info/12 text-info",
       },
     },
     defaultVariants: {

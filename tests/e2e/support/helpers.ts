@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 const NIF_LETTERS = "TRWAGMYFPDXBNJZSQVHLCKE";
 
@@ -15,8 +15,25 @@ export async function signIn(page: Page, email: string, password: string): Promi
 }
 
 export async function signOut(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "Mi sesión" }).click();
   await page.getByRole("button", { name: "Cerrar sesión" }).click();
   await expect(page).toHaveURL(/\/acceso$/);
+}
+
+/** Below 1280 px the main menu lives in the "Menú" side panel (see AppShell). */
+const MENU_IN_HEADER_FROM = 1280;
+
+/** The main menu, opening the side panel first on narrow screens. */
+export async function mainMenu(page: Page): Promise<Locator> {
+  if ((page.viewportSize()?.width ?? MENU_IN_HEADER_FROM) < MENU_IN_HEADER_FROM) {
+    await page.getByRole("button", { name: "Abrir menú" }).click();
+  }
+  return page.getByRole("navigation", { name: "Principal" });
+}
+
+/** Opens a section from the main menu, as a user would. */
+export async function openSection(page: Page, label: string): Promise<void> {
+  await (await mainMenu(page)).getByRole("link", { name: label, exact: true }).click();
 }
 
 export function adminCredentials(): { email: string; password: string } {

@@ -20,6 +20,9 @@ import { AppShell } from "../../_components/app-shell";
 import { requireActiveCustomerPage } from "../../_components/guards";
 import { getPriceDisplay } from "../../_components/price-display";
 import { cancelOrderAction, repeatOrderAction } from "./actions";
+import { BackLink } from "@/shared/ui/components/back-link";
+import { PageHeader, SectionHeader } from "@/shared/ui/components/page-header";
+import { helpFor } from "../../_components/page-help";
 
 export const metadata: Metadata = { title: "Pedido" };
 
@@ -49,19 +52,14 @@ async function OrderContent({
   return (
     <AppShell session={session}>
       <article className="grid gap-6">
-        <Link href="/pedidos" className="text-muted-foreground text-sm underline-offset-4 hover:underline">
-          ← Mis pedidos
-        </Link>
+        <BackLink href="/pedidos">Mis pedidos</BackLink>
         {query.nuevo === "1" ? (
-          <Alert>
+          <Alert variant="success">
             <AlertTitle>Pedido enviado</AlertTitle>
             <AlertDescription>Hemos recibido tu pedido {order.orderNumber}. Te avisaremos cuando lo confirmemos.</AlertDescription>
           </Alert>
         ) : null}
-        <header className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">Pedido {order.orderNumber}</h1>
-          <OrderStatusBadge status={order.status} />
-        </header>
+        <PageHeader title={`Pedido ${order.orderNumber}`} {...helpFor("/pedidos/[id]")} meta={<OrderStatusBadge status={order.status} />} />
         <dl className="grid gap-3 text-sm sm:grid-cols-2">
           <div>
             <dt className="text-muted-foreground">Fecha de entrega</dt>
@@ -87,9 +85,7 @@ async function OrderContent({
         </dl>
 
         <section aria-labelledby="items" className="grid gap-3">
-          <h2 id="items" className="text-lg font-medium">
-            Productos
-          </h2>
+          <SectionHeader id="items" title="Productos" description="Lo que pediste, con los precios del momento del pedido." />
           <ul className="divide-y rounded-lg border">
             {order.items.map((item) => (
               <li key={`${item.formatId}`} className="grid gap-1 p-3 sm:grid-cols-[1fr_auto]" data-testid="order-item">
@@ -116,9 +112,7 @@ async function OrderContent({
         </section>
 
         <section aria-labelledby="history" className="grid gap-2">
-          <h2 id="history" className="text-lg font-medium">
-            Historial
-          </h2>
+          <SectionHeader id="history" title="Historial" description="Cada cambio de estado de tu pedido." />
           <ol className="grid gap-1 text-sm">
             {order.history.map((entry, index) => (
               <li key={index}>

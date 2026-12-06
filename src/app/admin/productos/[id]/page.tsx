@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { MAX_IMAGES_PER_PRODUCT } from "@/modules/catalog";
@@ -26,6 +25,9 @@ import {
   updateProductAction,
   uploadImageAction,
 } from "./actions";
+import { BackLink } from "@/shared/ui/components/back-link";
+import { PageHeader, SectionHeader } from "@/shared/ui/components/page-header";
+import { helpFor } from "../../../_components/page-help";
 
 export const metadata: Metadata = { title: "Ficha de producto" };
 
@@ -48,15 +50,13 @@ async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
   return (
     <AppShell session={session}>
       <div className="grid gap-8">
-        <Link href="/admin/productos" className="text-muted-foreground text-sm underline-offset-4 hover:underline">
-          ← Volver a productos
-        </Link>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-semibold tracking-tight">{product.name}</h1>
-            {archived ? <Badge variant="outline">Archivado</Badge> : null}
-          </div>
-          {archived ? (
+        <BackLink href="/admin/productos">Volver a productos</BackLink>
+        <PageHeader
+          title={product.name}
+          {...helpFor("/admin/productos/[id]")}
+          meta={archived ? <Badge variant="outline">Archivado</Badge> : null}
+          actions={
+          archived ? (
             <ActionButton action={restoreProductAction.bind(null, product.id)} variant="outline" pendingLabel="Restaurando…">
               Restaurar producto
             </ActionButton>
@@ -69,22 +69,19 @@ async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
             >
               Archivar producto
             </ActionButton>
-          )}
-        </div>
+          )
+          }
+        />
 
         <section aria-labelledby="product-data" className="grid max-w-2xl gap-3">
-          <h2 id="product-data" className="text-lg font-medium">
-            Datos del producto
-          </h2>
+          <SectionHeader id="product-data" title="Datos del producto" description="Nombre, descripción, IVA y si está disponible para pedir." />
           <ProductForm action={updateProductAction.bind(null, product.id)} product={product} submitLabel="Guardar producto" />
         </section>
 
         <Separator />
 
         <section aria-labelledby="formats" className="grid gap-4">
-          <h2 id="formats" className="text-lg font-medium">
-            Formatos de venta
-          </h2>
+          <SectionHeader id="formats" title="Formatos de venta" description="Cómo se vende el producto: paquete, caja, kilo… El precio de cada formato se pone en «Tarifas»." help={<p>Mínimo: la cantidad más pequeña que se puede pedir. Incremento: de cuánto en cuánto se pide (por ejemplo, de 1 en 1 o de 0,5 en 0,5 kg).</p>} />
           {formats.length === 0 ? <p className="text-muted-foreground text-sm">Este producto aún no tiene formatos.</p> : null}
           <ul className="grid gap-3">
             {formats.map((format) => (

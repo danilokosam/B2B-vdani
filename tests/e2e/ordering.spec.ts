@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
-import { adminCredentials, approveCustomer, randomNif, registerCustomer, signIn, signOut, type TestCustomer } from "./support/helpers";
+import { adminCredentials, approveCustomer, randomNif, registerCustomer, signIn, signOut, type TestCustomer, openSection } from "./support/helpers";
 
 /**
  * Milestone 3 journey: an approved customer fills the cart, places an order
@@ -41,7 +41,7 @@ test("setup: an admin offers a product and approves two customers", async ({ pag
 
   const admin = adminCredentials();
   await signIn(page, admin.email, admin.password);
-  await expect(page).toHaveURL(/\/admin\/clientes/);
+  await expect(page).toHaveURL(/\/admin\/inicio$/);
   await page.goto("/admin/productos/nuevo");
   await page.getByLabel("Referencia (SKU)").fill(product.sku);
   await page.getByLabel("Nombre", { exact: true }).fill(product.name);
@@ -65,7 +65,7 @@ test("setup: an admin offers a product and approves two customers", async ({ pag
   await approveCustomer(page, outsider.businessName, "Tarifa general");
 
   // Delivery rules are editable by the business; a far-future blackout date does not affect the journey.
-  await page.getByRole("link", { name: "Ajustes" }).click();
+  await openSection(page, "Ajustes");
   await expect(page.getByRole("heading", { level: 1, name: "Ajustes" })).toBeVisible();
   await expect(page.getByLabel("Lunes")).toBeVisible();
   const blackout = test.info().project.name === "mobile-chrome" ? "2099-12-24" : "2099-12-23";
@@ -85,7 +85,7 @@ test("setup: an admin offers a product and approves two customers", async ({ pag
 test("a customer fills the cart and places an order priced on the server", async ({ page }) => {
   await signIn(page, buyer.email, buyer.password);
   await expect(page).toHaveURL(/\/cuenta$/);
-  await page.getByRole("link", { name: "Catálogo", exact: true }).click();
+  await openSection(page, "Catálogo");
   await page.getByLabel("Buscar producto").fill(product.name);
   await page.getByRole("button", { name: "Buscar" }).click();
 
@@ -98,7 +98,7 @@ test("a customer fills the cart and places an order priced on the server", async
   await main.getByRole("button", { name: "Añadir" }).click();
   await expect(main.getByText("Añadido al carrito.")).toBeVisible();
 
-  await page.getByRole("link", { name: "Carrito", exact: true }).click();
+  await openSection(page, "Carrito");
   const line = page.getByRole("main").getByTestId("cart-line").filter({ hasText: product.name });
   await expect(line.getByTestId("line-net")).toHaveText("13,50 €");
   await expect(page.getByRole("main").getByTestId("order-total")).toHaveText("14,85 €");
@@ -123,14 +123,14 @@ test("a customer fills the cart and places an order priced on the server", async
   await expect(page.getByText("Entregar antes de las 10")).toBeVisible();
 
   // The cart was emptied by the same transaction.
-  await page.getByRole("link", { name: "Carrito", exact: true }).click();
+  await openSection(page, "Carrito");
   await expect(page.getByText("Tu carrito está vacío.")).toBeVisible();
 });
 
 test("the customer finds the order, repeats it and cancels it", async ({ page }) => {
   await signIn(page, buyer.email, buyer.password);
   await expect(page).toHaveURL(/\/cuenta$/);
-  await page.getByRole("link", { name: "Mis pedidos" }).click();
+  await openSection(page, "Mis pedidos");
   await page.getByRole("main").getByRole("link", { name: orderNumber }).click();
   await expect(page.getByRole("heading", { level: 1, name: `Pedido ${orderNumber}` })).toBeVisible();
 
@@ -145,7 +145,7 @@ test("the customer finds the order, repeats it and cancels it", async ({ page })
   await expect(page.getByRole("button", { name: "Cancelar pedido" })).toHaveCount(0);
 
   // The repeated items are in the cart with today's prices.
-  await page.getByRole("link", { name: "Carrito", exact: true }).click();
+  await openSection(page, "Carrito");
   const line = page.getByRole("main").getByTestId("cart-line").filter({ hasText: product.name });
   await expect(line.getByTestId("line-net")).toHaveText("9,00 €");
   await signOut(page);
@@ -162,7 +162,8 @@ test("another customer cannot open the order", async ({ page }) => {
 test("the admin sees the order on the customer's page", async ({ page }) => {
   const admin = adminCredentials();
   await signIn(page, admin.email, admin.password);
-  await expect(page).toHaveURL(/\/admin\/clientes/);
+  await expect(page).toHaveURL(/\/admin\/inicio$/);
+  await openSection(page, "Clientes");
   await page.getByLabel("Buscar").fill(buyer.businessName);
   await page.getByRole("button", { name: "Filtrar" }).click();
   await page.getByRole("main").getByRole("link", { name: buyer.businessName }).first().click();

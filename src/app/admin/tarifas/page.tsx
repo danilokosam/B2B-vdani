@@ -8,6 +8,8 @@ import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
 import { AppShell } from "../../_components/app-shell";
 import { requireAdminPage } from "../../_components/guards";
 import { createPriceListAction } from "./actions";
+import { PageHeader, SectionHeader } from "@/shared/ui/components/page-header";
+import { helpFor } from "../../_components/page-help";
 
 export const metadata: Metadata = { title: "Tarifas" };
 
@@ -27,7 +29,7 @@ async function PriceListsContent() {
   return (
     <AppShell session={session}>
       <div className="grid gap-6">
-        <h1 className="text-2xl font-semibold tracking-tight">Tarifas</h1>
+        <PageHeader title="Tarifas" {...helpFor("/admin/tarifas")} />
         <ul className="grid gap-3 md:grid-cols-2">
           {lists.map((list) => (
             <li key={list.id} className="grid gap-1 rounded-lg border p-4">
@@ -45,9 +47,7 @@ async function PriceListsContent() {
           ))}
         </ul>
         <section aria-labelledby="new-list" className="grid max-w-xl gap-3 rounded-lg border border-dashed p-4">
-          <h2 id="new-list" className="font-medium">
-            Nueva tarifa
-          </h2>
+          <SectionHeader id="new-list" title="Nueva tarifa" description="Crea una lista de precios para un grupo de clientes." />
           <PriceListForm action={createPriceListAction} submitLabel="Crear tarifa" />
         </section>
       </div>

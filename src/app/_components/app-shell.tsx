@@ -1,70 +1,52 @@
-import Link from "next/link";
+import { CircleHelp } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Session } from "@/modules/identity";
-import { Button } from "@/shared/ui/components/button";
+import { cn } from "@/shared/ui/lib/utils";
+import { AccountMenu } from "./account-menu";
+import { BrandMark } from "./brand";
+import { DesktopNav, MobileNav } from "./nav-links";
+import { audienceOf } from "./navigation";
 import { signOutAction } from "./sign-out-action";
+
+/** Same width and side margins for header, content and footer, growing with the screen. */
+export const CONTAINER = "mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8";
 
 interface AppShellProps {
   readonly session: Session;
   readonly children: ReactNode;
 }
 
-type NavItem = { readonly href: string; readonly label: string };
-
-const ADMIN_NAV: readonly NavItem[] = [
-  { href: "/admin/pedidos", label: "Pedidos" },
-  { href: "/admin/preparacion", label: "Preparación" },
-  { href: "/admin/reparto", label: "Reparto" },
-  { href: "/admin/clientes", label: "Clientes" },
-  { href: "/admin/productos", label: "Productos" },
-  { href: "/admin/tarifas", label: "Tarifas" },
-  { href: "/admin/rutas", label: "Rutas" },
-  { href: "/admin/ajustes", label: "Ajustes" },
-];
-
-/** Navigation follows the session: the catalog link appears only for active customers. */
-function navFor(session: Session): readonly NavItem[] {
-  if (session.role === "ADMIN") return ADMIN_NAV;
-  const items: NavItem[] = [{ href: "/cuenta", label: "Mi cuenta" }];
-  if (session.customer?.status === "ACTIVE") {
-    items.push({ href: "/catalogo", label: "Catálogo" }, { href: "/carrito", label: "Carrito" }, { href: "/pedidos", label: "Mis pedidos" });
-  }
-  items.push({ href: "/cuenta/perfil", label: "Mi perfil" });
-  return items;
-}
-
-/** Header with navigation and sign-out for the private areas. */
+/**
+ * Private areas: one header row with the brand, the menu and the account.
+ * From 1280 px the whole menu fits in the row; below, it opens from a
+ * "Menú" button as a side panel that also explains each section.
+ */
 export function AppShell({ session, children }: AppShellProps) {
-  const nav = navFor(session);
-  const who = session.customer?.businessName ?? session.fullName;
+  const isAdmin = session.role === "ADMIN";
+  const audience = audienceOf(session);
   return (
     <div className="flex flex-1 flex-col">
-      <header className="border-b">
-        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="flex flex-wrap items-center gap-4">
-            <Link href="/" className="font-semibold">
-              Portal mayorista
-            </Link>
-            <nav aria-label="Principal" className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
-              {nav.map((item) => (
-                <Link key={item.href} href={item.href} className="underline-offset-4 hover:underline">
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
-          </div>
-          <div className="flex items-center gap-3 text-sm">
-            <span className="text-muted-foreground hidden sm:inline">{who}</span>
-            <form action={signOutAction}>
-              <Button type="submit" variant="outline" size="sm">
-                Cerrar sesión
-              </Button>
-            </form>
+      <header className="bg-brand text-brand-foreground sticky top-0 z-30 shadow-sm">
+        <div className={cn(CONTAINER, "flex h-16 items-center gap-3 xl:gap-6")}>
+          <MobileNav audience={audience} />
+          <BrandMark href={isAdmin ? "/admin/inicio" : "/cuenta"} subtitle={isAdmin ? "Administración" : undefined} />
+          <DesktopNav audience={audience} />
+          <div className="ml-auto shrink-0 xl:ml-0">
+            <AccountMenu
+              name={session.customer?.businessName ?? session.fullName}
+              email={session.email}
+              role={isAdmin ? "Administración" : undefined}
+              signOut={signOutAction}
+            />
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">{children}</main>
+      <main className={cn(CONTAINER, "flex-1 py-6 sm:py-8")}>{children}</main>
+      <footer className="text-muted-foreground border-t">
+        <p className={cn(CONTAINER, "flex flex-wrap items-center justify-center gap-1 py-4 text-center text-xs")}>
+          ¿Dudas en una pantalla? Pulsa <CircleHelp className="size-3.5" aria-label="el icono de ayuda" /> junto al título.
+        </p>
+      </footer>
     </div>
   );
 }
-

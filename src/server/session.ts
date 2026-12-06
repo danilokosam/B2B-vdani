@@ -15,6 +15,6 @@ export const getSession = cache(async (): Promise<Session | null> => {
 });
 
 /** Landing page for a signed-in user. */
-export function homeFor(session: Session): "/admin/clientes" | "/cuenta" {
-  return session.role === "ADMIN" ? "/admin/clientes" : "/cuenta";
+export function homeFor(session: Session): "/admin/inicio" | "/cuenta" {
+  return session.role === "ADMIN" ? "/admin/inicio" : "/cuenta";
 }

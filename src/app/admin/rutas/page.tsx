@@ -8,6 +8,8 @@ import { Separator } from "@/shared/ui/components/separator";
 import { AppShell } from "../../_components/app-shell";
 import { requireAdminPage } from "../../_components/guards";
 import { createRouteAction, updateRouteAction } from "./actions";
+import { PageHeader, SectionHeader } from "@/shared/ui/components/page-header";
+import { helpFor } from "../../_components/page-help";
 
 export const metadata: Metadata = { title: "Rutas" };
 
@@ -28,16 +30,9 @@ async function RoutesContent() {
   return (
     <AppShell session={session}>
       <div className="grid gap-6">
-        <div className="grid gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Rutas de reparto</h1>
-          <p className="text-muted-foreground text-sm">
-            Agrupan clientes para el reparto. Cada cliente tiene como mucho una ruta; se asigna en su ficha. Las rutas no se borran: se desactivan.
-          </p>
-        </div>
+        <PageHeader title="Rutas de reparto" {...helpFor("/admin/rutas")} />
         <section aria-labelledby="new-route" className="grid gap-3 rounded-lg border p-4">
-          <h2 id="new-route" className="text-lg font-medium">
-            Nueva ruta
-          </h2>
+          <SectionHeader id="new-route" title="Nueva ruta" description="Crea una ruta y después asígnala a los clientes desde su ficha." />
           <RouteForm action={createRouteAction} idPrefix="new-route" submitLabel="Crear ruta" />
         </section>
         <Separator />

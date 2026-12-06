@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CustomerEditForm } from "@/modules/customers/presentation/admin/customer-edit-form";
@@ -14,6 +13,9 @@ import { formatDate, formatDateTime } from "@/shared/ui/lib/format";
 import { AppShell } from "../../../_components/app-shell";
 import { requireAdminPage } from "../../../_components/guards";
 import { approveAction, assignRouteAction, deactivateAction, reactivateAction, rejectAction, updateCustomerAction } from "./actions";
+import { BackLink } from "@/shared/ui/components/back-link";
+import { PageHeader, SectionHeader } from "@/shared/ui/components/page-header";
+import { helpFor } from "../../../_components/page-help";
 
 export const metadata: Metadata = { title: "Ficha de cliente" };
 
@@ -47,13 +49,8 @@ async function CustomerDetail({ params }: { params: Promise<{ id: string }> }) {
   return (
     <AppShell session={session}>
       <div className="grid gap-6">
-        <Link href="/admin/clientes" className="text-muted-foreground text-sm underline-offset-4 hover:underline">
-          ← Volver a clientes
-        </Link>
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">{customer.businessName}</h1>
-          <CustomerStatusBadge status={customer.status} />
-        </div>
+        <BackLink href="/admin/clientes">Volver a clientes</BackLink>
+        <PageHeader title={customer.businessName} {...helpFor("/admin/clientes/[id]")} meta={<CustomerStatusBadge status={customer.status} />} />
         <dl className="text-muted-foreground grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
           <dt>Alta</dt>
           <dd>{formatDate(customer.createdAt)}</dd>
@@ -80,9 +77,7 @@ async function CustomerDetail({ params }: { params: Promise<{ id: string }> }) {
         </dl>
 
         <section aria-labelledby="status-actions" className="grid gap-3">
-          <h2 id="status-actions" className="text-lg font-medium">
-            Estado de la cuenta
-          </h2>
+          <SectionHeader id="status-actions" title="Estado de la cuenta" description="Aprueba o rechaza la solicitud, o activa y desactiva la cuenta." help={<p>Al aprobar, elige la tarifa: decide los precios que verá el cliente. Un cliente desactivado no puede hacer pedidos, pero se conserva su historial.</p>} />
           <CustomerStatusActions
             // Remount after a status change so the forms reset for the new status.
             key={customer.status}
@@ -99,18 +94,14 @@ async function CustomerDetail({ params }: { params: Promise<{ id: string }> }) {
         <Separator />
 
         <section aria-labelledby="customer-route" className="grid gap-3">
-          <h2 id="customer-route" className="text-lg font-medium">
-            Reparto
-          </h2>
+          <SectionHeader id="customer-route" title="Reparto" description="La ruta en la que se entrega a este cliente." />
           <CustomerRouteForm action={assignRouteAction.bind(null, customer.id)} routes={routes} currentRouteId={currentRoute?.id ?? null} />
         </section>
 
         <Separator />
 
         <section aria-labelledby="customer-data" className="grid gap-3">
-          <h2 id="customer-data" className="text-lg font-medium">
-            Datos del cliente
-          </h2>
+          <SectionHeader id="customer-data" title="Datos del cliente" description="Datos fiscales y de contacto. Corrígelos si el cliente te lo pide." />
           <CustomerEditForm action={updateCustomerAction.bind(null, customer.id)} customer={customer} priceLists={priceLists} />
         </section>
 

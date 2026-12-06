@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Solicitud enviada" };
 
 export default function RegistrationSentPage() {
   return (
-    <PublicShell title="Solicitud enviada">
+    <PublicShell route="/registro/enviada" title="Solicitud enviada">
       <p>
         Hemos recibido tu solicitud. Un administrador la revisará y, una vez aprobada, podrás acceder al catálogo y
         hacer pedidos. Mientras tanto puedes entrar para consultar el estado de tu solicitud.
