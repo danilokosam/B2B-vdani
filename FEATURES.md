@@ -21,7 +21,7 @@ Statuses: NOT STARTED · IN PROGRESS · COMPLETED · BLOCKED
 | Help on every screen | COMPLETED | Title, one-sentence summary and "?" tips from `PAGE_HELP` on every page (unit test checks coverage and length); section descriptions |
 | Help popover | COMPLETED | Opens on hover (mouse) and on tap (phone); keyboard accessible; announced as "Ayuda: …" |
 | Home screens | COMPLETED | Admin home `/admin/inicio` (working day in four steps, one card per section; admins land here after sign-in); section cards on the active customer's `/cuenta` |
-| Main menu | COMPLETED | Icons, current section highlighted, scrolls sideways on a phone |
+| Main menu and header | COMPLETED | One-row header aligned with the content; full menu from 1280 px, "Menú" side panel with section explanations below; account button (initials) with sign-out; no horizontal overflow from 375 px |
 | User manual (per screen, view and download as PDF) | NOT STARTED | Will reuse `PAGE_HELP`; planned later |
 
 ## Module A — Authentication and customer management (M1)

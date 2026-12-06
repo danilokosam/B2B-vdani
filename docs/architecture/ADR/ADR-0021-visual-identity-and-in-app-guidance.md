@@ -57,8 +57,15 @@
     card per section;
   - active customers get the same cards on `/cuenta`;
   - menu items and cards reuse the registry's names and summaries.
-- **The menu** shows icons and highlights the current section. On a phone
-  it scrolls sideways, with a fade that shows there is more.
+- **Responsive header**, one row, aligned with the content (shared container
+  that widens with the screen):
+  - from 1280 px: brand, the whole menu with icons and the current section
+    highlighted, and an account button;
+  - below 1280 px (phones, tablets, small laptops): a "Menú" button opens a
+    side panel listing each section with its one-line explanation, so the
+    menu doubles as a guide;
+  - the account button shows the initials; it opens who is signed in and
+    "Cerrar sesión".
 
 ## Consequences
 - Every new page must add its help entry, or the unit test fails. This
