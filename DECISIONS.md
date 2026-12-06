@@ -19,3 +19,4 @@ accepted ADR: create a new one that supersedes it and update this index.
 | [0012](docs/architecture/ADR/ADR-0012-document-generation.md) | Delivery-note PDF behind a renderer port | Accepted (library TBC in M4) | 2026-12-06 |
 | [0013](docs/architecture/ADR/ADR-0013-configurable-business-rules.md) | Business schedules and settings as data | Accepted | 2026-12-06 |
 | [0014](docs/architecture/ADR/ADR-0014-testing-strategy.md) | Test pyramid: Vitest projects, local Supabase, Playwright | Accepted | 2026-12-06 |
+| [0015](docs/architecture/ADR/ADR-0015-registration-provisioning-and-sessions.md) | Registration, account provisioning, server-only sessions, cross-module FKs | Accepted | 2026-12-06 |

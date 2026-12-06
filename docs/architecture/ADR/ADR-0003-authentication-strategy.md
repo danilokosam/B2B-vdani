@@ -1,6 +1,6 @@
 # ADR-0003: Supabase Auth behind an authentication port; roles stored in our database
 
-- **Status:** Accepted (implementation in Milestone 1)
+- **Status:** Accepted — implemented in Milestone 1; refined by ADR-0015 (email verification deferred, server-only sessions)
 - **Date:** 2026-12-06
 
 ## Context

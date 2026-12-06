@@ -17,12 +17,15 @@ Statuses: NOT STARTED · IN PROGRESS · COMPLETED · BLOCKED
 ## Module A — Authentication and customer management (M1)
 | Feature | Status | Acceptance criteria (summary) |
 |---|---|---|
-| B2B registration form | NOT STARTED | Creates customer `PENDING_APPROVAL`; validated CIF/NIF, contact, addresses |
-| Admin approve / reject | NOT STARTED | Approval requires price list; rejection reason; audit fields |
-| Activate / deactivate | NOT STARTED | Deactivated customers cannot sign in to private area |
-| Customer profile | NOT STARTED | Only permitted fields editable |
-| Admin customer list/edit | NOT STARTED | Filter by status; view order history (M3+) |
-| Roles & RLS | NOT STARTED | Cross-customer isolation tests per table |
+| B2B registration form (`/registro`) | COMPLETED | Creates customer `PENDING_APPROVAL` + login; validated CIF/NIF/NIE, contact, billing and optional delivery address; duplicate email / tax id rejected; Spanish field errors |
+| Sign in / sign out (`/acceso`) | COMPLETED | Generic error for wrong credentials; disabled users get no session; admins land on `/admin/clientes`, customers on `/cuenta` |
+| Customer status page (`/cuenta`) | COMPLETED | Pending, active, rejected (with reason) and deactivated messages |
+| Admin approve / reject | COMPLETED | Approval requires price list; rejection requires reason (≤ 500); who/when recorded; concurrent change detected |
+| Activate / deactivate | COMPLETED | ACTIVE ↔ DEACTIVATED; deactivated customers only see the status page |
+| Customer profile (`/cuenta/perfil`) | COMPLETED | Contact person, phone, delivery address editable (PENDING/ACTIVE); business data read-only; enforced by use case and DB trigger |
+| Admin customer list/edit (`/admin/clientes`) | COMPLETED | Status filter, search (name, tax id, contact, email), pagination; detail, edit, price list, internal notes. Order history: M3+ |
+| Roles & RLS | COMPLETED | Policies on all M1 tables; cross-customer isolation, protected columns, admin and anon tests |
+| First admin (`pnpm admin:create`) | COMPLETED | Creates an ACTIVE admin through the same use case |
 
 ## Module B — Catalog (M2)
 | Products CRUD + archive · formats with quantity rules · availability · images · descriptions | NOT STARTED |

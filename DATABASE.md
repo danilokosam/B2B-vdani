@@ -4,9 +4,10 @@ PostgreSQL (Supabase) accessed through Drizzle ORM. Decisions: ADR-0002 (ORM and
 migrations), ADR-0004 (RLS), ADR-0007 (money/VAT), ADR-0008 (quantities),
 ADR-0009 (snapshots), ADR-0010 (order lifecycle), ADR-0013 (configuration).
 
-> **Status:** Milestone 0 defines the target model. No application tables exist
-> yet; each milestone creates its tables in migrations. Changes to this design
-> must be reflected here (and in an ADR when significant).
+> **Status:** Milestone 1 tables exist (identity, customers, minimal price
+> lists); later sections are the target model for coming milestones. Each
+> milestone creates its tables in migrations. Changes to this design must be
+> reflected here (and in an ADR when significant).
 
 ## 1. Conventions
 
@@ -48,14 +49,18 @@ erDiagram
   ORDER_ITEMS ||--o{ DELIVERY_NOTE_LINES : "delivered as"
 ```
 
-### Identity and customers (Milestone 1)
+### Identity and customers (Milestone 1 — implemented)
 
-| Table | Key columns | Notes |
+Migrations: `20261206102037_identity_customers_pricing.sql` (generated) and
+`20261206102104_rls_identity_customers.sql` (RLS, grants, triggers, seed).
+
+| Table | Columns | Constraints and notes |
 |---|---|---|
-| `app_users` | `id` (= `auth.users.id`), `role` (`ADMIN`/`CUSTOMER`), `status` (`ACTIVE`/`DISABLED`), `full_name`, `email` | Source of truth for roles. Never trust JWT metadata. |
-| `customers` | `business_name`, `tax_id` (CIF/NIF, unique), `business_type`, `contact_name`, `email`, `phone`, billing address fields, `estimated_order_volume`, `status` (`PENDING_APPROVAL`/`ACTIVE`/`REJECTED`/`DEACTIVATED`), `price_list_id`, `approved_at`, `approved_by`, `rejection_reason` | A registration *is* a customer in `PENDING_APPROVAL`. Check: `ACTIVE ⇒ price_list_id IS NOT NULL`. |
-| `customer_users` | PK (`customer_id`, `user_id`), `user_id` unique | One customer per user; many users per customer possible. |
-| `customer_delivery_addresses` | `customer_id`, `label`, `address_line`, `city`, `postal_code`, `province`, `notes`, `is_default` | Partial unique index: one default per customer. |
+| `app_users` | `id` (= `auth.users.id`, cascade), `email`, `full_name`, `role` (`ADMIN`/`CUSTOMER`), `status` (`ACTIVE`/`DISABLED`), timestamps | Source of truth for roles. Never trust JWT metadata. |
+| `customers` | `business_name`, `tax_id`, `business_type` (`RESTAURANT`/`BAKERY`/`GROCERY`/`RETAILER`/`DISTRIBUTOR`/`OTHER`), `contact_name`, `email`, `phone`, `billing_address_line`, `billing_city`, `billing_postal_code`, `billing_province`, `estimated_order_volume`, `notes` (admin-only), `status` (`PENDING_APPROVAL`/`ACTIVE`/`REJECTED`/`DEACTIVATED`), `price_list_id`, `approved_at`, `approved_by_user_id`, `rejected_at`, `rejected_by_user_id`, `rejection_reason`, `deactivated_at`, timestamps | Unique `tax_id` (normalized). Checks: `ACTIVE ⇒ price_list_id`, `REJECTED ⇒ rejection_reason`, 5-digit postal code. FK `price_list_id` restrict; approver/rejecter FKs set null. Indexes: `status`, `created_at`. A registration *is* a customer in `PENDING_APPROVAL`. |
+| `customer_users` | PK (`customer_id`, `user_id`), `created_at` | Unique `user_id`: one customer per user; several users per customer possible. Cascade on both FKs. |
+| `customer_delivery_addresses` | `customer_id`, `label` (default "Principal"), `address_line`, `city`, `postal_code`, `province`, `instructions`, `is_default`, timestamps | Partial unique index: one default per customer. 5-digit postal code check. |
+| `price_lists` | `name` (unique), `description`, `archived_at`, timestamps | Minimal in M1 (seeded "Tarifa general"); items and management in M2. |
 
 ### Catalog and pricing (Milestone 2)
 
@@ -101,7 +106,7 @@ erDiagram
 - `order_items (order_id)`, `order_items (product_format_id)`.
 - `order_status_history (order_id, changed_at)`.
 - `price_list_items (product_format_id)`.
-- `customers (status)`, unique `customers (tax_id)`.
+- `customers (status)`, `customers (created_at)`, unique `customers (tax_id)` — implemented (M1).
 - Checks: non-negative money; `quantity_milli > 0`; VAT 0–10000; format rule invariants.
 
 ## 4. Important queries
@@ -117,8 +122,8 @@ erDiagram
 
 | Data | Owner module | Writers |
 |---|---|---|
-| users, roles | identity | identity |
-| customers, addresses | customers | customers (admin approval) |
+| users, roles (`app_users`) | identity | identity |
+| customers, logins, addresses | customers | customers (admin approval) |
 | products, formats, images | catalog | catalog |
 | price lists | pricing | pricing |
 | carts, orders, items, history | orders | orders |
@@ -126,7 +131,10 @@ erDiagram
 | notification log | notifications | notifications |
 
 Modules read other modules' data only through their public APIs (or read-only
-query services they expose), never by writing to their tables.
+query services they expose), never by writing to their tables. A module's table
+definitions may import another module's tables **only to declare foreign keys**
+(ADR-0015); the provisioning flow writes `app_users` through identity and the
+customer rows through customers, wired by the composition root.
 
 ## 6. Migration strategy
 
@@ -141,11 +149,34 @@ from the dashboard.
 
 ## 7. RLS policies
 
-Pattern (ADR-0004), implemented per table from Milestone 1:
-- `enable row level security`; `revoke all … from anon`;
-  `grant <needed> … to authenticated`.
-- Helper functions (`security definer`, `stable`, fixed `search_path`):
-  `app.current_customer_id()`, `app.is_admin()`, `app.is_active_customer()`.
-- Customer policies: rows where `customer_id = app.current_customer_id()` and
-  customer active. Catalog read: active customers. Admin policies: `app.is_admin()`.
-- Each policy has integration tests (cross-customer isolation is mandatory).
+Pattern (ADR-0004): `enable row level security`; `revoke all … from anon,
+authenticated`; then grant only what is needed to `authenticated`. The Data
+API does not expose `public`, so these policies are the second barrier behind
+the use cases; the application connects through `withUserContext`
+(transaction-scoped `set local role authenticated` + JWT claims).
+
+Helper functions in schema `app` (`security definer`, `stable`,
+`search_path = ''`): `app.is_admin()` (ACTIVE admin) and
+`app.current_customer_id()` (customer of an ACTIVE user).
+
+| Table | Grants to `authenticated` | Policies |
+|---|---|---|
+| `app_users` | SELECT | own row, or admin |
+| `customers` | SELECT, UPDATE | own customer, or admin |
+| `customer_users` | SELECT | own customer's links, or admin |
+| `customer_delivery_addresses` | SELECT, INSERT, UPDATE | own customer's addresses, or admin |
+| `price_lists` | SELECT | admin, or the list assigned to own customer |
+
+Writes during registration and account creation run in
+`withPrivilegedTransaction` (no user context exists yet), justified in the
+repositories.
+
+**Column protection triggers** (`security invoker`): for a non-admin
+`authenticated` user, `app.protect_customer_columns` only allows
+`contact_name`, `phone` and `updated_at` to change on `customers`, and
+`app.protect_delivery_address_columns` forbids changing `customer_id` and
+`is_default` (SQLSTATE 42501).
+
+Integration tests (`tests/integration/customers/rls-policies.int.test.ts`)
+cover cross-customer isolation, protected columns, admin access, disabled
+admins and `anon`. New policies must come with tests.
