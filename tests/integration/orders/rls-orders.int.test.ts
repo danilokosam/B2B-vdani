@@ -105,13 +105,14 @@ describe("RLS: orders", () => {
 
   it("a customer can place only their own PENDING orders, as themselves", async () => {
     expect(await insertOrder(customerA.userId, { customerId: customerA.customerId, placedBy: customerA.userId })).toHaveLength(1);
+    // Thunks: each attempt starts only when awaited, so no rejection goes unhandled.
     const refused = [
-      insertOrder(customerA.userId, { customerId: customerB.customerId, placedBy: customerA.userId }),
-      insertOrder(customerA.userId, { customerId: customerA.customerId, placedBy: customerB.userId }),
-      insertOrder(customerA.userId, { customerId: customerA.customerId, placedBy: customerA.userId, status: "CONFIRMED" }),
-      insertOrder(pending.userId, { customerId: pending.customerId, placedBy: pending.userId }),
+      () => insertOrder(customerA.userId, { customerId: customerB.customerId, placedBy: customerA.userId }),
+      () => insertOrder(customerA.userId, { customerId: customerA.customerId, placedBy: customerB.userId }),
+      () => insertOrder(customerA.userId, { customerId: customerA.customerId, placedBy: customerA.userId, status: "CONFIRMED" }),
+      () => insertOrder(pending.userId, { customerId: pending.customerId, placedBy: pending.userId }),
     ];
-    for (const attempt of refused) expect(await failure(attempt)).toMatch(/row-level security/);
+    for (const attempt of refused) expect(await failure(attempt())).toMatch(/row-level security/);
   });
 
   it("a customer may only move their own PENDING order to CANCELLED, changing nothing else", async () => {
@@ -160,12 +161,12 @@ describe("RLS: orders", () => {
       );
     expect(await history(customerA.userId, orderA, "CANCELLED", "CUSTOMER", customerA.userId)).toBeDefined();
     for (const attempt of [
-      history(customerA.userId, orderA, "CONFIRMED", "CUSTOMER", customerA.userId),
-      history(customerA.userId, orderA, "CANCELLED", "ADMIN", customerA.userId),
-      history(customerA.userId, orderB, "CANCELLED", "CUSTOMER", customerA.userId),
-      history(customerA.userId, orderA, "CANCELLED", "CUSTOMER", customerB.userId),
+      () => history(customerA.userId, orderA, "CONFIRMED", "CUSTOMER", customerA.userId),
+      () => history(customerA.userId, orderA, "CANCELLED", "ADMIN", customerA.userId),
+      () => history(customerA.userId, orderB, "CANCELLED", "CUSTOMER", customerA.userId),
+      () => history(customerA.userId, orderA, "CANCELLED", "CUSTOMER", customerB.userId),
     ]) {
-      expect(await failure(attempt)).toMatch(/row-level security/);
+      expect(await failure(attempt())).toMatch(/row-level security/);
     }
     expect(await failure(rows(customerA.userId, sql`delete from public.order_status_history where order_id = ${orderA}`))).toMatch(
       /permission denied/,
