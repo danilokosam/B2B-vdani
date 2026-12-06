@@ -5,7 +5,7 @@ import { buttonVariants } from "@/shared/ui/components/button";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/components/alert";
 import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
 import { getContainer } from "@/server/container";
-import { AppShell, CUSTOMER_NAV } from "../_components/app-shell";
+import { AppShell } from "../_components/app-shell";
 import { requireCustomerPage } from "../_components/guards";
 
 export const metadata: Metadata = { title: "Mi cuenta" };
@@ -24,7 +24,7 @@ async function AccountContent() {
   const status = session.customer?.status;
 
   return (
-    <AppShell session={session} nav={CUSTOMER_NAV}>
+    <AppShell session={session}>
       <div className="grid gap-6">
         <h1 className="text-2xl font-semibold tracking-tight">{session.customer?.businessName}</h1>
         {status === "PENDING_APPROVAL" ? (
@@ -38,7 +38,13 @@ async function AccountContent() {
         {status === "ACTIVE" ? (
           <Alert>
             <AlertTitle>Tu cuenta está activa</AlertTitle>
-            <AlertDescription>El catálogo y los pedidos estarán disponibles muy pronto en este portal.</AlertDescription>
+            <AlertDescription>
+              Ya puedes consultar el{" "}
+              <Link href="/catalogo" className="underline underline-offset-4">
+                catálogo con tus precios
+              </Link>
+              . Los pedidos online llegarán muy pronto.
+            </AlertDescription>
           </Alert>
         ) : null}
         {status === "REJECTED" ? (

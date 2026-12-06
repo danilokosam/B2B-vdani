@@ -20,3 +20,10 @@ export async function requireAdminPage(): Promise<Session> {
   if (session.role !== "ADMIN") redirect("/cuenta");
   return session;
 }
+
+/** Catalog pages: only ACTIVE customers; anyone else goes to their status page. */
+export async function requireActiveCustomerPage(): Promise<Session> {
+  const session = await requireCustomerPage();
+  if (session.customer?.status !== "ACTIVE") redirect("/cuenta");
+  return session;
+}

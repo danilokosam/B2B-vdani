@@ -37,17 +37,19 @@ function FieldShell({ id, label, error, hint, children }: FieldShellProps) {
 
 type TextFieldProps = Omit<ComponentProps<"input">, "id" | "name"> & {
   readonly name: string;
+  /** Defaults to `name`; set it when the same field name appears in several forms. */
+  readonly id?: string;
   readonly label: string;
   readonly error?: string | undefined;
   readonly hint?: string | undefined;
 };
 
-export function TextField({ name, label, error, hint, className, ...props }: TextFieldProps) {
+export function TextField({ name, id = name, label, error, hint, className, ...props }: TextFieldProps) {
   return (
-    <FieldShell id={name} label={label} error={error} hint={hint}>
+    <FieldShell id={id} label={label} error={error} hint={hint}>
       {(describedBy) => (
         <Input
-          id={name}
+          id={id}
           name={name}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
@@ -61,16 +63,17 @@ export function TextField({ name, label, error, hint, className, ...props }: Tex
 
 type TextAreaFieldProps = Omit<ComponentProps<"textarea">, "id" | "name"> & {
   readonly name: string;
+  readonly id?: string;
   readonly label: string;
   readonly error?: string | undefined;
   readonly hint?: string | undefined;
 };
 
-export function TextAreaField({ name, label, error, hint, ...props }: TextAreaFieldProps) {
+export function TextAreaField({ name, id = name, label, error, hint, ...props }: TextAreaFieldProps) {
   return (
-    <FieldShell id={name} label={label} error={error} hint={hint}>
+    <FieldShell id={id} label={label} error={error} hint={hint}>
       {(describedBy) => (
-        <Textarea id={name} name={name} aria-invalid={error ? true : undefined} aria-describedby={describedBy} {...props} />
+        <Textarea id={id} name={name} aria-invalid={error ? true : undefined} aria-describedby={describedBy} {...props} />
       )}
     </FieldShell>
   );
@@ -78,6 +81,7 @@ export function TextAreaField({ name, label, error, hint, ...props }: TextAreaFi
 
 type SelectFieldProps = Omit<ComponentProps<"select">, "id" | "name"> & {
   readonly name: string;
+  readonly id?: string;
   readonly label: string;
   readonly options: readonly { readonly value: string; readonly label: string }[];
   readonly placeholder?: string;
@@ -86,12 +90,15 @@ type SelectFieldProps = Omit<ComponentProps<"select">, "id" | "name"> & {
 };
 
 /** Native select: accessible and mobile-friendly by default. */
-export function SelectField({ name, label, options, placeholder, error, hint, className, ...props }: SelectFieldProps) {
+export function SelectField({ name, id = name, label, options, placeholder, error, hint, className, ...props }: SelectFieldProps) {
   return (
-    <FieldShell id={name} label={label} error={error} hint={hint}>
+    <FieldShell id={id} label={label} error={error} hint={hint}>
       {(describedBy) => (
         <select
-          id={name}
+          // React 19 resets forms after an action; an uncontrolled select would fall back to the
+          // value it was first mounted with. Remounting on a new default keeps the submitted choice.
+          key={String(props.defaultValue ?? "")}
+          id={id}
           name={name}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}

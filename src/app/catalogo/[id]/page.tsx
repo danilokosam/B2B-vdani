@@ -1,0 +1,60 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { CatalogFormatList } from "@/modules/catalog/presentation/customer/catalog-format-list";
+import { ProductThumbnail } from "@/modules/catalog/presentation/customer/catalog-grid";
+import { getContainer } from "@/server/container";
+import { Badge } from "@/shared/ui/components/badge";
+import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
+import { AppShell } from "../../_components/app-shell";
+import { requireActiveCustomerPage } from "../../_components/guards";
+
+export const metadata: Metadata = { title: "Producto" };
+
+export default function CatalogProductPage({ params }: PageProps<"/catalogo/[id]">) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <CatalogProduct params={params} />
+    </Suspense>
+  );
+}
+
+async function CatalogProduct({ params }: { params: Promise<{ id: string }> }) {
+  const session = await requireActiveCustomerPage();
+  const { id } = await params;
+  const result = await getContainer().catalog.getCatalogProduct(session, id);
+  if (!result.ok) notFound();
+  const product = result.value;
+
+  return (
+    <AppShell session={session}>
+      <article className="grid gap-6">
+        <Link href="/catalogo" className="text-muted-foreground text-sm underline-offset-4 hover:underline">
+          ← Volver al catálogo
+        </Link>
+        <header className="grid gap-1">
+          <h1 className="text-2xl font-semibold tracking-tight">{product.name}</h1>
+          <p className="text-muted-foreground text-sm">Ref. {product.sku}</p>
+          {!product.isAvailable ? <Badge variant="secondary">No disponible temporalmente</Badge> : null}
+        </header>
+        {product.imageIds.length > 0 ? (
+          <ul className="flex gap-3 overflow-x-auto" aria-label="Fotos del producto">
+            {product.imageIds.map((imageId, index) => (
+              <li key={imageId}>
+                <ProductThumbnail imageId={imageId} alt={`${product.name} (foto ${index + 1})`} size={200} />
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {product.description ? <p className="whitespace-pre-line">{product.description}</p> : null}
+        <section aria-labelledby="formats" className="grid gap-3">
+          <h2 id="formats" className="text-lg font-medium">
+            Formatos y precios
+          </h2>
+          <CatalogFormatList formats={product.formats} vatRateBp={product.vatRateBp} />
+        </section>
+      </article>
+    </AppShell>
+  );
+}

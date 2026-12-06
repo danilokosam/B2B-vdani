@@ -8,7 +8,7 @@ import { getContainer } from "@/server/container";
 import { Button } from "@/shared/ui/components/button";
 import { SelectField, TextField } from "@/shared/ui/components/form-field";
 import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
-import { AppShell, ADMIN_NAV } from "../../_components/app-shell";
+import { AppShell } from "../../_components/app-shell";
 import { requireAdminPage } from "../../_components/guards";
 
 export const metadata: Metadata = { title: "Clientes" };
@@ -42,7 +42,7 @@ async function CustomersContent({ searchParams }: { searchParams: Promise<Search
   };
 
   return (
-    <AppShell session={session} nav={ADMIN_NAV}>
+    <AppShell session={session}>
       <div className="grid gap-6">
         <h1 className="text-2xl font-semibold tracking-tight">Clientes</h1>
         <form method="get" className="grid gap-3 sm:grid-cols-[1fr_200px_auto] sm:items-end">
