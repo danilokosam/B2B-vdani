@@ -124,6 +124,7 @@ ARCHITECTURE.md · DATABASE.md · SECURITY.md · TESTING.md · DECISIONS.md
   **awaiting product-owner review**. Milestones 0, 1 and 2: approved
   (2026-12-06). Next: Milestone 4 (do not start without approval).
 - CI starts local Supabase with Storage (product images, ADR-0016).
-- Business decisions of 2026-12-06 recorded in ADR-0018 and DECISIONS.md;
+- Business decisions of 2026-12-06 recorded in ADR-0018, ADR-0019
+  (configuration model, approved before M4) and DECISIONS.md;
   questions pending manufacturer confirmation: MILESTONE.md. Do not
   implement unconfirmed rules.

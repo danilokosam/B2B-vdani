@@ -68,9 +68,12 @@ Statuses: NOT STARTED · IN PROGRESS · COMPLETED · BLOCKED
 ## Module G — Delivery notes (M4)
 | Draft with delivered quantities · issue immutable PDF · valued / non-valued · unique number · void & reissue | NOT STARTED |
 |---|---|
-| Company data (`company_settings` at `/admin/ajustes`): legal and commercial name, CIF/NIF, fiscal address, phone, email, logo; snapshotted on issue; issuing blocked while incomplete (ADR-0018 §3) | NOT STARTED |
-| Requested and delivered quantity per line, independent; order never overwritten (ADR-0018 §1) | NOT STARTED |
-| Valued amount from delivered weight | PENDING CONFIRMATION (ADR-0018 §1) |
+| Company data (`company_settings` at `/admin/ajustes`): legal and commercial name, CIF/NIF, fiscal address, phone, email, logo, optional Registro Mercantil, RGSEAA and legal text; snapshotted on issue; issuing blocked while incomplete (ADR-0019 §5) | NOT STARTED |
+| Valued / non-valued chosen per note at issue, defaulting from company settings; issued notes immutable; void with reason and reissue (ADR-0019 §6) | NOT STARTED |
+| Requested quantity, delivered quantity and actual weight per line, independent; order and nominal weight never overwritten (ADR-0019 §2) | NOT STARTED |
+| Nominal weight per product format (optional, non-kg units), snapshotted on new orders (ADR-0019 §2) | NOT STARTED |
+| Price display mode (company setting, default net + VAT separately; presentation only) (ADR-0019 §4) | NOT STARTED |
+| Valued line amount: ordered quantity, delivered quantity or actual weight | PENDING CONFIRMATION (ADR-0019 §3) |
 
 ## Module H — Delivery routes (M4)
 | Routes · customers per route · orders grouped by delivery date and route | NOT STARTED |
@@ -83,6 +86,9 @@ Statuses: NOT STARTED · IN PROGRESS · COMPLETED · BLOCKED
 ## Not planned unless confirmed
 | Recargo de equivalencia (opt-in per customer, rates as data) | PENDING CONFIRMATION (ADR-0018 §2) |
 |---|---|
+| Per-format valuation basis (only if the basis varies by product) | PENDING CONFIRMATION (ADR-0019 §3) |
+| Weight tolerance | NOT PLANNED until requested (ADR-0019) |
+| Customer-specific price presentation or valued default | NOT PLANNED until requested (ADR-0019) |
 
 ## Module I — Notifications (M5)
 | Registration received · account approved · order confirmation · status updated · delivery notifications | NOT STARTED |

@@ -200,3 +200,24 @@ Details: [SECURITY.md](SECURITY.md).
 
 No keys or data are shared between staging and production. Migrations are
 applied to staging first.
+
+## 12. Configuration and historical data (ADR-0019)
+- **Each setting has one owner:**
+  - company: `delivery_settings` and `company_settings`;
+  - product: VAT rate;
+  - product format: unit and quantity rule, nominal weight;
+  - delivery-note line: actual weight.
+  Customer-level settings are not used in the MVP.
+- **Stored vs presented.** Domain and persistence keep net cents, VAT in
+  basis points and the computed totals. Presentation settings (price display
+  mode, valued or non-valued rendering) are applied in `presentation` and
+  never feed calculations.
+- **Snapshots:**
+  - orders (M3) and issued delivery notes (M4) copy the prices, VAT rates,
+    names, weights and company and customer data they show;
+  - changing configuration never rewrites them, and corrections are new
+    documents.
+- **Sale type** (by weight / nominal package / fixed units) is derived from
+  the format's unit and nominal weight, not stored separately.
+- **Pending rules stay isolated:** the valued-line amount will be one domain
+  function, written only once the manufacturer confirms the pricing basis.

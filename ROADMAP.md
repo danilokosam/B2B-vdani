@@ -41,16 +41,29 @@ values (product owner, 2026-12-06).
 Admin dashboard with filters, order detail, status management, daily
 preparation consolidation (with drill-down and PENDING toggle), delivery notes
 (draft → delivered quantities → issued PDF, valued/non-valued, voiding), basic
-routes, CSV export where justified. Added by ADR-0018:
-- **Company data** (`company_settings`, at `/admin/ajustes`): legal and
-  commercial name, CIF/NIF, fiscal address, phone, email, logo. It is
-  snapshotted on each delivery note; notes cannot be issued until it is
-  complete.
-- **Delivered quantity** is recorded on each delivery-note line next to the
-  requested one; the order is never overwritten.
-- **Valued-note amount basis** (requested vs delivered weight) is pending
-  manufacturer confirmation; the product owner is asked before that task if
-  it is still open.
+routes, CSV export where justified. Configuration added by ADR-0018 and
+ADR-0019:
+- **Company data** (`company_settings`, at `/admin/ajustes`):
+  - legal and commercial name, CIF/NIF, fiscal address, phone, email, logo;
+  - optional Registro Mercantil, RGSEAA and legal text;
+  - price display mode (default net + VAT separately);
+  - default valued / non-valued.
+  It is snapshotted on each delivery note; notes cannot be issued until the
+  required data is complete.
+- **Nominal weight** on product formats (optional), snapshotted on new
+  orders.
+- **Delivery-note lines** record the requested quantity, the delivered
+  quantity and the actual weight independently, plus the unit price. The
+  order and the nominal weight are never overwritten.
+- **Valued or non-valued** is chosen per note at issue. Issued notes are
+  immutable; corrections are void (with a reason) and reissue.
+- **Valued line amount** (ordered quantity, delivered quantity or actual
+  weight) is pending manufacturer confirmation. The product owner is asked
+  before that task if it is still open.
+- **Not in M4:**
+  - recargo de equivalencia;
+  - weight tolerance;
+  - customer-specific presentation and valued defaults.
 
 ## M5 — Notifications and production readiness
 Resend adapter and templates, notification log/retry, responsive polish, PWA

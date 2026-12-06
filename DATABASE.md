@@ -4,8 +4,9 @@ PostgreSQL (Supabase) accessed through Drizzle ORM. Decisions: ADR-0002 (ORM and
 migrations), ADR-0004 (RLS), ADR-0007 (money/VAT), ADR-0008 (quantities),
 ADR-0009 (snapshots), ADR-0010 (order lifecycle), ADR-0013 (configuration).
 
-> **Status:** Milestone 1 tables exist (identity, customers, minimal price
-> lists); later sections are the target model for coming milestones. Each
+> **Status:** Milestone 1–3 tables exist (identity, customers, catalog,
+> pricing, ordering); later sections are the target model for coming
+> milestones. Each
 > milestone creates its tables in migrations. Changes to this design must be
 > reflected here (and in an ADR when significant).
 
@@ -97,21 +98,28 @@ settings row). Decisions: ADR-0017.
 | `delivery_blackout_dates` | PK `date`, `reason` (≤ 200), `created_at` | Days without delivery. |
 | `document_counters` | PK (`series`, `year`), `last_value` | No grants; only `app.next_document_number()`. Series `PED` (orders); `ALB` reserved for M4. |
 
+### Planned changes to existing tables (Milestone 4, ADR-0019)
+
+| Table | Change | Notes |
+|---|---|---|
+| `product_formats` | + `nominal_weight_milli` (integer, nullable, > 0) | Kilograms in thousandths. Only for units other than `KILOGRAM` (check). Sale type is derived: `KILOGRAM` = by weight; nominal weight set = package with nominal weight; otherwise fixed units. |
+| `order_items` | + `nominal_weight_milli` (nullable) | Snapshot for orders placed from M4 on; existing rows stay null. Insert-only as before. |
+
 ### Operations and delivery (Milestone 4)
 
 | Table | Key columns | Notes |
 |---|---|---|
 | `delivery_routes` | `name` (unique), `description`, `is_active` | Basic grouping, no optimization. |
 | `delivery_route_customers` | PK `customer_id`, `route_id` | Default route per customer. |
-| `delivery_notes` | `number` (unique, `ALB-YYYY-NNNNNN`), `order_id`, `status` (`DRAFT`/`ISSUED`/`VOIDED`), `valued`, `issued_at`, `delivery_date`, `snapshot jsonb`, `observations`, `pdf_storage_key`, `voided_reason` | Immutable once ISSUED (enforced by trigger + use case). |
-| `delivery_note_lines` | `delivery_note_id`, `order_item_id`, description snapshot, `unit`, `requested_quantity_milli`, `delivered_quantity_milli`, `unit_price_cents` (nullable) | Delivered ≠ requested allowed (catch weight). Both quantities kept independently; `order_items` is never updated (ADR-0018 §1). Whether the valued amount uses the delivered quantity is pending confirmation. |
+| `delivery_notes` | `number` (unique, `ALB-YYYY-NNNNNN`), `order_id`, `status` (`DRAFT`/`ISSUED`/`VOIDED`), `valued` (chosen per note at issue, default from `company_settings`), `issued_at`, `delivery_date`, `snapshot jsonb` (company incl. logo key and legal fields, customer, address, order number), `observations`, `pdf_storage_key`, `voided_at`, `voided_reason` | Immutable once ISSUED (trigger + use case); corrections = void with reason + new note with a new number (ADR-0019 §6). Number from `app.next_document_number('ALB', year)`. |
+| `delivery_note_lines` | `delivery_note_id`, `order_item_id`, snapshots (`product_name`, `sku`, `format_name`, `unit`, `decimals`, `nominal_weight_milli`), `requested_quantity_milli`, `delivered_quantity_milli`, `actual_weight_milli` (nullable), `unit_price_cents` (**NOT NULL**), `vat_rate_bp` | Requested, delivered and actual weight are independent; `order_items` and `product_formats.nominal_weight_milli` are never updated from them (ADR-0018 §1, ADR-0019 §2). Prices stored even on non-valued notes. Line amount and valued totals: only after the pricing basis is confirmed (ADR-0019 §3). |
 | `document_counters` | (implemented in M3, see above) | Delivery notes use series `ALB` through `app.next_document_number()`. |
 
 ### Configuration and notifications
 
 | Table | Milestone | Notes |
 |---|---|---|
-| `company_settings` | 4 | Single row, admin-editable (ADR-0018 §3): `legal_name`, `commercial_name`, `tax_id`, `fiscal_address_line`, `fiscal_postal_code`, `fiscal_city`, `fiscal_province`, `phone`, `email`, `logo_storage_key` (private storage); plus price display mode and valued-notes default. Snapshotted into each delivery note. Delivery rules live in `delivery_settings` (M3, ADR-0017). |
+| `company_settings` | 4 | Single row, admin-editable, typed columns (ADR-0018 §3, ADR-0019 §5): `legal_name`, `commercial_name`, `tax_id`, `fiscal_address_line`, `fiscal_postal_code`, `fiscal_city`, `fiscal_province`, `phone`, `email`, `logo_storage_key` (private storage; replaced logos kept while referenced), `mercantile_registry`, `sanitary_registry_number` (RGSEAA), `delivery_note_legal_text` (≤ 1000), `price_display_mode` (`NET_PLUS_VAT` default / `VAT_INCLUSIVE`), `default_delivery_note_valued` (boolean). Legal name, tax id and fiscal address required to issue notes. Snapshotted into each delivery note. Delivery rules live in `delivery_settings` (ADR-0017). |
 | Equivalence surcharge | — | **Not modeled** (ADR-0018 §2). If confirmed: per-customer flag, surcharge rates as data, additive snapshot columns. |
 | `customer_delivery_rules` | later | Optional per-customer overrides (ADR-0013); deferred until the business needs them. |
 | `notification_log` | 5 | `type`, `recipient`, `entity_type`, `entity_id`, `status`, `attempts`, `last_error`, timestamps. |
