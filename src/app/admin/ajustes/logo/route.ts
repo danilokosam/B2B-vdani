@@ -1,8 +1,11 @@
+import { connection } from "next/server";
 import { getContainer } from "@/server/container";
 import { getSession } from "@/server/session";
 
 /** The current company logo, for admins only (it lives in the private bucket). */
 export async function GET(): Promise<Response> {
+  // Without a request-time API Next would prerender this handler at build time.
+  await connection();
   const result = await getContainer().company.getLogo(await getSession());
   if (!result.ok) {
     const status = result.error.kind === "unauthenticated" ? 401 : 404;

@@ -54,15 +54,19 @@ test("setup: company data, a product with nominal weight, a route and an approve
   // Delivery notes need the supplier's fiscal data. Filled in only if missing,
   // so a database with real company data is left alone.
   await page.goto("/admin/ajustes");
-  if (await page.getByText("Faltan datos para emitir albaranes").isVisible()) {
-    await page.getByLabel("Razón social").fill("Embutidos de Prueba S.L.");
-    await page.getByLabel("CIF/NIF").fill("B12345674");
-    await page.getByLabel("Dirección fiscal").fill("Polígono Sur 4");
-    await page.getByLabel("Código postal").fill("28914");
-    await page.getByLabel("Municipio").fill("Leganés");
-    await page.getByLabel("Provincia").fill("Madrid");
-    await page.getByRole("button", { name: "Guardar datos de la empresa" }).click();
-    await expect(page.getByText("Datos de la empresa guardados.")).toBeVisible();
+  const company = page.getByRole("region", { name: "Empresa" });
+  // isVisible() does not wait: the form must be on screen before the alert is checked.
+  await expect(company.getByLabel("Razón social")).toBeVisible();
+  if ((await company.getByText("Faltan datos para emitir albaranes").count()) > 0) {
+    await company.getByLabel("Razón social").fill("Embutidos de Prueba S.L.");
+    await company.getByLabel("CIF/NIF").fill("B12345674");
+    await company.getByLabel("Dirección fiscal").fill("Polígono Sur 4");
+    await company.getByLabel("Código postal").fill("28914");
+    await company.getByLabel("Municipio").fill("Leganés");
+    await company.getByLabel("Provincia").fill("Madrid");
+    await company.getByRole("button", { name: "Guardar datos de la empresa" }).click();
+    await expect(company.getByText("Datos de la empresa guardados.")).toBeVisible();
+    await expect(company.getByText("Faltan datos para emitir albaranes")).toHaveCount(0);
   }
 
   await page.goto("/admin/productos/nuevo");
