@@ -6,8 +6,7 @@ shops, distributors) place orders with their own prices; the business
 consolidates daily preparation, generates delivery notes (albaranes) and
 organizes deliveries.
 
-> Status: **Milestone 4 (administration and operations)** delivered,
-> awaiting approval: on top of registration, catalog, prices and ordering
+> Status: **Milestone 4 (administration and operations)** approved: on top of registration, catalog, prices and ordering
 > (M1–M3), the admin manages orders and their status, the daily preparation
 > sheet (with CSV), routes and the route sheet, delivery notes (draft,
 > issue, PDF, void) and the company data. Next: Milestone 5 (notifications

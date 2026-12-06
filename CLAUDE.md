@@ -120,10 +120,10 @@ ARCHITECTURE.md · DATABASE.md · SECURITY.md · TESTING.md · DECISIONS.md
   projects and env variables; never use production data for testing (ADR-0018).
 
 ## 11. Current status
-- **Current milestone:** Milestone 4 — Administration and operations.
-  Status: **delivered, awaiting approval** (started 2026-12-06; decisions in
-  ADR-0020). Milestones 0–3:
-  approved (2026-12-06). Next: Milestone 5 (do not start without approval).
+- **Current work:** visual design and in-app guidance (product-owner request,
+  2026-12-06), between milestones. Milestones 0–4: approved (2026-12-06;
+  M4 decisions in ADR-0020). Next: Milestone 5 (do not start without
+  approval).
 - CI starts local Supabase with Storage (product images, ADR-0016).
 - Business decisions of 2026-12-06 recorded in ADR-0018, ADR-0019
   (configuration model, approved before M4) and DECISIONS.md;
