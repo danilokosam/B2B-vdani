@@ -46,9 +46,11 @@ test("the registration form explains invalid data in Spanish", async ({ page }) 
   await page.goto("/registro");
   await page.getByLabel("Nombre del negocio").fill("Negocio");
   await page.getByLabel("CIF / NIF / NIE").fill("B12345675");
+  await page.getByLabel("Tipo de negocio").selectOption({ label: "Panadería / pastelería" });
   await page.getByRole("button", { name: "Enviar solicitud" }).click();
   await expect(page.getByText("El CIF/NIF/NIE no es válido")).toBeVisible();
-  // Entered values are kept after a failed submission.
+  // Entered values (selects included) are kept after a failed submission.
+  await expect(page.getByLabel("Tipo de negocio")).toHaveValue("BAKERY");
   await expect(page.getByLabel("Nombre del negocio")).toHaveValue("Negocio");
 });
 
