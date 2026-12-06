@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Acceso" };
 
 export default function SignInPage() {
   return (
-    <PublicShell title="Acceso de clientes" intro="Entra con el correo y la contraseña de tu cuenta.">
+    <PublicShell route="/acceso" title="Acceso de clientes" intro="Entra con el correo y la contraseña de tu cuenta.">
       <SignInForm action={signInAction} />
       <p className="text-muted-foreground text-sm">
         ¿Aún no tienes cuenta?{" "}

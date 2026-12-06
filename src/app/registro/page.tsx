@@ -9,6 +9,7 @@ export const metadata: Metadata = { title: "Solicitar cuenta" };
 export default function RegistrationPage() {
   return (
     <PublicShell
+      route="/registro"
       title="Solicitar cuenta de cliente"
       intro="Rellena los datos de tu negocio. Revisaremos la solicitud y te avisaremos cuando la cuenta esté activa."
     >

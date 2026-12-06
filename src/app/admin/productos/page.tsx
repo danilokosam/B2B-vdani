@@ -9,6 +9,9 @@ import { SelectField, TextField } from "@/shared/ui/components/form-field";
 import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
 import { AppShell } from "../../_components/app-shell";
 import { requireAdminPage } from "../../_components/guards";
+import { Plus } from "lucide-react";
+import { PageHeader } from "@/shared/ui/components/page-header";
+import { helpFor } from "../../_components/page-help";
 
 export const metadata: Metadata = { title: "Productos" };
 
@@ -41,12 +44,16 @@ async function ProductsContent({ searchParams }: { searchParams: Promise<SearchP
   return (
     <AppShell session={session}>
       <div className="grid gap-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">Productos</h1>
-          <Link href="/admin/productos/nuevo" className={buttonVariants()}>
-            Nuevo producto
-          </Link>
-        </div>
+        <PageHeader
+          title="Productos"
+          {...helpFor("/admin/productos")}
+          actions={
+            <Link href="/admin/productos/nuevo" className={buttonVariants()}>
+              <Plus aria-hidden />
+              Nuevo producto
+            </Link>
+          }
+        />
         <form method="get" className="grid gap-3 sm:grid-cols-[1fr_200px_auto] sm:items-end">
           <TextField name="q" type="search" label="Buscar" placeholder="Nombre o SKU" defaultValue={search} />
           <SelectField

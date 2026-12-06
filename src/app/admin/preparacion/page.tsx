@@ -4,12 +4,15 @@ import { UNIT_SHORT } from "@/modules/catalog/presentation/labels";
 import { ConsolidationTable } from "@/modules/orders/presentation/admin/consolidation-table";
 import { formatLongDate, ORDER_STATUS_LABELS } from "@/modules/orders/presentation/labels";
 import { getContainer } from "@/server/container";
-import { Button } from "@/shared/ui/components/button";
+import { Button, buttonVariants } from "@/shared/ui/components/button";
 import { CheckboxField } from "@/shared/ui/components/checkbox-field";
 import { TextField } from "@/shared/ui/components/form-field";
 import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
 import { AppShell } from "../../_components/app-shell";
 import { requireAdminPage } from "../../_components/guards";
+import { Download } from "lucide-react";
+import { PageHeader } from "@/shared/ui/components/page-header";
+import { helpFor } from "../../_components/page-help";
 
 export const metadata: Metadata = { title: "Preparación" };
 
@@ -33,10 +36,7 @@ async function PreparationContent({ searchParams }: { searchParams: Promise<Reco
   return (
     <AppShell session={session}>
       <div className="grid gap-6">
-        <div className="grid gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Preparación</h1>
-          <p className="text-muted-foreground text-sm">Total a preparar por formato para un día de entrega. Nunca se suman formatos distintos.</p>
-        </div>
+        <PageHeader title="Preparación" {...helpFor("/admin/preparacion")} />
         <form method="get" className="grid gap-3 sm:grid-cols-[200px_1fr_auto] sm:items-end">
           <TextField name="fecha" type="date" label="Fecha de entrega" defaultValue={result.ok ? result.value.date.toString() : date} />
           <CheckboxField name="pendientes" label="Incluir pedidos pendientes de confirmar" defaultChecked={includePending} />
@@ -51,8 +51,9 @@ async function PreparationContent({ searchParams }: { searchParams: Promise<Reco
               </p>
               <a
                 href={`/admin/preparacion/csv?${new URLSearchParams({ fecha: result.value.date.toString(), ...(includePending ? { pendientes: "on" } : {}) }).toString()}`}
-                className="text-sm underline underline-offset-4"
+                className={buttonVariants({ variant: "outline", size: "sm" })}
               >
+                <Download aria-hidden />
                 Descargar CSV
               </a>
             </div>

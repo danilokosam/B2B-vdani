@@ -22,6 +22,8 @@ import {
   updateDeliverySettingsAction,
   uploadLogoAction,
 } from "./actions";
+import { PageHeader, SectionHeader } from "@/shared/ui/components/page-header";
+import { helpFor } from "../../_components/page-help";
 
 export const metadata: Metadata = { title: "Ajustes" };
 
@@ -47,13 +49,11 @@ async function SettingsContent() {
   return (
     <AppShell session={session}>
       <div className="grid max-w-3xl gap-8">
-        <h1 className="text-2xl font-semibold tracking-tight">Ajustes</h1>
+        <PageHeader title="Ajustes" {...helpFor("/admin/ajustes")} />
         <section aria-labelledby="company" className="grid gap-3">
-          <h2 id="company" className="text-lg font-medium">
-            Empresa
-          </h2>
+          <SectionHeader id="company" title="Empresa" description="Los datos que aparecen en los albaranes: nombre, CIF/NIF, dirección y logotipo." />
           {!identity.ok ? (
-            <Alert>
+            <Alert variant="warning">
               <AlertTitle>Faltan datos para emitir albaranes</AlertTitle>
               <AlertDescription>Completa la razón social, el CIF/NIF y la dirección fiscal.</AlertDescription>
             </Alert>

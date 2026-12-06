@@ -10,6 +10,8 @@ import { SelectField, TextField } from "@/shared/ui/components/form-field";
 import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
 import { AppShell } from "../../_components/app-shell";
 import { requireAdminPage } from "../../_components/guards";
+import { PageHeader } from "@/shared/ui/components/page-header";
+import { helpFor } from "../../_components/page-help";
 
 export const metadata: Metadata = { title: "Clientes" };
 
@@ -44,7 +46,7 @@ async function CustomersContent({ searchParams }: { searchParams: Promise<Search
   return (
     <AppShell session={session}>
       <div className="grid gap-6">
-        <h1 className="text-2xl font-semibold tracking-tight">Clientes</h1>
+        <PageHeader title="Clientes" {...helpFor("/admin/clientes")} />
         <form method="get" className="grid gap-3 sm:grid-cols-[1fr_200px_auto] sm:items-end">
           <TextField name="q" type="search" label="Buscar" placeholder="Negocio, CIF, contacto o correo" defaultValue={search} />
           <SelectField

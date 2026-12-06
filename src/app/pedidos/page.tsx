@@ -7,6 +7,8 @@ import { getContainer } from "@/server/container";
 import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
 import { AppShell } from "../_components/app-shell";
 import { requireActiveCustomerPage } from "../_components/guards";
+import { PageHeader } from "@/shared/ui/components/page-header";
+import { helpFor } from "../_components/page-help";
 
 export const metadata: Metadata = { title: "Mis pedidos" };
 
@@ -29,7 +31,7 @@ async function MyOrders({ searchParams }: { searchParams: Promise<Record<string,
   return (
     <AppShell session={session}>
       <div className="grid gap-6">
-        <h1 className="text-2xl font-semibold tracking-tight">Mis pedidos</h1>
+        <PageHeader title="Mis pedidos" {...helpFor("/pedidos")} />
         <OrderList orders={content.items} href={(id) => `/pedidos/${id}`} />
         {totalPages > 1 ? (
           <nav aria-label="Paginación" className="flex items-center justify-between text-sm">

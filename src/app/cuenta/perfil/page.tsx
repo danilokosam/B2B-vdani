@@ -8,6 +8,8 @@ import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
 import { AppShell } from "../../_components/app-shell";
 import { requireCustomerPage } from "../../_components/guards";
 import { updateProfileAction } from "./actions";
+import { PageHeader, SectionHeader } from "@/shared/ui/components/page-header";
+import { helpFor } from "../../_components/page-help";
 
 export const metadata: Metadata = { title: "Mi perfil" };
 
@@ -30,15 +32,10 @@ async function ProfileContent() {
   return (
     <AppShell session={session}>
       <div className="grid gap-6">
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">Mi perfil</h1>
-          <CustomerStatusBadge status={profile.status} />
-        </div>
+        <PageHeader title="Mi perfil" {...helpFor("/cuenta/perfil")} meta={<CustomerStatusBadge status={profile.status} />} />
 
         <section aria-labelledby="business-data" className="grid gap-2 rounded-lg border p-4 text-sm">
-          <h2 id="business-data" className="font-medium">
-            Datos del negocio
-          </h2>
+          <SectionHeader id="business-data" title="Datos del negocio" description="Para cambiar estos datos, contacta con nosotros." />
           <dl className="grid gap-x-4 gap-y-1 sm:grid-cols-[auto_1fr]">
             <dt className="text-muted-foreground">Negocio</dt>
             <dd>{profile.businessName}</dd>
@@ -58,9 +55,7 @@ async function ProfileContent() {
 
         {editable ? (
           <section aria-labelledby="editable-data" className="grid gap-4">
-            <h2 id="editable-data" className="font-medium">
-              Contacto y entrega
-            </h2>
+            <SectionHeader id="editable-data" title="Contacto y entrega" description="Puedes actualizar la persona de contacto y el teléfono." />
             <ProfileForm action={updateProfileAction} profile={profile} />
           </section>
         ) : (

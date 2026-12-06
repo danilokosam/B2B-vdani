@@ -7,6 +7,10 @@ import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
 import { getContainer } from "@/server/container";
 import { AppShell } from "../_components/app-shell";
 import { requireCustomerPage } from "../_components/guards";
+import { PageHeader } from "@/shared/ui/components/page-header";
+import { CUSTOMER_PROFILE, CUSTOMER_SHOPPING } from "../_components/navigation";
+import { helpFor } from "../_components/page-help";
+import { SectionCards } from "../_components/section-cards";
 
 export const metadata: Metadata = { title: "Mi cuenta" };
 
@@ -26,9 +30,9 @@ async function AccountContent() {
   return (
     <AppShell session={session}>
       <div className="grid gap-6">
-        <h1 className="text-2xl font-semibold tracking-tight">{session.customer?.businessName}</h1>
+        <PageHeader title={session.customer?.businessName} {...helpFor("/cuenta")} />
         {status === "PENDING_APPROVAL" ? (
-          <Alert>
+          <Alert variant="warning">
             <AlertTitle>Tu solicitud está pendiente de aprobación</AlertTitle>
             <AlertDescription>
               Estamos revisando los datos de tu negocio. Cuando la aprobemos podrás ver el catálogo y hacer pedidos.
@@ -36,19 +40,9 @@ async function AccountContent() {
           </Alert>
         ) : null}
         {status === "ACTIVE" ? (
-          <Alert>
+          <Alert variant="success">
             <AlertTitle>Tu cuenta está activa</AlertTitle>
-            <AlertDescription>
-              Ya puedes consultar el{" "}
-              <Link href="/catalogo" className="underline underline-offset-4">
-                catálogo con tus precios
-              </Link>
-              , hacer pedidos y ver{" "}
-              <Link href="/pedidos" className="underline underline-offset-4">
-                tus pedidos
-              </Link>
-              .
-            </AlertDescription>
+            <AlertDescription>Ya puedes consultar el catálogo con tus precios, hacer pedidos y seguirlos. Elige por dónde empezar:</AlertDescription>
           </Alert>
         ) : null}
         {status === "REJECTED" ? (
@@ -66,9 +60,13 @@ async function AccountContent() {
             <AlertDescription>Ponte en contacto con nosotros para reactivarla.</AlertDescription>
           </Alert>
         ) : null}
-        <Link href="/cuenta/perfil" className={buttonVariants({ variant: "outline", className: "justify-self-start" })}>
-          Ver mis datos
-        </Link>
+        {status === "ACTIVE" ? (
+          <SectionCards items={[...CUSTOMER_SHOPPING, CUSTOMER_PROFILE]} />
+        ) : (
+          <Link href="/cuenta/perfil" className={buttonVariants({ variant: "outline", className: "justify-self-start" })}>
+            Ver mis datos
+          </Link>
+        )}
       </div>
     </AppShell>
   );

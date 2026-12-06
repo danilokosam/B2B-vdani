@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { UNIT_LABELS } from "@/modules/catalog/presentation/labels";
@@ -15,6 +14,9 @@ import type { MeasurementUnit } from "@/shared/kernel/quantity-rule";
 import { AppShell } from "../../../_components/app-shell";
 import { requireAdminPage } from "../../../_components/guards";
 import { archivePriceListAction, restorePriceListAction, savePricesAction, updatePriceListAction } from "./actions";
+import { BackLink } from "@/shared/ui/components/back-link";
+import { PageHeader, SectionHeader } from "@/shared/ui/components/page-header";
+import { helpFor } from "../../../_components/page-help";
 
 export const metadata: Metadata = { title: "Tarifa" };
 
@@ -50,18 +52,20 @@ async function PriceListDetail({ params }: { params: Promise<{ id: string }> }) 
   return (
     <AppShell session={session}>
       <div className="grid gap-8">
-        <Link href="/admin/tarifas" className="text-muted-foreground text-sm underline-offset-4 hover:underline">
-          ← Volver a tarifas
-        </Link>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-semibold tracking-tight">{list.name}</h1>
-            {archived ? <Badge variant="outline">Archivada</Badge> : null}
-            <span className="text-muted-foreground text-sm">
-              {list.assignedCustomers === 1 ? "1 cliente" : `${list.assignedCustomers} clientes`}
-            </span>
-          </div>
-          {archived ? (
+        <BackLink href="/admin/tarifas">Volver a tarifas</BackLink>
+        <PageHeader
+          title={list.name}
+          {...helpFor("/admin/tarifas/[id]")}
+          meta={
+            <>
+              {archived ? <Badge variant="outline">Archivada</Badge> : null}
+              <span className="text-muted-foreground text-sm">
+                {list.assignedCustomers === 1 ? "1 cliente" : `${list.assignedCustomers} clientes`}
+              </span>
+            </>
+          }
+          actions={
+          archived ? (
             <ActionButton action={restorePriceListAction.bind(null, list.id)} variant="outline">
               Restaurar tarifa
             </ActionButton>
@@ -69,22 +73,19 @@ async function PriceListDetail({ params }: { params: Promise<{ id: string }> }) 
             <ActionButton action={archivePriceListAction.bind(null, list.id)} variant="outline" confirmMessage="¿Archivar esta tarifa?">
               Archivar tarifa
             </ActionButton>
-          )}
-        </div>
+          )
+          }
+        />
 
         <section aria-labelledby="list-data" className="grid max-w-xl gap-3">
-          <h2 id="list-data" className="text-lg font-medium">
-            Datos de la tarifa
-          </h2>
+          <SectionHeader id="list-data" title="Datos de la tarifa" description="Nombre y descripción de la tarifa." />
           <PriceListForm action={updatePriceListAction.bind(null, list.id)} list={list} submitLabel="Guardar tarifa" />
         </section>
 
         <Separator />
 
         <section aria-labelledby="prices" className="grid gap-3">
-          <h2 id="prices" className="text-lg font-medium">
-            Precios
-          </h2>
+          <SectionHeader id="prices" title="Precios" description="Precio sin IVA de cada formato. Deja vacío el que no quieras ofrecer a estos clientes." help={<p>Los cambios solo afectan a los pedidos nuevos: los pedidos hechos conservan su precio.</p>} />
           {archived ? <p className="text-muted-foreground text-sm">Restaura la tarifa para editar sus precios.</p> : null}
           <PriceGrid action={savePricesAction.bind(null, list.id)} rows={rows} disabled={archived} />
         </section>

@@ -10,6 +10,8 @@ import { TextField } from "@/shared/ui/components/form-field";
 import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
 import { AppShell } from "../../_components/app-shell";
 import { requireAdminPage } from "../../_components/guards";
+import { PageHeader } from "@/shared/ui/components/page-header";
+import { helpFor } from "../../_components/page-help";
 
 export const metadata: Metadata = { title: "Hoja de reparto" };
 
@@ -32,10 +34,7 @@ async function SheetContent({ searchParams }: { searchParams: Promise<Record<str
   return (
     <AppShell session={session}>
       <div className="grid gap-6">
-        <div className="grid gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Hoja de reparto</h1>
-          <p className="text-muted-foreground text-sm">Pedidos del día (sin cancelados) agrupados por la ruta actual de cada cliente.</p>
-        </div>
+        <PageHeader title="Hoja de reparto" {...helpFor("/admin/reparto")} />
         <form method="get" className="grid gap-3 sm:grid-cols-[200px_auto] sm:items-end">
           <TextField name="fecha" type="date" label="Fecha de entrega" defaultValue={result.ok ? result.value.date.toString() : date} />
           <Button type="submit" className="justify-self-start">

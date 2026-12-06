@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CatalogFormatList } from "@/modules/catalog/presentation/customer/catalog-format-list";
@@ -11,6 +10,9 @@ import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
 import { AppShell } from "../../_components/app-shell";
 import { requireActiveCustomerPage } from "../../_components/guards";
 import { renderAddToCart } from "../_components/add-to-cart";
+import { BackLink } from "@/shared/ui/components/back-link";
+import { PageHeader, SectionHeader } from "@/shared/ui/components/page-header";
+import { helpFor } from "../../_components/page-help";
 
 export const metadata: Metadata = { title: "Producto" };
 
@@ -32,14 +34,17 @@ async function CatalogProduct({ params }: { params: Promise<{ id: string }> }) {
   return (
     <AppShell session={session}>
       <article className="grid gap-6">
-        <Link href="/catalogo" className="text-muted-foreground text-sm underline-offset-4 hover:underline">
-          ← Volver al catálogo
-        </Link>
-        <header className="grid gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">{product.name}</h1>
-          <p className="text-muted-foreground text-sm">Ref. {product.sku}</p>
-          {!product.isAvailable ? <Badge variant="secondary">No disponible temporalmente</Badge> : null}
-        </header>
+        <BackLink href="/catalogo">Volver al catálogo</BackLink>
+        <PageHeader
+          title={product.name}
+          {...helpFor("/catalogo/[id]")}
+          meta={
+            <>
+              <span className="text-muted-foreground text-sm">Ref. {product.sku}</span>
+              {!product.isAvailable ? <Badge variant="warning">No disponible temporalmente</Badge> : null}
+            </>
+          }
+        />
         {product.imageIds.length > 0 ? (
           <ul className="flex gap-3 overflow-x-auto" aria-label="Fotos del producto">
             {product.imageIds.map((imageId, index) => (
@@ -51,9 +56,7 @@ async function CatalogProduct({ params }: { params: Promise<{ id: string }> }) {
         ) : null}
         {product.description ? <p className="whitespace-pre-line">{product.description}</p> : null}
         <section aria-labelledby="formats" className="grid gap-3">
-          <h2 id="formats" className="text-lg font-medium">
-            Formatos y precios
-          </h2>
+          <SectionHeader id="formats" title="Formatos y precios" description="Escribe la cantidad del formato que quieras y añádelo al carrito." />
           <CatalogFormatList formats={product.formats} vatRateBp={product.vatRateBp} priceDisplay={priceDisplay} renderAction={renderAddToCart} />
         </section>
       </article>

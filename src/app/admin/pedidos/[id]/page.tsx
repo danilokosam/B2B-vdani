@@ -17,6 +17,9 @@ import { formatEuros, formatPercentFromBasisPoints, formatQuantity } from "@/sha
 import { AppShell } from "../../../_components/app-shell";
 import { requireAdminPage } from "../../../_components/guards";
 import { changeStatusAction, createDeliveryNoteAction } from "./actions";
+import { BackLink } from "@/shared/ui/components/back-link";
+import { PageHeader, SectionHeader } from "@/shared/ui/components/page-header";
+import { helpFor } from "../../../_components/page-help";
 
 export const metadata: Metadata = { title: "Pedido" };
 
@@ -44,13 +47,8 @@ async function OrderContent({ params }: { params: Promise<{ id: string }> }) {
   return (
     <AppShell session={session}>
       <article className="grid gap-6">
-        <Link href="/admin/pedidos" className="text-muted-foreground text-sm underline-offset-4 hover:underline">
-          ← Pedidos
-        </Link>
-        <header className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">Pedido {order.orderNumber}</h1>
-          <OrderStatusBadge status={order.status} />
-        </header>
+        <BackLink href="/admin/pedidos">Pedidos</BackLink>
+        <PageHeader title={`Pedido ${order.orderNumber}`} {...helpFor("/admin/pedidos/[id]")} meta={<OrderStatusBadge status={order.status} />} />
         <dl className="grid gap-3 text-sm sm:grid-cols-2">
           <div>
             <dt className="text-muted-foreground">Cliente</dt>
@@ -90,17 +88,13 @@ async function OrderContent({ params }: { params: Promise<{ id: string }> }) {
 
         {order.nextStatuses.length > 0 ? (
           <section aria-labelledby="status" className="grid gap-3">
-            <h2 id="status" className="text-lg font-medium">
-              Cambiar estado
-            </h2>
+            <SectionHeader id="status" title="Cambiar estado" description="Avanza el pedido a medida que lo preparas y entregas. El cliente ve siempre el estado actual." help={<p>Solo aparecen los cambios permitidos desde el estado actual. Para cancelar hay que escribir el motivo.</p>} />
             <StatusChangeForm key={order.status} action={changeStatusAction.bind(null, order.id)} options={order.nextStatuses} />
           </section>
         ) : null}
 
         <section aria-labelledby="items" className="grid gap-3">
-          <h2 id="items" className="text-lg font-medium">
-            Productos
-          </h2>
+          <SectionHeader id="items" title="Productos" description="Lo que pidió el cliente, con los precios del momento del pedido." />
           <ul className="divide-y rounded-lg border">
             {order.items.map((item) => (
               <li key={item.id} className="grid gap-1 p-3 sm:grid-cols-[1fr_auto]" data-testid="order-item">
@@ -125,17 +119,13 @@ async function OrderContent({ params }: { params: Promise<{ id: string }> }) {
 
         <Separator />
         <section aria-labelledby="notes" className="grid gap-3">
-          <h2 id="notes" className="text-lg font-medium">
-            Albaranes
-          </h2>
+          <SectionHeader id="notes" title="Albaranes" description="Los documentos de entrega de este pedido. Solo puede haber uno activo a la vez." help={<p>Se pueden crear cuando el pedido está en preparación o más adelante. Un albarán anulado se conserva.</p>} />
           {notesResult.ok ? <OrderDeliveryNotes summary={notesResult.value} createAction={createDeliveryNoteAction.bind(null, order.id)} /> : null}
         </section>
 
         <Separator />
         <section aria-labelledby="history" className="grid gap-2">
-          <h2 id="history" className="text-lg font-medium">
-            Historial
-          </h2>
+          <SectionHeader id="history" title="Historial" description="Cada cambio de estado, quién lo hizo y cuándo." />
           <ol className="grid gap-1 text-sm">
             {order.history.map((entry, index) => (
               <li key={index}>
