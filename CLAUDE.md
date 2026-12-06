@@ -118,7 +118,9 @@ ARCHITECTURE.md · DATABASE.md · SECURITY.md · TESTING.md · DECISIONS.md
   `node_modules`/`.next`).
 
 ## 11. Current status
-- **Current milestone:** Milestone 1 — Authentication and customer management.
-  Status: completed, **awaiting product-owner review**. Next: Milestone 2
-  (catalog and pricing — do not start without approval). Milestone 0: approved.
+- **Current milestone:** Milestone 2 — Catalog and pricing.
+  Status: completed, **awaiting product-owner review**. Next: Milestone 3
+  (cart and orders — do not start without approval). Milestones 0 and 1:
+  approved (2026-12-06).
+- CI starts local Supabase with Storage (product images, ADR-0016).
 - Open business questions: see MILESTONE.md § Open questions.

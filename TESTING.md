@@ -46,11 +46,16 @@ pnpm check               # typecheck + lint + unit tests + build
 ## 4. Test data and fixtures
 - Milestone 0: probes create their own schema (`rls_probe`) and drop it.
 - Integration: `tests/integration/support/fixtures.ts` (`TestData`: auth users,
-  admins, customers with random valid NIFs; `cleanup()` after each file).
+  admins, customers with random valid NIFs, active customers, price lists,
+  products, formats, prices and images; `cleanup()` after each file, in
+  foreign-key order). Storage tests upload to the local bucket and remove
+  their objects.
 - Unit: in-memory fakes in each module's `application/testing/fakes.ts`.
 - E2E: `tests/e2e/support/global-setup.ts` creates a fresh admin per run with
   the real `admin:create` script; journeys register their own customers
-  (unique emails/tax ids), so runs never depend on existing data.
+  and products (unique emails, tax ids and SKUs per run and project), so runs
+  never depend on existing data. Journeys: `customer-onboarding.spec.ts`
+  (M1), `catalog-pricing.spec.ts` (M2).
 
 ## 5. Coverage expectations
 - Domain and kernel: aim for ~100% of branches (pure logic, cheap to test).
@@ -65,7 +70,8 @@ to `main`: **quality** (typecheck, lint, unit tests with coverage, build),
 **integration** (starts local Supabase in Docker on the runner) and **e2e**
 (local Supabase + production build + Playwright on Chromium, mobile and
 desktop; report uploaded on failure). Both Supabase jobs write `.env.local`
-from `supabase status -o env`. A pull request is merged
+from `supabase status -o env` and start Postgres, Auth, Storage and the
+gateway (other services excluded). A pull request is merged
 only when all three jobs pass.
 
 ## 7. Rules

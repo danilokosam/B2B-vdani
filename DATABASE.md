@@ -60,17 +60,87 @@ Migrations: `20261206102037_identity_customers_pricing.sql` (generated) and
 | `customers` | `business_name`, `tax_id`, `business_type` (`RESTAURANT`/`BAKERY`/`GROCERY`/`RETAILER`/`DISTRIBUTOR`/`OTHER`), `contact_name`, `email`, `phone`, `billing_address_line`, `billing_city`, `billing_postal_code`, `billing_province`, `estimated_order_volume`, `notes` (admin-only), `status` (`PENDING_APPROVAL`/`ACTIVE`/`REJECTED`/`DEACTIVATED`), `price_list_id`, `approved_at`, `approved_by_user_id`, `rejected_at`, `rejected_by_user_id`, `rejection_reason`, `deactivated_at`, timestamps | Unique `tax_id` (normalized). Checks: `ACTIVE ⇒ price_list_id`, `REJECTED ⇒ rejection_reason`, 5-digit postal code. FK `price_list_id` restrict; approver/rejecter FKs set null. Indexes: `status`, `created_at`. A registration *is* a customer in `PENDING_APPROVAL`. |
 | `customer_users` | PK (`customer_id`, `user_id`), `created_at` | Unique `user_id`: one customer per user; several users per customer possible. Cascade on both FKs. |
 | `customer_delivery_addresses` | `customer_id`, `label` (default "Principal"), `address_line`, `city`, `postal_code`, `province`, `instructions`, `is_default`, timestamps | Partial unique index: one default per customer. 5-digit postal code check. |
-| `price_lists` | `name` (unique), `description`, `archived_at`, timestamps | Minimal in M1 (seeded "Tarifa general"); items and management in M2. |
+| `price_lists` | `name` (unique), `description`, `archived_at`, timestamps | Seeded "Tarifa general" in M1; management in M2. |
 
-### Catalog and pricing (Milestone 2)
+### Catalog and pricing (Milestone 2 — implemented)
 
-| Table | Key columns | Notes |
+Migrations: `20261206105141_catalog_pricing.sql` (generated) and
+`20261206105156_rls_catalog_pricing.sql` (RLS helpers, grants, policies).
+Decisions: ADR-0016.
+
+| Table | Columns | Constraints and notes |
 |---|---|---|
-| `products` | `sku` (unique), `name`, `description`, `vat_rate_bp` (0–10000), `is_available`, `archived_at` | VAT per product (ADR-0007). |
-| `product_formats` | `product_id`, `name`, `unit` (enum), `decimals` (0–3), `min_quantity_milli`, `step_milli`, `is_available`, `sort_order`, `archived_at` | Checks mirror `createQuantityRule` invariants (ADR-0008). |
-| `product_images` | `product_id`, `storage_key`, `alt_text`, `sort_order` | Files in Supabase Storage via `FileStorage` port. |
-| `price_lists` | `name` (unique), `description`, `archived_at` | e.g. "Restauración", "Distribuidor". |
-| `price_list_items` | PK (`price_list_id`, `product_format_id`), `unit_price_cents` (≥ 0, net of VAT) | Missing row ⇒ format not orderable for that list. |
+| `products` | `sku`, `name`, `description`, `vat_rate_bp`, `is_available`, `archived_at`, timestamps | Unique `sku`; check `^[A-Z0-9][A-Z0-9._-]{0,39}# Database
+
+PostgreSQL (Supabase) accessed through Drizzle ORM. Decisions: ADR-0002 (ORM and
+migrations), ADR-0004 (RLS), ADR-0007 (money/VAT), ADR-0008 (quantities),
+ADR-0009 (snapshots), ADR-0010 (order lifecycle), ADR-0013 (configuration).
+
+> **Status:** Milestone 1 tables exist (identity, customers, minimal price
+> lists); later sections are the target model for coming milestones. Each
+> milestone creates its tables in migrations. Changes to this design must be
+> reflected here (and in an ADR when significant).
+
+## 1. Conventions
+
+- Table names: `snake_case`, plural. Primary keys: `id uuid default gen_random_uuid()`.
+- Timestamps: `created_at`, `updated_at` as `timestamptz`; business dates
+  (delivery date) as `date` interpreted in `BUSINESS_TIMEZONE`.
+- Money: `bigint` cents, suffix `_cents`. VAT: `integer` basis points, suffix `_bp`.
+- Quantities: `integer` thousandths, suffix `_milli`.
+- Enums: Postgres enums for closed sets (roles, statuses, units).
+- Reference data is **archived** (`archived_at`), never deleted, when referenced
+  by history. FKs to history use `ON DELETE RESTRICT`.
+- Every table: RLS enabled, no privileges for `anon`, minimum privileges for
+  `authenticated`, explicit policies.
+
+## 2. Entities and relationships
+
+```mermaid
+erDiagram
+  AUTH_USERS ||--|| APP_USERS : "is"
+  APP_USERS ||--o| CUSTOMER_USERS : "belongs to"
+  CUSTOMERS ||--|{ CUSTOMER_USERS : "has logins"
+  CUSTOMERS ||--o{ CUSTOMER_DELIVERY_ADDRESSES : has
+  PRICE_LISTS ||--o{ CUSTOMERS : "assigned to"
+  PRICE_LISTS ||--o{ PRICE_LIST_ITEMS : contains
+  PRODUCTS ||--|{ PRODUCT_FORMATS : "sold as"
+  PRODUCTS ||--o{ PRODUCT_IMAGES : has
+  PRODUCT_FORMATS ||--o{ PRICE_LIST_ITEMS : priced
+  CUSTOMERS ||--o| CARTS : has
+  CARTS ||--o{ CART_ITEMS : contains
+  CUSTOMERS ||--o{ ORDERS : places
+  ORDERS ||--|{ ORDER_ITEMS : contains
+  ORDERS ||--|{ ORDER_STATUS_HISTORY : "audited by"
+  PRODUCT_FORMATS ||--o{ ORDER_ITEMS : "snapshot of"
+  DELIVERY_ROUTES ||--o{ DELIVERY_ROUTE_CUSTOMERS : serves
+  CUSTOMERS ||--o| DELIVERY_ROUTE_CUSTOMERS : "assigned"
+  DELIVERY_ROUTES ||--o{ ORDERS : "delivers"
+  ORDERS ||--o{ DELIVERY_NOTES : documented
+  DELIVERY_NOTES ||--|{ DELIVERY_NOTE_LINES : contains
+  ORDER_ITEMS ||--o{ DELIVERY_NOTE_LINES : "delivered as"
+```
+
+### Identity and customers (Milestone 1 — implemented)
+
+Migrations: `20261206102037_identity_customers_pricing.sql` (generated) and
+`20261206102104_rls_identity_customers.sql` (RLS, grants, triggers, seed).
+
+| Table | Columns | Constraints and notes |
+|---|---|---|
+| `app_users` | `id` (= `auth.users.id`, cascade), `email`, `full_name`, `role` (`ADMIN`/`CUSTOMER`), `status` (`ACTIVE`/`DISABLED`), timestamps | Source of truth for roles. Never trust JWT metadata. |
+| `customers` | `business_name`, `tax_id`, `business_type` (`RESTAURANT`/`BAKERY`/`GROCERY`/`RETAILER`/`DISTRIBUTOR`/`OTHER`), `contact_name`, `email`, `phone`, `billing_address_line`, `billing_city`, `billing_postal_code`, `billing_province`, `estimated_order_volume`, `notes` (admin-only), `status` (`PENDING_APPROVAL`/`ACTIVE`/`REJECTED`/`DEACTIVATED`), `price_list_id`, `approved_at`, `approved_by_user_id`, `rejected_at`, `rejected_by_user_id`, `rejection_reason`, `deactivated_at`, timestamps | Unique `tax_id` (normalized). Checks: `ACTIVE ⇒ price_list_id`, `REJECTED ⇒ rejection_reason`, 5-digit postal code. FK `price_list_id` restrict; approver/rejecter FKs set null. Indexes: `status`, `created_at`. A registration *is* a customer in `PENDING_APPROVAL`. |
+| `customer_users` | PK (`customer_id`, `user_id`), `created_at` | Unique `user_id`: one customer per user; several users per customer possible. Cascade on both FKs. |
+| `customer_delivery_addresses` | `customer_id`, `label` (default "Principal"), `address_line`, `city`, `postal_code`, `province`, `instructions`, `is_default`, timestamps | Partial unique index: one default per customer. 5-digit postal code check. |
+; VAT 0–10000 bp (ADR-0007). Index `name`. Archived, never deleted. |
+| `product_formats` | `product_id`, `name`, `unit` (`UNIT`/`PACKAGE`/`BOX`/`KILOGRAM`/`LITER`), `decimals` (0–3), `min_quantity_milli`, `step_milli`, `is_available`, `sort_order` (0–999), `archived_at`, timestamps | Checks mirror `createQuantityRule` (ADR-0008): step > 0 and representable with `decimals`; minimum > 0 and a multiple of step. FK product restrict. Index `product_id`. |
+| `product_images` | `product_id`, `storage_key`, `content_type`, `alt_text`, `sort_order`, `created_at` | Unique `storage_key` (`products/<productId>/<uuid>` in bucket `product-images`); content type JPEG/PNG/WebP; cascade with product. |
+| `price_lists` | (above) | Unique index on `lower(name)`. |
+| `price_list_items` | PK (`price_list_id`, `product_format_id`), `unit_price_cents` (bigint, > 0, net of VAT), timestamps | Missing row ⇒ format not offered to that list. FKs restrict. Index `product_format_id`. |
+
+**Storage:** private bucket `product-images` (`supabase/config.jsonc`: 4 MiB,
+JPEG/PNG/WebP). Only the server writes, with the secret key; images are
+served by `/imagenes/productos/[id]` after authorization (ADR-0016).
 
 ### Ordering (Milestone 3)
 
@@ -105,9 +175,9 @@ Migrations: `20261206102037_identity_customers_pricing.sql` (generated) and
 - `orders (requested_delivery_date, status)` – dashboard and consolidation.
 - `order_items (order_id)`, `order_items (product_format_id)`.
 - `order_status_history (order_id, changed_at)`.
-- `price_list_items (product_format_id)`.
+- `price_list_items (product_format_id)`, `product_formats (product_id)`, `products (name)`, unique `products (sku)`, unique `lower(price_lists.name)` — implemented (M2).
 - `customers (status)`, `customers (created_at)`, unique `customers (tax_id)` — implemented (M1).
-- Checks: non-negative money; `quantity_milli > 0`; VAT 0–10000; format rule invariants.
+- Checks: positive prices, VAT 0–10000 and format rule invariants — implemented (M2); `quantity_milli > 0` (M3).
 
 ## 4. Important queries
 
@@ -115,8 +185,10 @@ Migrations: `20261206102037_identity_customers_pricing.sql` (generated) and
   `product_format_id` for orders with `requested_delivery_date = :date` and
   `status IN (:included)`; include order count and drill-down to contributing
   orders. Single aggregate query, no N+1.
-- **Price resolution** (M2–3): one query joining formats with the customer's
-  `price_list_items` for all requested formats.
+- **Price resolution** (M2, implemented): one query on `price_list_items`
+  for all requested formats, filtered by `app.current_price_list_id()`.
+  The customer catalog runs a fixed number of queries per page (products,
+  formats, images, prices), never one per product.
 
 ## 5. Data ownership
 
@@ -157,7 +229,9 @@ the use cases; the application connects through `withUserContext`
 
 Helper functions in schema `app` (`security definer`, `stable`,
 `search_path = ''`): `app.is_admin()` (ACTIVE admin) and
-`app.current_customer_id()` (customer of an ACTIVE user).
+`app.current_customer_id()` (customer of an ACTIVE user); from M2
+`app.is_active_customer()` and `app.current_price_list_id()` (the list of
+the current customer, only while it is ACTIVE).
 
 | Table | Grants to `authenticated` | Policies |
 |---|---|---|
@@ -165,7 +239,11 @@ Helper functions in schema `app` (`security definer`, `stable`,
 | `customers` | SELECT, UPDATE | own customer, or admin |
 | `customer_users` | SELECT | own customer's links, or admin |
 | `customer_delivery_addresses` | SELECT, INSERT, UPDATE | own customer's addresses, or admin |
-| `price_lists` | SELECT | admin, or the list assigned to own customer |
+| `price_lists` | SELECT, INSERT, UPDATE | read: admin, or the list assigned to own customer; write: admin |
+| `products` | SELECT, INSERT, UPDATE | read: admin, or non-archived rows for an active customer; write: admin |
+| `product_formats` | SELECT, INSERT, UPDATE | read: admin, or non-archived formats of non-archived products for an active customer; write: admin |
+| `product_images` | SELECT, INSERT, UPDATE, DELETE | read: admin, or images of non-archived products for an active customer; write: admin |
+| `price_list_items` | SELECT, INSERT, UPDATE, DELETE | read: admin, or rows of `app.current_price_list_id()`; write: admin |
 
 Writes during registration and account creation run in
 `withPrivilegedTransaction` (no user context exists yet), justified in the
@@ -177,6 +255,8 @@ repositories.
 `app.protect_delivery_address_columns` forbids changing `customer_id` and
 `is_default` (SQLSTATE 42501).
 
-Integration tests (`tests/integration/customers/rls-policies.int.test.ts`)
-cover cross-customer isolation, protected columns, admin access, disabled
-admins and `anon`. New policies must come with tests.
+Integration tests (`tests/integration/customers/rls-policies.int.test.ts`,
+`tests/integration/catalog/rls-catalog-pricing.int.test.ts`) cover
+cross-customer isolation, protected columns, archived rows, other lists'
+prices, non-active customers, admin access, disabled admins and `anon`. New
+policies must come with tests.
