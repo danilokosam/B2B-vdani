@@ -1,12 +1,25 @@
-import { and, asc, count, desc, eq, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, inArray, ne, or, sql, type SQL } from "drizzle-orm";
 import type { Database } from "@/shared/infrastructure/db/client";
+import { likePattern } from "@/shared/infrastructure/db/like";
 import { withUserContext } from "@/shared/infrastructure/db/rls";
 import type { Actor } from "@/shared/kernel/actor";
 import { conflictError, InfrastructureError, type AppError } from "@/shared/kernel/errors";
 import { LocalDate } from "@/shared/kernel/local-date";
 import { Money } from "@/shared/kernel/money";
 import { err, ok, type Result } from "@/shared/kernel/result";
-import type { NewOrder, OrderDetail, OrderPage, OrderRepository, OrderSummary, StatusChange } from "../application/ports";
+import type {
+  AdminOrderFilter,
+  AdminOrderPage,
+  DeliveryDayOrder,
+  NewOrder,
+  OrderDetail,
+  OrderPage,
+  OrderRepository,
+  OrderSummary,
+  StatusChange,
+} from "../application/ports";
+import type { ConsolidationRow } from "../domain/consolidation";
+import type { OrderStatus } from "../domain/order-status";
 import { formatOrderNumber } from "../domain/order";
 import { cartItems, carts, orderItems, orders, orderStatusHistory } from "./persistence/orders.schema";
 
@@ -99,6 +112,7 @@ export class DrizzleOrderRepository implements OrderRepository {
           formatName: item.formatName,
           unit: item.unit,
           decimals: item.decimals,
+          nominalWeightMilli: item.nominalWeightMilli,
           quantityMilli: item.quantityMilli,
           unitPriceCents: item.unitPrice.cents,
           vatRateBp: item.vatRateBp,
@@ -163,6 +177,7 @@ export class DrizzleOrderRepository implements OrderRepository {
         taxBase: Money.fromCents(row.taxBaseCents),
         vatTotal: Money.fromCents(row.vatTotalCents),
         items: items.map((item) => ({
+          id: item.id,
           productId: item.productId,
           formatId: item.productFormatId,
           productName: item.productName,
@@ -170,6 +185,7 @@ export class DrizzleOrderRepository implements OrderRepository {
           formatName: item.formatName,
           unit: item.unit,
           decimals: item.decimals,
+          nominalWeightMilli: item.nominalWeightMilli,
           quantityMilli: item.quantityMilli,
           unitPrice: Money.fromCents(item.unitPriceCents),
           vatRateBp: item.vatRateBp,
@@ -204,6 +220,87 @@ export class DrizzleOrderRepository implements OrderRepository {
         changedAt: change.at,
       });
       return ok(undefined);
+    });
+  }
+
+  async listForAdmin(actor: Actor, filter: AdminOrderFilter): Promise<AdminOrderPage> {
+    if (filter.customerIds?.length === 0) return { items: [], total: 0 };
+    const conditions: SQL[] = [];
+    if (filter.status) conditions.push(eq(orders.status, filter.status));
+    if (filter.deliveryDate) conditions.push(eq(orders.requestedDeliveryDate, filter.deliveryDate.toString()));
+    if (filter.customerIds) conditions.push(inArray(orders.customerId, [...filter.customerIds]));
+    if (filter.search) {
+      const match = or(ilike(orders.customerBusinessName, likePattern(filter.search)), ilike(orders.orderNumber, likePattern(filter.search)));
+      if (match) conditions.push(match);
+    }
+    const where = conditions.length > 0 ? and(...conditions) : undefined;
+    return withUserContext(this.db, actor, async (tx) => {
+      const rows = await tx
+        .select({ ...summaryColumns, customerId: orders.customerId, customerBusinessName: orders.customerBusinessName })
+        .from(orders)
+        .where(where)
+        .orderBy(desc(orders.requestedDeliveryDate), desc(orders.placedAt), desc(orders.orderNumber))
+        .limit(filter.pageSize)
+        .offset((filter.page - 1) * filter.pageSize);
+      const [total] = await tx.select({ value: count() }).from(orders).where(where);
+      return {
+        items: rows.map((row) => ({ ...toSummary(row), customerId: row.customerId, customerBusinessName: row.customerBusinessName })),
+        total: total?.value ?? 0,
+      };
+    });
+  }
+
+  async consolidationRows(actor: Actor, query: { readonly date: LocalDate; readonly statuses: readonly OrderStatus[] }): Promise<readonly ConsolidationRow[]> {
+    if (query.statuses.length === 0) return [];
+    return withUserContext(this.db, actor, (tx) =>
+      tx
+        .select({
+          orderId: orders.id,
+          orderNumber: orders.orderNumber,
+          customerBusinessName: orders.customerBusinessName,
+          status: orders.status,
+          formatId: orderItems.productFormatId,
+          productName: orderItems.productName,
+          sku: orderItems.sku,
+          formatName: orderItems.formatName,
+          unit: orderItems.unit,
+          decimals: orderItems.decimals,
+          quantityMilli: orderItems.quantityMilli,
+        })
+        .from(orderItems)
+        .innerJoin(orders, eq(orders.id, orderItems.orderId))
+        .where(and(eq(orders.requestedDeliveryDate, query.date.toString()), inArray(orders.status, [...query.statuses])))
+        // Newest orders first, so each format is named as it was most recently sold.
+        .orderBy(desc(orders.placedAt), asc(orderItems.position)),
+    );
+  }
+
+  async listForDeliveryDate(actor: Actor, date: LocalDate): Promise<readonly DeliveryDayOrder[]> {
+    return withUserContext(this.db, actor, async (tx) => {
+      const rows = await tx
+        .select({
+          ...summaryColumns,
+          customerId: orders.customerId,
+          customerBusinessName: orders.customerBusinessName,
+          addressLine: orders.deliveryAddressLine,
+          city: orders.deliveryCity,
+          postalCode: orders.deliveryPostalCode,
+          province: orders.deliveryProvince,
+          instructions: orders.deliveryInstructions,
+        })
+        .from(orders)
+        .where(and(eq(orders.requestedDeliveryDate, date.toString()), ne(orders.status, "CANCELLED")))
+        .orderBy(asc(orders.customerBusinessName), asc(orders.orderNumber));
+      return rows.map((row) => ({
+        id: row.id,
+        orderNumber: row.orderNumber,
+        status: row.status,
+        customerId: row.customerId,
+        customerBusinessName: row.customerBusinessName,
+        deliveryAddress: { addressLine: row.addressLine, city: row.city, postalCode: row.postalCode, province: row.province, instructions: row.instructions },
+        itemCount: Number(row.itemCount),
+        total: Money.fromCents(row.totalCents),
+      }));
     });
   }
 }

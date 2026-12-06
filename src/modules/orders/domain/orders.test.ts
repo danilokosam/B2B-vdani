@@ -154,6 +154,7 @@ describe("cart pricing and totals (ADR-0007)", () => {
     minimumMilli: 500,
     stepMilli: 250,
     vatRateBp: 1000,
+    nominalWeightMilli: null,
     orderable: true,
     ...over,
   });

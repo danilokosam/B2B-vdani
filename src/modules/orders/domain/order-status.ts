@@ -47,3 +47,8 @@ export function checkStatusTransition(change: {
   }
   return ok(undefined);
 }
+
+/** The statuses `role` may move an order to from `from`, in lifecycle order (for the admin UI). */
+export function nextStatuses(from: OrderStatus, role: StatusChangeRole): OrderStatus[] {
+  return ORDER_STATUSES.filter((to) => TRANSITIONS.get(`${from}>${to}`)?.includes(role) ?? false);
+}

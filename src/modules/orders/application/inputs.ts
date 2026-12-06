@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ORDER_STATUSES } from "../domain/order-status";
 
 /** Input contracts. Messages are stable issue codes translated by presentation. */
 export const uuidSchema = z.uuid({ error: "invalid_id" });
@@ -51,4 +52,26 @@ export const deliverySettingsSchema = z.object({
 export const blackoutDateSchema = z.object({
   date: z.string({ error: "required" }).trim().min(1, { error: "required" }),
   reason: optionalText(200),
+});
+
+/** GET filter forms submit empty strings for unused fields. */
+const blankToUndefined = (value: unknown) => (value === "" || value === null ? undefined : value);
+
+export const adminOrderListSchema = z.object({
+  status: z.preprocess(blankToUndefined, z.enum(ORDER_STATUSES, { error: "invalid_option" }).optional()),
+  date: z.preprocess(blankToUndefined, z.string().trim().max(20, { error: "invalid_date" }).optional()),
+  search: z.preprocess(blankToUndefined, z.string().trim().max(100, { error: "too_long" }).optional()),
+  route: z.preprocess(blankToUndefined, uuidSchema.optional()),
+  page: z.preprocess(blankToUndefined, z.coerce.number().int().min(1).catch(1).default(1)),
+});
+
+/** Checkboxes submit "on" when checked and nothing otherwise. */
+const checkbox = z
+  .union([z.literal("on"), z.literal("true"), z.literal(true), z.literal("false"), z.literal(false)])
+  .optional()
+  .transform((value) => value === "on" || value === "true" || value === true);
+
+export const consolidationSchema = z.object({
+  date: z.preprocess(blankToUndefined, z.string().trim().max(20, { error: "invalid_date" }).optional()),
+  includePending: checkbox,
 });

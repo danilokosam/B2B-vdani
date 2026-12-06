@@ -17,6 +17,8 @@ export interface OrderableFormat {
   readonly minimumMilli: number;
   readonly stepMilli: number;
   readonly vatRateBp: number;
+  /** Nominal weight in kg (thousandths) of countable formats, copied onto new order items (ADR-0019). */
+  readonly nominalWeightMilli: number | null;
   /** False when the product or the format is marked unavailable. */
   readonly orderable: boolean;
 }

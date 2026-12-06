@@ -56,6 +56,7 @@ const format = (formatId: string, over: Partial<OrderableFormat> = {}): Orderabl
   minimumMilli: 500,
   stepMilli: 250,
   vatRateBp: 1000,
+  nominalWeightMilli: null,
   orderable: true,
   ...over,
 });
@@ -75,7 +76,7 @@ beforeEach(() => {
   settings = new FakeDeliverySettings();
   orders = new FakeOrderRepository(carts);
   formats.formats.set(KILO, format(KILO));
-  formats.formats.set(PACK, format(PACK, { productName: "Arepa", sku: "ARE-1", formatName: "Paquete 5", unit: "PACKAGE", decimals: 0, minimumMilli: 1000, stepMilli: 1000, vatRateBp: 400 }));
+  formats.formats.set(PACK, format(PACK, { productName: "Arepa", sku: "ARE-1", formatName: "Paquete 5", unit: "PACKAGE", decimals: 0, minimumMilli: 1000, stepMilli: 1000, vatRateBp: 400, nominalWeightMilli: 500 }));
   formats.formats.set(OFF, format(OFF, { orderable: false }));
   prices.prices.set(KILO, Money.fromCents(1250));
   prices.prices.set(PACK, Money.fromCents(450));
@@ -211,6 +212,8 @@ describe("placing an order", () => {
       ["Chorizo", "Kilo", 750, 1250n, 1000, 938n],
       ["Arepa", "Paquete 5", 3000, 450n, 400, 1350n],
     ]);
+    // The nominal weight is copied as it was at checkout (ADR-0019 §2).
+    expect(order?.items.map((i) => i.nominalWeightMilli)).toEqual([null, 500]);
     // Base 22,88 ; VAT 0,94 + 0,54 = 1,48 ; total 24,36
     expect([order?.taxBase.cents, order?.vatTotal.cents, order?.total.cents]).toEqual([2288n, 148n, 2436n]);
     expect((await carts.find({ userId: "" }, CUSTOMER_ID)).lines).toEqual([]);
