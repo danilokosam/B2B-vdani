@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { adminCredentials, signIn } from "./support/helpers";
+import { adminCredentials, mainMenu, signIn } from "./support/helpers";
 
 /**
  * In-app guidance: after signing in, an admin lands on a home screen that
@@ -15,7 +15,8 @@ test("the admin lands on the home screen, opens a section and reads its help", a
   const ordersCard = main.getByRole("link", { name: /Pedidos.*revisarlos y avanzarlos de estado/ });
   await ordersCard.click();
   await expect(page).toHaveURL(/\/admin\/pedidos$/);
-  await expect(page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Pedidos" })).toHaveAttribute("aria-current", "page");
+  await expect((await mainMenu(page)).getByRole("link", { name: "Pedidos", exact: true })).toHaveAttribute("aria-current", "page");
+  await page.keyboard.press("Escape");
   await expect(main.getByText("Todos los pedidos de los clientes, para revisarlos y avanzarlos de estado.")).toBeVisible();
 
   await main.getByRole("button", { name: "Ayuda: Pedidos" }).click();

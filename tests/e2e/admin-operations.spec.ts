@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
-import { adminCredentials, approveCustomer, randomNif, registerCustomer, signIn, signOut, type TestCustomer } from "./support/helpers";
+import { adminCredentials, approveCustomer, randomNif, registerCustomer, signIn, signOut, type TestCustomer, openSection } from "./support/helpers";
 
 /**
  * Milestone 4 journey: the admin finds a customer's order, moves it through
@@ -87,7 +87,7 @@ test("setup: company data, a product with nominal weight, a route and an approve
   await page.getByRole("button", { name: "Guardar precios" }).click();
   await expect(page.getByText("1 precio actualizado.")).toBeVisible();
 
-  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Rutas" }).click();
+  await openSection(page, "Rutas");
   const newRoute = page.getByRole("region", { name: "Nueva ruta" });
   await newRoute.getByLabel("Nombre", { exact: true }).fill(routeName);
   await newRoute.getByLabel("Descripción (opcional)").fill("Lunes y jueves");
@@ -123,7 +123,7 @@ test("the customer sees the nominal weight and places an order", async ({ page }
 
 test("the admin finds the order, confirms it and sees it on the preparation and route sheets", async ({ page }) => {
   await signInAsAdmin(page);
-  await expect(page.getByRole("link", { name: "Pedidos", exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/admin\/inicio$/);
   await page.goto(`/admin/pedidos?q=${orderNumber}`);
   const row = page.getByRole("main").getByTestId("admin-order-row").filter({ hasText: orderNumber });
   await expect(row).toContainText(buyer.businessName);
