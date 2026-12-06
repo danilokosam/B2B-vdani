@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Badge } from "@/shared/ui/components/badge";
 import type { CatalogProductView } from "../../application/customer-catalog";
 import { productImageUrl } from "../labels";
-import { CatalogFormatList } from "./catalog-format-list";
+import { CatalogFormatList, type CatalogFormatListProps } from "./catalog-format-list";
 
 export function ProductThumbnail({ imageId, alt, size }: { readonly imageId: string | undefined; readonly alt: string; readonly size: number }) {
   if (!imageId) {
@@ -17,7 +17,13 @@ export function ProductThumbnail({ imageId, alt, size }: { readonly imageId: str
   return <Image unoptimized src={productImageUrl(imageId)} alt={alt} width={size} height={size} className="shrink-0 rounded-md object-cover" style={{ width: size, height: size }} />;
 }
 
-export function CatalogGrid({ products }: { readonly products: readonly CatalogProductView[] }) {
+export function CatalogGrid({
+  products,
+  renderAction,
+}: {
+  readonly products: readonly CatalogProductView[];
+  readonly renderAction?: CatalogFormatListProps["renderAction"];
+}) {
   if (products.length === 0) {
     return <p className="text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">No hay productos que coincidan con la búsqueda.</p>;
   }
@@ -35,7 +41,7 @@ export function CatalogGrid({ products }: { readonly products: readonly CatalogP
               {!product.isAvailable ? <Badge variant="secondary">No disponible temporalmente</Badge> : null}
             </div>
           </div>
-          <CatalogFormatList formats={product.formats} vatRateBp={product.vatRateBp} />
+          <CatalogFormatList formats={product.formats} vatRateBp={product.vatRateBp} renderAction={renderAction} />
         </li>
       ))}
     </ul>

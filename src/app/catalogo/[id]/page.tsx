@@ -9,6 +9,7 @@ import { Badge } from "@/shared/ui/components/badge";
 import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
 import { AppShell } from "../../_components/app-shell";
 import { requireActiveCustomerPage } from "../../_components/guards";
+import { renderAddToCart } from "../_components/add-to-cart";
 
 export const metadata: Metadata = { title: "Producto" };
 
@@ -52,7 +53,7 @@ async function CatalogProduct({ params }: { params: Promise<{ id: string }> }) {
           <h2 id="formats" className="text-lg font-medium">
             Formatos y precios
           </h2>
-          <CatalogFormatList formats={product.formats} vatRateBp={product.vatRateBp} />
+          <CatalogFormatList formats={product.formats} vatRateBp={product.vatRateBp} renderAction={renderAddToCart} />
         </section>
       </article>
     </AppShell>

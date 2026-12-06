@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Badge } from "@/shared/ui/components/badge";
 import { formatEuros, formatPercentFromBasisPoints, formatQuantity } from "@/shared/ui/lib/money-format";
 import type { CatalogFormatView } from "../../application/customer-catalog";
@@ -7,7 +8,14 @@ import { UNIT_SHORT } from "../labels";
  * Formats with the customer's own prices. Net price first (B2B convention,
  * provisional until open question 1 is answered), VAT-inclusive as reference.
  */
-export function CatalogFormatList({ formats, vatRateBp }: { readonly formats: readonly CatalogFormatView[]; readonly vatRateBp: number }) {
+export interface CatalogFormatListProps {
+  readonly formats: readonly CatalogFormatView[];
+  readonly vatRateBp: number;
+  /** Per-format control (e.g. add to cart), supplied by the route so catalog does not depend on ordering. */
+  readonly renderAction?: (format: CatalogFormatView) => ReactNode;
+}
+
+export function CatalogFormatList({ formats, vatRateBp, renderAction }: CatalogFormatListProps) {
   return (
     <ul className="divide-y rounded-lg border" aria-label="Formatos y precios">
       {formats.map((format) => (
@@ -34,6 +42,7 @@ export function CatalogFormatList({ formats, vatRateBp }: { readonly formats: re
               {formatEuros(format.grossPrice)} con IVA ({formatPercentFromBasisPoints(vatRateBp)})
             </p>
           </div>
+          {renderAction && format.orderable ? <div className="sm:col-span-2">{renderAction(format)}</div> : null}
         </li>
       ))}
     </ul>
