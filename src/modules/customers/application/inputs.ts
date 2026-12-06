@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { BUSINESS_TYPES, CUSTOMER_STATUSES, REJECTION_REASON_MAX_LENGTH } from "../domain/customer";
-import { parseSpanishTaxId } from "../domain/tax-id";
+import { parseSpanishTaxId } from "@/shared/kernel/tax-id";
 
 /**
  * Input contracts. Error messages are stable codes (not user text); the
