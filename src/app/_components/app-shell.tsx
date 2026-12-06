@@ -1,7 +1,10 @@
-import Link from "next/link";
+import { CircleHelp, LogOut } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Session } from "@/modules/identity";
 import { Button } from "@/shared/ui/components/button";
+import { BrandMark } from "./brand";
+import { NavLinks } from "./nav-links";
+import { audienceOf } from "./navigation";
 import { signOutAction } from "./sign-out-action";
 
 interface AppShellProps {
@@ -9,62 +12,42 @@ interface AppShellProps {
   readonly children: ReactNode;
 }
 
-type NavItem = { readonly href: string; readonly label: string };
-
-const ADMIN_NAV: readonly NavItem[] = [
-  { href: "/admin/pedidos", label: "Pedidos" },
-  { href: "/admin/preparacion", label: "Preparación" },
-  { href: "/admin/reparto", label: "Reparto" },
-  { href: "/admin/clientes", label: "Clientes" },
-  { href: "/admin/productos", label: "Productos" },
-  { href: "/admin/tarifas", label: "Tarifas" },
-  { href: "/admin/rutas", label: "Rutas" },
-  { href: "/admin/ajustes", label: "Ajustes" },
-];
-
-/** Navigation follows the session: the catalog link appears only for active customers. */
-function navFor(session: Session): readonly NavItem[] {
-  if (session.role === "ADMIN") return ADMIN_NAV;
-  const items: NavItem[] = [{ href: "/cuenta", label: "Mi cuenta" }];
-  if (session.customer?.status === "ACTIVE") {
-    items.push({ href: "/catalogo", label: "Catálogo" }, { href: "/carrito", label: "Carrito" }, { href: "/pedidos", label: "Mis pedidos" });
-  }
-  items.push({ href: "/cuenta/perfil", label: "Mi perfil" });
-  return items;
-}
-
-/** Header with navigation and sign-out for the private areas. */
+/** Header with the brand, the main menu and sign-out for the private areas. */
 export function AppShell({ session, children }: AppShellProps) {
-  const nav = navFor(session);
   const who = session.customer?.businessName ?? session.fullName;
+  const home = session.role === "ADMIN" ? "/admin/inicio" : "/cuenta";
   return (
     <div className="flex flex-1 flex-col">
-      <header className="border-b">
-        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="flex flex-wrap items-center gap-4">
-            <Link href="/" className="font-semibold">
-              Portal mayorista
-            </Link>
-            <nav aria-label="Principal" className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
-              {nav.map((item) => (
-                <Link key={item.href} href={item.href} className="underline-offset-4 hover:underline">
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
+      <header className="bg-brand text-brand-foreground">
+        <div className="mx-auto grid w-full max-w-6xl gap-2 px-4 pt-3 pb-2">
+          <div className="flex items-center justify-between gap-3">
+            <BrandMark href={home} subtitle={session.role === "ADMIN" ? "Administración" : undefined} />
+            <div className="flex min-w-0 items-center gap-3 text-sm">
+              <span className="text-brand-foreground/75 hidden truncate sm:inline" title="Sesión iniciada como">
+                {who}
+              </span>
+              <form action={signOutAction}>
+                <Button
+                  type="submit"
+                  variant="outline"
+                  size="sm"
+                  className="border-brand-foreground/30 text-brand-foreground hover:bg-brand-foreground/10 hover:text-brand-foreground bg-transparent"
+                >
+                  <LogOut aria-hidden />
+                  Cerrar sesión
+                </Button>
+              </form>
+            </div>
           </div>
-          <div className="flex items-center gap-3 text-sm">
-            <span className="text-muted-foreground hidden sm:inline">{who}</span>
-            <form action={signOutAction}>
-              <Button type="submit" variant="outline" size="sm">
-                Cerrar sesión
-              </Button>
-            </form>
-          </div>
+          <NavLinks audience={audienceOf(session)} />
         </div>
       </header>
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">{children}</main>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8">{children}</main>
+      <footer className="text-muted-foreground border-t py-4 text-center text-xs">
+        <p className="inline-flex items-center gap-1">
+          ¿Dudas en una pantalla? Pulsa <CircleHelp className="size-3.5" aria-label="el icono de ayuda" /> junto al título.
+        </p>
+      </footer>
     </div>
   );
 }
-

@@ -10,7 +10,7 @@ import { getSession } from "@/server/session";
 export async function requireCustomerPage(): Promise<Session> {
   const session = await getSession();
   if (!session) redirect("/acceso");
-  if (session.role !== "CUSTOMER" || !session.customer) redirect("/admin/clientes");
+  if (session.role !== "CUSTOMER" || !session.customer) redirect("/admin/inicio");
   return session;
 }
 

@@ -1,18 +1,27 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
+import { PageHeader } from "@/shared/ui/components/page-header";
+import { BrandMark } from "./brand";
+import { PAGE_HELP, type HelpRoute } from "./page-help";
 
-/** Centered layout for the public pages (sign-in, registration). */
-export function PublicShell({ title, intro, children }: { readonly title: string; readonly intro?: ReactNode; readonly children: ReactNode }) {
+interface PublicShellProps {
+  readonly title: string;
+  readonly intro?: ReactNode;
+  /** Route whose help tips appear behind the "?" next to the title. */
+  readonly route: HelpRoute;
+  readonly children: ReactNode;
+}
+
+/** Centered layout for the public pages (sign-in, registration), with the content on a card. */
+export function PublicShell({ title, intro, route, children }: PublicShellProps) {
+  const help = PAGE_HELP[route];
   return (
-    <main className="mx-auto grid w-full max-w-xl flex-1 content-start gap-6 px-4 py-10">
-      <Link href="/" className="text-sm font-semibold">
-        Portal mayorista
-      </Link>
-      <div className="grid gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        {intro ? <div className="text-muted-foreground">{intro}</div> : null}
+    <main className="mx-auto grid w-full max-w-xl flex-1 content-start gap-6 px-4 py-8 sm:py-12">
+      <BrandMark href="/" tone="dark" />
+      <div className="bg-card grid gap-6 rounded-2xl border p-5 shadow-sm sm:p-8">
+        <PageHeader title={title} tips={help.tips} helpTopic={help.name} />
+        {intro ? <div className="text-muted-foreground -mt-3">{intro}</div> : null}
+        {children}
       </div>
-      {children}
     </main>
   );
 }
