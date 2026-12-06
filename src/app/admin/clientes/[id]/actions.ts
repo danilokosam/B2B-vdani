@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { CUSTOMER_MESSAGES } from "@/modules/customers/presentation/labels";
+import { DELIVERY_MESSAGES } from "@/modules/delivery/presentation/labels";
 import { getContainer } from "@/server/container";
 import { getSession } from "@/server/session";
 import { formDataToObject, formValues } from "@/shared/ui/lib/form-data";
@@ -38,6 +39,13 @@ export async function reactivateAction(customerId: string): Promise<FormState> {
   if (!result.ok) return failure(result.error, CUSTOMER_MESSAGES);
   refresh();
   return success("Cliente reactivado.");
+}
+
+export async function assignRouteAction(customerId: string, _state: FormState, formData: FormData): Promise<FormState> {
+  const result = await getContainer().delivery.assignCustomerRoute(await getSession(), customerId, formDataToObject(formData));
+  if (!result.ok) return failure(result.error, DELIVERY_MESSAGES, formValues(formData));
+  refresh();
+  return success("Ruta guardada.");
 }
 
 export async function updateCustomerAction(customerId: string, _state: FormState, formData: FormData): Promise<FormState> {

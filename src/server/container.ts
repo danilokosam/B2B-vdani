@@ -21,6 +21,16 @@ import {
 import { DrizzleCatalogRepository } from "@/modules/catalog/infrastructure/drizzle-catalog-repository";
 import { SupabaseFileStorage } from "@/modules/catalog/infrastructure/supabase-file-storage";
 import {
+  issuingIdentity,
+  makeGetCompanyLogo,
+  makeGetCompanySettings,
+  makeGetPriceDisplayMode,
+  makeRemoveCompanyLogo,
+  makeUpdateCompanySettings,
+  makeUploadCompanyLogo,
+} from "@/modules/company";
+import { DrizzleCompanySettingsRepository } from "@/modules/company/infrastructure/drizzle-company-settings-repository";
+import {
   makeApproveCustomer,
   makeDeactivateCustomer,
   makeGetCustomerForAdmin,
@@ -35,6 +45,27 @@ import {
   type PriceListDirectory,
 } from "@/modules/customers";
 import { DrizzleCustomerRepository } from "@/modules/customers/infrastructure/drizzle-customer-repository";
+import {
+  makeAssignCustomerRoute,
+  makeCreateDeliveryNoteDraft,
+  makeCreateRoute,
+  makeDiscardDeliveryNoteDraft,
+  makeGetCustomerRoute,
+  makeGetDeliveryNote,
+  makeGetOrderDeliveryNotes,
+  makeGetRouteSheet,
+  makeIssueDeliveryNote,
+  makeListRoutes,
+  makeRenderDeliveryNotePdf,
+  makeSaveDeliveryNoteDraft,
+  makeUpdateRoute,
+  makeVoidDeliveryNote,
+  type CompanyDocumentSource,
+  type DeliveryOrderSource,
+} from "@/modules/delivery";
+import { DrizzleDeliveryNoteRepository } from "@/modules/delivery/infrastructure/drizzle-delivery-note-repository";
+import { DrizzleRouteRepository } from "@/modules/delivery/infrastructure/drizzle-route-repository";
+import { ReactPdfDeliveryNoteRenderer } from "@/modules/delivery/infrastructure/pdf/react-pdf-delivery-note-renderer";
 import {
   makeGetCurrentSession,
   makeProvisionUserAccount,
@@ -68,10 +99,13 @@ import {
   makeChangeOrderStatus,
   makeGetCart,
   makeGetCheckout,
+  makeGetConsolidation,
   makeGetDeliverySettings,
   makeGetMyOrder,
+  makeGetOrderForAdmin,
   makeListCustomerOrders,
   makeListMyOrders,
+  makeListOrders,
   makePlaceOrder,
   makeRemoveBlackoutDate,
   makeRemoveCartLine,
@@ -81,6 +115,7 @@ import {
   type OrderableFormatSource,
   type OrderingCustomerSource,
   type OrderingPriceSource,
+  type RouteCustomerSource,
 } from "@/modules/orders";
 import { DrizzleCartRepository } from "@/modules/orders/infrastructure/drizzle-cart-repository";
 import { DrizzleDeliverySettingsRepository } from "@/modules/orders/infrastructure/drizzle-delivery-settings-repository";
@@ -97,7 +132,7 @@ import { systemClock, type Clock } from "@/shared/kernel/clock";
  * adapters themselves. Cross-module ports (account provisioning, customer
  * links, price-list lookup) are connected here so modules stay decoupled.
  */
-/** Private Storage bucket for product images (declared in supabase/config.jsonc). */
+/** Private Storage bucket for product images and the company logo under company/ (declared in supabase/config.jsonc). */
 const PRODUCT_IMAGES_BUCKET = "product-images";
 
 function buildContainer() {
@@ -116,6 +151,9 @@ function buildContainer() {
   const cartRepository = new DrizzleCartRepository(db);
   const orderRepository = new DrizzleOrderRepository(db);
   const deliverySettingsRepository = new DrizzleDeliverySettingsRepository(db);
+  const companyRepository = new DrizzleCompanySettingsRepository(db);
+  const routeRepository = new DrizzleRouteRepository(db);
+  const deliveryNoteRepository = new DrizzleDeliveryNoteRepository(db);
   const imageStorage = new SupabaseFileStorage({ url: env.SUPABASE_URL, secretKey: env.SUPABASE_SECRET_KEY, bucket: PRODUCT_IMAGES_BUCKET });
   const authSession = new SupabaseAuthSession({ url: env.SUPABASE_URL, publishableKey: env.SUPABASE_PUBLISHABLE_KEY });
   const authAdmin = new SupabaseAuthAdmin({ url: env.SUPABASE_URL, secretKey: env.SUPABASE_SECRET_KEY });
@@ -183,6 +221,30 @@ function buildContainer() {
   };
   const settingsDeps = { settings: deliverySettingsRepository, clock, timeZone };
 
+  // Cross-module ports for administration and delivery (ADR-0020)
+  const routeCustomers: RouteCustomerSource = { customerIdsOfRoute: (actor, routeId) => routeRepository.customerIdsOfRoute(actor, routeId) };
+  const deliveryOrders: DeliveryOrderSource = {
+    findOrder: (actor, orderId) => orderRepository.findById(actor, orderId),
+    listForDate: (actor, date) => orderRepository.listForDeliveryDate(actor, date),
+  };
+  const companyDocuments: CompanyDocumentSource = {
+    documentSettings: async (actor) => {
+      const settings = await companyRepository.get(actor);
+      return { supplier: issuingIdentity(settings), defaultValued: settings.defaultDeliveryNoteValued };
+    },
+  };
+  const noteDeps = {
+    orders: deliveryOrders,
+    company: companyDocuments,
+    routes: routeRepository,
+    notes: deliveryNoteRepository,
+    renderer: new ReactPdfDeliveryNoteRenderer(timeZone),
+    storage: imageStorage,
+    clock,
+    timeZone,
+  };
+  const companyDeps = { repo: companyRepository };
+
   return {
     clock,
     close: () => database.close(),
@@ -238,6 +300,33 @@ function buildContainer() {
       updateDeliverySettings: makeUpdateDeliverySettings(settingsDeps),
       addBlackoutDate: makeAddBlackoutDate(settingsDeps),
       removeBlackoutDate: makeRemoveBlackoutDate(settingsDeps),
+      list: makeListOrders({ orders: orderRepository, routes: routeCustomers }),
+      getForAdmin: makeGetOrderForAdmin({ orders: orderRepository }),
+      getConsolidation: makeGetConsolidation({ orders: orderRepository, clock, timeZone }),
+    },
+    company: {
+      getSettings: makeGetCompanySettings(companyDeps),
+      updateSettings: makeUpdateCompanySettings(companyDeps),
+      uploadLogo: makeUploadCompanyLogo({ ...companyDeps, storage: imageStorage, newId: randomUUID }),
+      removeLogo: makeRemoveCompanyLogo(companyDeps),
+      getLogo: makeGetCompanyLogo({ ...companyDeps, storage: imageStorage }),
+      getPriceDisplayMode: makeGetPriceDisplayMode(companyDeps),
+    },
+    delivery: {
+      listRoutes: makeListRoutes({ routes: routeRepository }),
+      createRoute: makeCreateRoute({ routes: routeRepository }),
+      updateRoute: makeUpdateRoute({ routes: routeRepository }),
+      getCustomerRoute: makeGetCustomerRoute({ routes: routeRepository }),
+      assignCustomerRoute: makeAssignCustomerRoute({ routes: routeRepository }),
+      getRouteSheet: makeGetRouteSheet({ orders: deliveryOrders, routes: routeRepository, clock, timeZone }),
+      getOrderNotes: makeGetOrderDeliveryNotes(noteDeps),
+      getNote: makeGetDeliveryNote(noteDeps),
+      createDraft: makeCreateDeliveryNoteDraft(noteDeps),
+      saveDraft: makeSaveDeliveryNoteDraft(noteDeps),
+      discardDraft: makeDiscardDeliveryNoteDraft(noteDeps),
+      issue: makeIssueDeliveryNote(noteDeps),
+      void: makeVoidDeliveryNote(noteDeps),
+      renderPdf: makeRenderDeliveryNotePdf(noteDeps),
     },
     pricing: {
       listPriceLists: makeListPriceLists({ priceLists: priceListRepository }),

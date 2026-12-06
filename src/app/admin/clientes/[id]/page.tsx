@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { CustomerEditForm } from "@/modules/customers/presentation/admin/customer-edit-form";
 import { CustomerStatusActions } from "@/modules/customers/presentation/admin/customer-status-actions";
 import { CustomerStatusBadge } from "@/modules/customers/presentation/customer-status-badge";
+import { CustomerRouteForm } from "@/modules/delivery/presentation/admin/customer-route-form";
 import { OrderList } from "@/modules/orders/presentation/order-list";
 import { getContainer } from "@/server/container";
 import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
@@ -12,7 +13,7 @@ import { Separator } from "@/shared/ui/components/separator";
 import { formatDate, formatDateTime } from "@/shared/ui/lib/format";
 import { AppShell } from "../../../_components/app-shell";
 import { requireAdminPage } from "../../../_components/guards";
-import { approveAction, deactivateAction, reactivateAction, rejectAction, updateCustomerAction } from "./actions";
+import { approveAction, assignRouteAction, deactivateAction, reactivateAction, rejectAction, updateCustomerAction } from "./actions";
 
 export const metadata: Metadata = { title: "Ficha de cliente" };
 
@@ -28,14 +29,19 @@ async function CustomerDetail({ params }: { params: Promise<{ id: string }> }) {
   const session = await requireAdminPage();
   const { id } = await params;
   const container = getContainer();
-  const [customerResult, priceListsResult, ordersResult] = await Promise.all([
+  const [customerResult, priceListsResult, ordersResult, routesResult, routeResult] = await Promise.all([
     container.customers.getForAdmin(session, id),
     container.pricing.listPriceLists(session),
     container.orders.listCustomerOrders(session, id, {}),
+    container.delivery.listRoutes(session),
+    container.delivery.getCustomerRoute(session, id),
   ]);
   // Unknown or malformed ids look the same: not found.
   if (!customerResult.ok) notFound();
   const customer = customerResult.value;
+  const currentRoute = routeResult.ok ? routeResult.value : null;
+  // Inactive routes cannot be assigned, but the current one stays visible.
+  const routes = routesResult.ok ? routesResult.value.filter((route) => route.isActive || route.id === currentRoute?.id) : [];
   const priceLists = priceListsResult.ok ? priceListsResult.value.map(({ id: listId, name }) => ({ id: listId, name })) : [];
 
   return (
@@ -92,6 +98,15 @@ async function CustomerDetail({ params }: { params: Promise<{ id: string }> }) {
 
         <Separator />
 
+        <section aria-labelledby="customer-route" className="grid gap-3">
+          <h2 id="customer-route" className="text-lg font-medium">
+            Reparto
+          </h2>
+          <CustomerRouteForm action={assignRouteAction.bind(null, customer.id)} routes={routes} currentRouteId={currentRoute?.id ?? null} />
+        </section>
+
+        <Separator />
+
         <section aria-labelledby="customer-data" className="grid gap-3">
           <h2 id="customer-data" className="text-lg font-medium">
             Datos del cliente
@@ -105,8 +120,7 @@ async function CustomerDetail({ params }: { params: Promise<{ id: string }> }) {
           <h2 id="customer-orders" className="text-lg font-medium">
             Pedidos {ordersResult.ok ? `(${ordersResult.value.total})` : ""}
           </h2>
-          {/* Read-only until the order dashboard (Milestone 4). */}
-          <OrderList orders={ordersResult.ok ? ordersResult.value.items : []} />
+          <OrderList orders={ordersResult.ok ? ordersResult.value.items : []} href={(orderId) => `/admin/pedidos/${orderId}`} />
         </section>
       </div>
     </AppShell>
