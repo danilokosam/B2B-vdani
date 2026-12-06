@@ -1,0 +1,66 @@
+# Testing
+
+Decision: ADR-0014. **Test-first is mandatory** (workflow in CLAUDE.md).
+
+## 1. Strategy
+
+| Level | Tool | Location | Needs |
+|---|---|---|---|
+| Unit (domain, kernel, use cases with fakes) | Vitest `unit` project | `src/**/*.test.ts` (colocated) | Nothing |
+| Architecture (boundary rules) | Vitest `unit` project + ESLint API | `tests/architecture/` | Nothing |
+| Integration (repositories, transactions, RLS) | Vitest `integration` project | `tests/integration/**/*.int.test.ts` | Docker + local Supabase |
+| End-to-end (user journeys) | Playwright (mobile + desktop Chrome) | `tests/e2e/` | Production build; Supabase from M1 |
+
+Component tests (React Testing Library) will be added only when a component
+contains logic worth testing in isolation.
+
+## 2. Commands
+
+```bash
+pnpm test                # unit + architecture tests
+pnpm test:watch          # same, watch mode
+pnpm test:coverage       # unit tests with V8 coverage (coverage/)
+pnpm db:start            # start local Supabase (Docker Desktop must be running)
+pnpm test:integration    # integration tests against local Supabase
+pnpm exec playwright install chromium   # once per machine
+pnpm test:e2e            # builds, starts on :3100, runs Playwright
+pnpm typecheck           # next typegen + tsc
+pnpm lint                # ESLint incl. architecture boundaries (0 warnings)
+pnpm check               # typecheck + lint + unit tests + build
+```
+
+## 3. Test environment
+- Local Supabase ports are **553xx** (`supabase/config.jsonc`) to avoid clashes
+  with other local Supabase projects on the default 543xx ports.
+- Integration tests use `TEST_DATABASE_URL` or the local default
+  `postgresql://postgres:postgres@127.0.0.1:55322/postgres`. **Any non-local host
+  is refused** by `tests/integration/support/test-database.ts`.
+- If the database is unreachable, the global setup fails immediately with
+  instructions instead of timing out.
+- Integration test files run sequentially; each test creates and cleans its own
+  data (unique UUIDs, throwaway schemas).
+- Never run tests against production data.
+
+## 4. Test data and fixtures
+- Milestone 0: probes create their own schema (`rls_probe`) and drop it.
+- From Milestone 1: builders in `tests/fixtures/` (e.g. `aCustomer()`,
+  `aProductFormat()`), and `supabase/seed.sql` for local development data.
+
+## 5. Coverage expectations
+- Domain and kernel: aim for ~100% of branches (pure logic, cheap to test).
+- Use cases: every success path and every error code.
+- Every RLS-protected table: cross-customer isolation test.
+- Each milestone's E2E journeys from the specification.
+Coverage numbers are a signal, not a goal; do not write tests just for coverage.
+
+## 6. Continuous integration
+`.github/workflows/ci.yml` runs on every pull request to `main` and on pushes
+to `main`: **quality** (typecheck, lint, unit tests with coverage, build),
+**integration** (starts local Supabase in Docker on the runner) and **e2e**
+(Playwright, Chromium; report uploaded on failure). A pull request is merged
+only when all three jobs pass.
+
+## 7. Rules
+- Write the test, see it fail for the expected reason, then implement.
+- Never skip, disable or weaken a test to make the pipeline pass.
+- If a test cannot run (e.g. Docker unavailable), report it explicitly.
