@@ -1,4 +1,4 @@
-import { and, count, desc, eq, ilike, or, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, ilike, isNotNull, or, type SQL } from "drizzle-orm";
 import type { Database, DatabaseTransaction } from "@/shared/infrastructure/db/client";
 import { isUniqueViolation } from "@/shared/infrastructure/db/errors";
 import { withPrivilegedTransaction, withUserContext } from "@/shared/infrastructure/db/rls";
@@ -277,6 +277,17 @@ export class DrizzleCustomerRepository implements CustomerRepository {
         .where(eq(customerUsers.userId, actor.userId)),
     );
     return rows[0] ?? null;
+  }
+
+  async countByPriceList(actor: Actor): Promise<ReadonlyMap<string, number>> {
+    const rows = await withUserContext(this.db, actor, (tx) =>
+      tx
+        .select({ priceListId: customers.priceListId, value: count() })
+        .from(customers)
+        .where(isNotNull(customers.priceListId))
+        .groupBy(customers.priceListId),
+    );
+    return new Map(rows.flatMap((row) => (row.priceListId ? [[row.priceListId, row.value] as const] : [])));
   }
 
   private async updateDefaultAddress(tx: DatabaseTransaction, customerId: string, address: DeliveryAddress): Promise<void> {

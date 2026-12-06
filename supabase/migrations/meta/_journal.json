@@ -15,6 +15,20 @@
       "when": 1796552464278,
       "tag": "20261206102104_rls_identity_customers",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796554301032,
+      "tag": "20261206105141_catalog_pricing",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796554316957,
+      "tag": "20261206105156_rls_catalog_pricing",
+      "breakpoints": true
     }
   ]
 }

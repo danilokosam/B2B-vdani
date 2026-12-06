@@ -77,6 +77,14 @@ export class FakeCustomerRepository implements CustomerRepository {
     this.customers.set(customerId, { ...current, ...profile });
   }
 
+  async countByPriceList(): Promise<ReadonlyMap<string, number>> {
+    const counts = new Map<string, number>();
+    for (const c of this.customers.values()) {
+      if (c.priceListId) counts.set(c.priceListId, (counts.get(c.priceListId) ?? 0) + 1);
+    }
+    return counts;
+  }
+
   async findLinkForUser(actor: Actor): Promise<CustomerLink | null> {
     const id = this.userLinks.get(actor.userId);
     const customer = id ? this.customers.get(id) : undefined;
