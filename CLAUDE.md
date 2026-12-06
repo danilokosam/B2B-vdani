@@ -39,7 +39,8 @@ Node ≥ 24.15. Deploy: Vercel + Supabase.
 - `src/app` is routing only; business logic never in components, Server
   Actions, route handlers or queries.
 - Wiring only in `src/server/container.ts` (manual DI).
-- Cross-module access only through a module's `index.ts`.
+- Cross-module access only through a module's `index.ts` (sole exception: a
+  module's Drizzle tables may import another module's tables for foreign keys, ADR-0015).
 - Boundaries are enforced by ESLint (`eslint.config.mjs`); do not weaken them —
   change them only with an ADR.
 - Interfaces only at meaningful boundaries (repos, auth, storage, email, PDF).
@@ -70,6 +71,8 @@ Node ≥ 24.15. Deploy: Vercel + Supabase.
 - Conventional commits in English (see §8b for the Git workflow).
 
 ## 7. Security rules (SECURITY.md)
+- All configuration is server-only (no `NEXT_PUBLIC_*`); auth runs in Server
+  Actions; public sign-up is disabled (ADR-0015).
 - Authorize in every use case; RLS as second barrier via `withUserContext`.
 - `withPrivilegedTransaction` only for system operations; justify each use.
 - Supabase Data API does not expose `public`; grant minimum privileges per table.
@@ -115,7 +118,7 @@ ARCHITECTURE.md · DATABASE.md · SECURITY.md · TESTING.md · DECISIONS.md
   `node_modules`/`.next`).
 
 ## 11. Current status
-- **Current milestone:** Milestone 0 — Project foundation and architecture.
-  Status: completed, **awaiting product-owner review**. Next: Milestone 1
-  (do not start without approval).
+- **Current milestone:** Milestone 1 — Authentication and customer management.
+  Status: completed, **awaiting product-owner review**. Next: Milestone 2
+  (catalog and pricing — do not start without approval). Milestone 0: approved.
 - Open business questions: see MILESTONE.md § Open questions.

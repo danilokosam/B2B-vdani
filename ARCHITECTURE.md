@@ -1,7 +1,8 @@
 # Architecture
 
 Decisions behind this document: ADR-0001 (approach), ADR-0004 (authorization),
-ADR-0005 (dependency injection), ADR-0006 (errors). Index: [DECISIONS.md](DECISIONS.md).
+ADR-0005 (dependency injection), ADR-0006 (errors), ADR-0015 (registration,
+sessions, cross-module foreign keys). Index: [DECISIONS.md](DECISIONS.md).
 
 ## 1. Approach
 
@@ -13,21 +14,26 @@ isolated from the framework, the database and external services.
 
 ```
 src/
-  app/                    Next.js routing only: pages, layouts, route handlers.
-    (public)/ (auth)/ (customer)/ (admin)/ api/    ← route groups, added per milestone
+  app/                    Next.js routing only: pages, layouts, Server Actions (actions.ts).
+    acceso/ registro/ cuenta/ admin/              ← Spanish URLs per area
+    _components/          Route-level shells and page guards (private folder).
+  proxy.ts                Session-cookie refresh only (delegates to src/server).
   modules/<module>/       Business capabilities (see src/modules/README.md)
     domain/               Entities, value objects, rules. Pure TypeScript.
     application/          Use cases + ports (interfaces) they need.
     infrastructure/       Adapters: Drizzle repositories, Supabase, Resend, PDF.
-    presentation/         Server Actions, view models, module components.
+      persistence/        Drizzle table definitions (*.schema.ts).
+    presentation/         Module UI components, labels and Spanish messages.
     index.ts              Public API of the module.
   server/
     container.ts          Composition root (server-only).
+    session.ts            Per-request session (React cache) for routes and actions.
+    session-proxy.ts      Entry used by src/proxy.ts.
   shared/
     kernel/               Money, Quantity, QuantityRule, VAT, Result, AppError, Clock.
-    config/               Environment validation (server and client).
+    config/               Environment validation (server-only).
     infrastructure/db/    Database client, RLS context helpers.
-    ui/                   Design system (shadcn/ui components, cn helper).
+    ui/                   Design system (shadcn/ui components, form fields, form state).
 tests/
   architecture/           Boundary rule tests.
   integration/            Database tests (local Supabase).
@@ -55,11 +61,13 @@ couple them to Next.js rendering and caching semantics.
 |---|---|---|
 | **domain** | Business concepts and invariants; pure functions/classes. | kernel, same-module domain. **No packages.** |
 | **application** | Use cases: orchestrate domain, authorization checks, transactions via ports. Defines ports. | kernel, same-module domain/application, other modules' `index.ts`, `zod`. |
-| **infrastructure** | Implements ports with real technology. | kernel, config, shared infrastructure, same-module layers, any package. |
-| **presentation** | Server Actions, input parsing, mapping results/errors to UI. | kernel, ui, same-module domain/application, other modules' `index.ts`, packages. |
+| **infrastructure** | Implements ports with real technology. | kernel, config, shared infrastructure, same-module layers, any module's persistence schema, any package. |
+| **persistence schema** (`infrastructure/persistence`) | Drizzle table definitions. | kernel, other persistence schemas (**foreign keys only**, ADR-0015), `drizzle-orm`. |
+| **presentation** | Module UI components, labels, error-code → Spanish messages. | kernel, ui, same-module domain/application, other modules' `index.ts`, packages. Never the container. |
 | **module index.ts** | Re-exports what other modules and routes may use. | its own module. |
-| **app** (routes) | Routing, layouts, calling presentation/use cases. | server, module APIs, ui, kernel, config, packages. |
-| **server** | Composition root. | kernel, config, shared infrastructure, module APIs, packages. |
+| **app** (routes) | Routing, layouts, Server Actions: read form data, call a use case from the container, map the `Result` to a form state. | server, module APIs, module presentation, ui, kernel, config, packages. Never infrastructure. |
+| **server** | Composition root and per-request session. | kernel, config, shared infrastructure, module APIs, module application and infrastructure (it chooses adapters), packages. |
+| **src/proxy.ts** | Next.js proxy entry. | `@/server/*` only. |
 | **shared/kernel** | Generic value objects. | kernel only. **No packages.** |
 
 All rules are enforced by `eslint-plugin-boundaries` with a default of
@@ -123,7 +131,9 @@ Tests construct use cases with in-memory fakes.
 | Port (application) | Adapter (infrastructure) | Milestone |
 |---|---|---|
 | `*Repository` per aggregate | Drizzle + postgres.js | 1–4 |
-| `SessionReader` / `AuthProvider` | Supabase Auth (`@supabase/ssr`) | 1 |
+| `AuthSessionGateway` (sign in/out, current user) | `SupabaseAuthSession` (`@supabase/ssr`, cookies, `getClaims`) | 1 |
+| `AuthAdminGateway` (create/delete account) | `SupabaseAuthAdmin` (admin API, secret key) | 1 |
+| Cross-module: `AccountProvisioner`, `CustomerLinkLookup`, `PriceListDirectory` | Wired in the container from the owning module | 1 |
 | `FileStorage` | Supabase Storage | 2 |
 | `DeliveryNoteRenderer` | `@react-pdf/renderer` (preferred) | 4 |
 | `NotificationSender` | Resend | 5 |
@@ -152,8 +162,16 @@ Details: [SECURITY.md](SECURITY.md).
 ## 10. Next.js specifics
 
 - Next.js 16 with `cacheComponents` and `partialPrefetching`. Pages that read
-  the session are dynamic; never cache user-specific data in shared caches.
-- Optimistic redirects in `proxy.ts` (formerly middleware) only; real
-  authorization happens server-side.
+  the session render a static shell and stream the session-dependent part
+  inside `<Suspense>`; `getSession()` calls `connection()` so it never runs
+  while prerendering. Never cache user-specific data in shared caches.
+- `proxy.ts` only refreshes the Supabase session cookie; page guards redirect
+  and use cases authorize.
+- Server Actions return a `FormState` (`src/shared/ui/lib/form-state.ts`):
+  validation issue codes and error codes are translated to Spanish there and in
+  each module's `presentation/` messages. After a mutation they call
+  `refresh()` so the page re-renders with fresh data.
+- Visited routes are kept hidden in the DOM (React `<Activity>`); E2E
+  locators must target visible content (e.g. `getByRole("main")`).
 - `AGENTS.md` (generated by Next) points to version-matched docs in
   `node_modules/next/dist/docs/`; consult them before using Next APIs.

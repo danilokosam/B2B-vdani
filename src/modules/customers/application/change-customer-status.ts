@@ -1,0 +1,71 @@
+import { requireAdmin, type Session } from "@/modules/identity";
+import type { Clock } from "@/shared/kernel/clock";
+import { conflictError, notFoundError, type AppError } from "@/shared/kernel/errors";
+import { parseInput, type SafeParser } from "@/shared/kernel/parse-input";
+import { err, ok, type Result } from "@/shared/kernel/result";
+import {
+  approveCustomer,
+  deactivateCustomer,
+  reactivateCustomer,
+  rejectCustomer,
+  type Customer,
+} from "../domain/customer";
+import { approveSchema, customerIdSchema, rejectSchema } from "./inputs";
+import type { CustomerRepository, PriceListDirectory } from "./ports";
+
+type StatusCommand = (session: Session | null, input: unknown) => Promise<Result<Customer, AppError>>;
+
+/**
+ * Shared flow for admin status changes: authorize, validate, load, apply the
+ * domain transition, then persist with an optimistic status check so two
+ * admins acting at once cannot overwrite each other silently.
+ */
+function statusCommand<I extends { customerId: string }>(
+  deps: { customers: CustomerRepository; clock: Clock },
+  schema: SafeParser<I>,
+  transition: (
+    customer: Customer,
+    input: I,
+    context: { actorUserId: string; at: Date },
+  ) => Promise<Result<Customer, AppError>> | Result<Customer, AppError>,
+): StatusCommand {
+  return async (session, rawInput) => {
+    const admin = requireAdmin(session);
+    if (!admin.ok) return admin;
+    const input = parseInput(schema, rawInput);
+    if (!input.ok) return input;
+
+    const current = await deps.customers.findById(admin.value, input.value.customerId);
+    if (!current) return err(notFoundError("CUSTOMER_NOT_FOUND", "Customer not found"));
+
+    const next = await transition(current, input.value, { actorUserId: admin.value.userId, at: deps.clock.now() });
+    if (!next.ok) return next;
+
+    const saved = await deps.customers.saveStatusChange(admin.value, next.value, current.status);
+    if (!saved) return err(conflictError("CUSTOMER_STATUS_CHANGED", "The customer was modified by someone else"));
+    return ok(next.value);
+  };
+}
+
+export function makeApproveCustomer(deps: { customers: CustomerRepository; priceLists: PriceListDirectory; clock: Clock }) {
+  return statusCommand(deps, approveSchema, async (customer, input, context) => {
+    if (!(await deps.priceLists.exists({ userId: context.actorUserId }, input.priceListId))) {
+      return err(notFoundError("PRICE_LIST_NOT_FOUND", "Price list not found"));
+    }
+    return approveCustomer(customer, { ...context, priceListId: input.priceListId });
+  });
+}
+
+export function makeRejectCustomer(deps: { customers: CustomerRepository; clock: Clock }) {
+  return statusCommand(deps, rejectSchema, (customer, input, context) =>
+    rejectCustomer(customer, { ...context, reason: input.reason }),
+  );
+}
+
+export function makeDeactivateCustomer(deps: { customers: CustomerRepository; clock: Clock }) {
+  return statusCommand(deps, customerIdSchema, (customer, _input, context) => deactivateCustomer(customer, context));
+}
+
+export function makeReactivateCustomer(deps: { customers: CustomerRepository; clock: Clock }) {
+  return statusCommand(deps, customerIdSchema, (customer, _input, context) => reactivateCustomer(customer, context));
+}

@@ -1,0 +1,78 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+import { CUSTOMER_PAGE_SIZE, CUSTOMER_STATUSES } from "@/modules/customers";
+import { CustomerList } from "@/modules/customers/presentation/admin/customer-list";
+import { CUSTOMER_STATUS_LABELS } from "@/modules/customers/presentation/labels";
+import { getContainer } from "@/server/container";
+import { Button } from "@/shared/ui/components/button";
+import { SelectField, TextField } from "@/shared/ui/components/form-field";
+import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
+import { AppShell, ADMIN_NAV } from "../../_components/app-shell";
+import { requireAdminPage } from "../../_components/guards";
+
+export const metadata: Metadata = { title: "Clientes" };
+
+type SearchParams = Record<string, string | string[] | undefined>;
+
+const first = (value: string | string[] | undefined): string | undefined => (Array.isArray(value) ? value[0] : value);
+
+export default function CustomersPage({ searchParams }: PageProps<"/admin/clientes">) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <CustomersContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function CustomersContent({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const session = await requireAdminPage();
+  const params = await searchParams;
+  const status = first(params.status) ?? "";
+  const search = first(params.q) ?? "";
+  const page = first(params.page) ?? "1";
+
+  const result = await getContainer().customers.list(session, { status, search, page });
+  const content = result.ok ? result.value : { items: [], total: 0 };
+  const currentPage = Math.max(1, Number.parseInt(page, 10) || 1);
+  const totalPages = Math.max(1, Math.ceil(content.total / CUSTOMER_PAGE_SIZE));
+  const pageHref = (target: number) => {
+    const query = new URLSearchParams({ ...(status ? { status } : {}), ...(search ? { q: search } : {}), page: String(target) });
+    return `/admin/clientes?${query.toString()}`;
+  };
+
+  return (
+    <AppShell session={session} nav={ADMIN_NAV}>
+      <div className="grid gap-6">
+        <h1 className="text-2xl font-semibold tracking-tight">Clientes</h1>
+        <form method="get" className="grid gap-3 sm:grid-cols-[1fr_200px_auto] sm:items-end">
+          <TextField name="q" type="search" label="Buscar" placeholder="Negocio, CIF, contacto o correo" defaultValue={search} />
+          <SelectField
+            name="status"
+            label="Estado"
+            placeholder="Todos"
+            options={CUSTOMER_STATUSES.map((value) => ({ value, label: CUSTOMER_STATUS_LABELS[value] }))}
+            defaultValue={status}
+          />
+          <Button type="submit">Filtrar</Button>
+        </form>
+        {!result.ok ? (
+          <p role="alert" className="text-destructive text-sm">
+            Revisa los filtros de búsqueda.
+          </p>
+        ) : null}
+        <p className="text-muted-foreground text-sm">{content.total} clientes</p>
+        <CustomerList customers={content.items} />
+        {totalPages > 1 ? (
+          <nav aria-label="Paginación" className="flex items-center justify-between text-sm">
+            {currentPage > 1 ? <Link href={pageHref(currentPage - 1)}>← Anterior</Link> : <span />}
+            <span>
+              Página {currentPage} de {totalPages}
+            </span>
+            {currentPage < totalPages ? <Link href={pageHref(currentPage + 1)}>Siguiente →</Link> : <span />}
+          </nav>
+        ) : null}
+      </div>
+    </AppShell>
+  );
+}

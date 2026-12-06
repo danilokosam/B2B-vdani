@@ -32,6 +32,8 @@ pnpm check               # typecheck + lint + unit tests + build
 ## 3. Test environment
 - Local Supabase ports are **553xx** (`supabase/config.jsonc`) to avoid clashes
   with other local Supabase projects on the default 543xx ports.
+- Auth adapter tests and E2E read `SUPABASE_URL` and keys from `.env.local`
+  (CI writes it from `supabase status -o env`); non-local hosts are refused.
 - Integration tests use `TEST_DATABASE_URL` or the local default
   `postgresql://postgres:postgres@127.0.0.1:55322/postgres`. **Any non-local host
   is refused** by `tests/integration/support/test-database.ts`.
@@ -43,8 +45,12 @@ pnpm check               # typecheck + lint + unit tests + build
 
 ## 4. Test data and fixtures
 - Milestone 0: probes create their own schema (`rls_probe`) and drop it.
-- From Milestone 1: builders in `tests/fixtures/` (e.g. `aCustomer()`,
-  `aProductFormat()`), and `supabase/seed.sql` for local development data.
+- Integration: `tests/integration/support/fixtures.ts` (`TestData`: auth users,
+  admins, customers with random valid NIFs; `cleanup()` after each file).
+- Unit: in-memory fakes in each module's `application/testing/fakes.ts`.
+- E2E: `tests/e2e/support/global-setup.ts` creates a fresh admin per run with
+  the real `admin:create` script; journeys register their own customers
+  (unique emails/tax ids), so runs never depend on existing data.
 
 ## 5. Coverage expectations
 - Domain and kernel: aim for ~100% of branches (pure logic, cheap to test).
@@ -57,7 +63,9 @@ Coverage numbers are a signal, not a goal; do not write tests just for coverage.
 `.github/workflows/ci.yml` runs on every pull request to `main` and on pushes
 to `main`: **quality** (typecheck, lint, unit tests with coverage, build),
 **integration** (starts local Supabase in Docker on the runner) and **e2e**
-(Playwright, Chromium; report uploaded on failure). A pull request is merged
+(local Supabase + production build + Playwright on Chromium, mobile and
+desktop; report uploaded on failure). Both Supabase jobs write `.env.local`
+from `supabase status -o env`. A pull request is merged
 only when all three jobs pass.
 
 ## 7. Rules

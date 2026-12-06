@@ -19,6 +19,9 @@ const architectureElements = [
   { type: "ui", pattern: "src/shared/ui", partialMatch: false },
   { type: "domain", pattern: "src/modules/*/domain", partialMatch: false, capture: ["module"] },
   { type: "application", pattern: "src/modules/*/application", partialMatch: false, capture: ["module"] },
+  // Table definitions: listed before "infrastructure" so they match first. Other modules may
+  // import them only to declare foreign keys (see ADR-0015).
+  { type: "persistence-schema", pattern: "src/modules/*/infrastructure/persistence", partialMatch: false, capture: ["module"] },
   { type: "infrastructure", pattern: "src/modules/*/infrastructure", partialMatch: false, capture: ["module"] },
   { type: "presentation", pattern: "src/modules/*/presentation", partialMatch: false, capture: ["module"] },
   // A module's public API (src/modules/<name>/index.ts): the only entry point other
@@ -59,9 +62,14 @@ const LAYER_POLICIES = [
       to: [
         ...local("kernel", "config", "shared-infrastructure", "module-api"),
         ...sameModule("domain", "application", "infrastructure"),
+        ...local("persistence-schema"),
         { module: { origin: "external" } },
       ],
     },
+  },
+  {
+    from: { element: { type: "persistence-schema" } },
+    allow: { to: [...local("kernel", "persistence-schema"), ...external("drizzle-orm")] },
   },
   {
     from: { element: { type: "presentation" } },
@@ -78,7 +86,7 @@ const LAYER_POLICIES = [
     allow: {
       to: [
         ...local("kernel"),
-        ...sameModule("domain", "application", "infrastructure", "presentation"),
+        ...sameModule("domain", "application", "infrastructure", "persistence-schema", "presentation"),
       ],
     },
   },
@@ -97,21 +105,26 @@ const LAYER_POLICIES = [
     from: { element: { type: "server" } },
     allow: {
       to: [
-        ...local("kernel", "config", "shared-infrastructure", "server", "module-api"),
+        // The composition root chooses concrete adapters, so it may import them directly.
+        ...local("kernel", "config", "shared-infrastructure", "server", "module-api", "infrastructure", "application"),
         { module: { origin: "external" } },
       ],
     },
   },
   {
-    // Routes reach business logic only through the composition root and public module APIs.
+    // Routes reach business logic only through the composition root and public module APIs,
+    // and render module UI components (presentation). Server Actions live in src/app.
     from: { element: { type: "app" } },
     allow: {
-      to: [...local("app", "server", "module-api", "ui", "kernel", "config"), { module: { origin: "external" } }],
+      to: [
+        ...local("app", "server", "module-api", "presentation", "ui", "kernel", "config"),
+        { module: { origin: "external" } },
+      ],
     },
   },
   // Node.js built-ins are fine outside the pure layers.
   {
-    from: { element: { types: ["infrastructure", "shared-infrastructure", "server", "app", "config"] } },
+    from: { element: { types: ["infrastructure", "persistence-schema", "shared-infrastructure", "server", "app", "config"] } },
     allow: { to: { module: { origin: "core" } } },
   },
 ];
@@ -138,6 +151,14 @@ const eslintConfig = defineConfig([
         },
       ],
       "boundaries/no-unknown-files": "error",
+    },
+  },
+  {
+    // src/proxy.ts is a Next.js entry point outside src/app; it may only delegate to the server layer.
+    files: ["src/proxy.ts"],
+    rules: {
+      "boundaries/no-unknown-files": "off",
+      "no-restricted-imports": ["error", { patterns: [{ regex: "^@/(?!server/)", message: "proxy.ts may only import from @/server." }] }],
     },
   },
   {

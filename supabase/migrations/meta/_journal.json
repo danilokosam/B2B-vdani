@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796552437789,
+      "tag": "20261206102037_identity_customers_pricing",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796552464278,
+      "tag": "20261206102104_rls_identity_customers",
+      "breakpoints": true
+    }
+  ]
+}

@@ -48,7 +48,8 @@ Details: [ARCHITECTURE.md](ARCHITECTURE.md).
 pnpm install
 cp .env.example .env.local          # then adjust if needed
 pnpm db:start                       # local Supabase on ports 553xx
-pnpm db:status                      # shows local keys for .env.local
+pnpm db:status                      # copy PUBLISHABLE_KEY / SECRET_KEY into .env.local
+ADMIN_PASSWORD='…' pnpm admin:create --email admin@example.com --name "Nombre Apellido"
 pnpm exec playwright install chromium
 pnpm dev                            # http://localhost:3000
 ```
@@ -69,6 +70,7 @@ pnpm dev                            # http://localhost:3000
 | `pnpm db:reset` | Recreate local DB from migrations |
 | `pnpm db:generate` | Generate SQL migration from Drizzle schemas |
 | `pnpm db:studio` | Drizzle Studio |
+| `pnpm admin:create` | Create an ACTIVE administrator (password from `ADMIN_PASSWORD`) |
 
 More: [TESTING.md](TESTING.md).
 
