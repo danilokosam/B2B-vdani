@@ -140,7 +140,8 @@ Tests construct use cases with in-memory fakes.
 | Cross-module: `OrderableFormatSource` (orders ← catalog), `OrderingPriceSource` (orders ← pricing), `OrderingCustomerSource` (orders ← customers) | Wired in the container (ADR-0017) | 3 |
 | Cross-module: `DeliveryOrderSource` (delivery ← orders), `RouteCustomerSource` (orders ← delivery), `CompanyDocumentSource` (delivery ← company) | Wired in the container (ADR-0020) | 4 |
 | `DeliveryNoteRenderer` | `ReactPdfDeliveryNoteRenderer` (`@react-pdf/renderer`, on demand) | 4 |
-| `NotificationSender` | Resend | 5 |
+| `EmailSender` (+ `NotificationLog`, `OfficeDirectory`, `CustomerContacts`) | `ResendEmailSender` over HTTP, `RedirectingEmailSender` on staging; `DrizzleNotificationLog` | 5 |
+| Cross-module: `CustomerNotifier` (customers → notifications), `OrderNotifier` (orders → notifications) | Wired in the container; called after the change is saved, never throw (ADR-0011) | 5 |
 | `Clock` | `systemClock` | 0 |
 
 Interfaces are created only at these boundaries, not for every function.

@@ -45,7 +45,17 @@ ADR-0006 (error handling), ADR-0015 (registration, provisioning, sessions).
   (`tests/integration/db/rls-context.int.test.ts`).
 - Privileged work: `withPrivilegedTransaction`, only for system operations
   (public registration, notification bookkeeping). Every new call site
-  requires review. Order placement runs under the customer's RLS context;
+  requires review. Notifications use it to write `notification_log` and to
+  read only the company e-mail and name (`notificationContact`); the
+  customer's contact is read under the acting user's RLS context.
+- E-mail: the provider key is server-only; provider responses (which may
+  echo addresses) are reduced to stable codes before being stored or logged,
+  and operational logs carry the event name only. Staging redirects every
+  e-mail to one address (`EMAIL_REDIRECT_TO`); production must not set it.
+- Hosted environment secrets are kept in `.env.hosted-staging` /
+  `.env.hosted-production`, never in files Next.js loads automatically
+  (`.env.production*`, `.env.local`). The Playwright config refuses to run
+  unless the database is local (ADR-0022). Order placement runs under the customer's RLS context;
   document numbers come from the narrow `SECURITY DEFINER` function
   `app.next_document_number()`.
 - **Supabase Data API does not expose `public`** (`supabase/config.jsonc`

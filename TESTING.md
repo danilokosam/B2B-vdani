@@ -64,6 +64,13 @@ pnpm check               # typecheck + lint + unit tests + build
   never change the shared delivery settings or price display; company data
   is filled in only when empty; blackout dates use far-future,
   per-project dates and are removed again.
+- E2E needs a freshly reset local database (`pnpm db:reset`): the demo
+  seed changes the delivery rules (minimum order), so run it afterwards.
+  E2E runs without an e-mail provider, so e-mails are logged as not sent.
+- E2E and integration tests run **only against the local Supabase**. The
+  Playwright config refuses to start when `DATABASE_URL` or `SUPABASE_URL`
+  (as `pnpm start` would load them) is not loopback; never keep hosted
+  values in `.env.production*` or `.env.local` (ADR-0022).
 
 ## 5. Coverage expectations
 - Domain and kernel: aim for ~100% of branches (pure logic, cheap to test).

@@ -26,9 +26,9 @@ Previous milestones: [Milestone 0](docs/milestones/milestone-0.md) ·
 ### Tasks and acceptance criteria
 | # | Task | Acceptance criteria | Status |
 |---|---|---|---|
-| 1 | `notifications` module (ADR-0011) | `NotificationSender` port; Resend adapter over HTTP (no new dependency); in-memory adapter for tests; `notification_log` (PENDING → SENT/FAILED, attempts, error code without PII); sent after commit, a failure never fails the business operation | ⏳ |
-| 2 | Spanish e-mail templates | Registration received (customer) and new request (office); account approved / rejected (with reason); order received (customer) and new order (office); order confirmed, cancelled by the office (with reason), out for delivery | ⏳ |
-| 3 | Retry and visibility | Admin page lists failed e-mails and retries them; unit + integration tests | ⏳ |
+| 1 | `notifications` module (ADR-0011) | `NotificationSender` port; Resend adapter over HTTP (no new dependency); in-memory adapter for tests; `notification_log` (PENDING → SENT/FAILED, attempts, error code without PII); sent after commit, a failure never fails the business operation | ✅ `notifications` module, `notification_log` (+ RLS), Resend adapter, redirect for staging; the demo seed sends nothing |
+| 2 | Spanish e-mail templates | Registration received (customer) and new request (office); account approved / rejected (with reason); order received (customer) and new order (office); order confirmed, cancelled by the office (with reason), out for delivery | ✅ Plain text + simple HTML, escaped; exact euro and date formatting |
+| 3 | Retry and visibility | Admin page lists failed e-mails and retries them; unit + integration tests | ✅ `/admin/correos`, home warning; unit, integration (log + RLS) and E2E tests |
 | 4 | Staging and production on Supabase | Two projects (EU), migrations applied to staging first (`supabase db push`), Storage bucket, Auth settings (sign-up disabled, redirect URLs) | 🚧 Staging ready (2026-12-07): migrations, config, bucket; production pending a free slot |
 | 5 | Vercel deployment | Production deploys `main`; Preview uses only staging variables; server-only secrets; build green | ⏳ |
 | 6 | Demo profile on staging | Demo seed runs against staging only through an explicit opt-in; never against production | ⏳ |

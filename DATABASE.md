@@ -119,7 +119,7 @@ triggers, settings row). Decisions: ADR-0019, ADR-0020. The earlier plan's
 |---|---|---|
 | Equivalence surcharge | — | **Not modeled** (ADR-0018 §2). If confirmed: per-customer flag, surcharge rates as data, additive snapshot columns. |
 | `customer_delivery_rules` | later | Optional per-customer overrides (ADR-0013); deferred until the business needs them. |
-| `notification_log` | 5 | `type`, `recipient`, `entity_type`, `entity_id`, `status`, `attempts`, `last_error`, timestamps. |
+| `notification_log` | 5 ✅ | `kind` (enum `notification_kind`), `recipient` (null when there is no office e-mail), `payload` jsonb (strings the e-mail is rendered from, so retries re-render it), `status` (`PENDING`/`SENT`/`FAILED`/`SKIPPED`), `attempts`, `last_error_code` (stable code only, checked `^[A-Z0-9_]{1,60}$`: never provider messages), `provider_message_id`, `created_at`, `last_attempt_at`, `sent_at` (set iff `SENT`). Indexes on `created_at` and `(status, created_at)`. RLS: admins read; no user writes (the application writes as a system operation). |
 
 ## 3. Important constraints and indexes (planned)
 

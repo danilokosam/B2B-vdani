@@ -115,5 +115,9 @@ Statuses: NOT STARTED · IN PROGRESS · COMPLETED · BLOCKED
 | Customer-specific price presentation or valued default | NOT PLANNED until requested (ADR-0019) |
 
 ## Module I — Notifications (M5)
-| Registration received · account approved · order confirmation · status updated · delivery notifications | NOT STARTED |
-|---|---|
+| Feature | Status | Notes |
+|---|---|---|
+| E-mails to the customer (ADR-0022 §1) | COMPLETED | Registration received; account approved / rejected (with reason); order received; confirmed, cancelled by the office (with reason), out for delivery. None for the customer's own cancellation or internal steps |
+| E-mails to the office | COMPLETED | New account request and new order, to the company e-mail in `/admin/ajustes`; logged as not sent when that e-mail is missing |
+| Sending (ADR-0011) | COMPLETED | Resend over HTTP (no SDK), after commit; a failure never fails the order or the account. Without `RESEND_API_KEY` + `EMAIL_FROM` nothing is sent and entries are logged as not sent. `EMAIL_REDIRECT_TO` (staging only) sends everything to one test address |
+| E-mail log (`/admin/correos`) | COMPLETED | History with status filter, plain explanation of each failure, «Reintentar» for failed e-mails; warning on the admin home when e-mails failed |
