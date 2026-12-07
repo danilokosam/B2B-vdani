@@ -43,7 +43,7 @@ Statuses: NOT STARTED · IN PROGRESS · COMPLETED · BLOCKED
 |---|---|---|
 | Admin products (`/admin/productos`) | COMPLETED | Create/edit (SKU unique and uppercased, name, description, VAT 0/4/10/21 %, availability); search by name/SKU; active/archived filter; pagination; archive/restore |
 | Product formats | COMPLETED | Name, unit, decimals, minimum, increment, availability, order; rule invariants explained in Spanish; archive/restore; not on archived products |
-| Product images | COMPLETED | JPEG/PNG/WebP by signature, ≤ 4 MB, ≤ 8 per product, alt text, delete; private bucket served by `/imagenes/productos/[id]` to admins and active customers only |
+| Product images | COMPLETED | JPEG/PNG/WebP by signature, ≤ 4 MB, ≤ 8 per product, alt text, delete; private bucket served by `/imagenes/productos/[id]` to admins and active customers only; each browser downloads an image once (immutable cache + ETag/304, ADR-0027); demo products have WebP photos |
 | Customer catalog (`/catalogo`, `/catalogo/[id]`) | COMPLETED | Active customers only; search by name/SKU; own prices; unavailable items labelled; archived and unpriced formats hidden; photos |
 | Roles & RLS | COMPLETED | Customers read only the non-archived catalog while ACTIVE; writes admin-only; anon nothing |
 

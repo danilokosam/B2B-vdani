@@ -210,6 +210,34 @@ describe("product images", () => {
     expect(code(await get(null, image?.id ?? ""))).toBe("AUTHENTICATION_REQUIRED");
     expect(code(await get(admin, "00000000-0000-4000-8000-000000000999"))).toBe("IMAGE_NOT_FOUND");
   });
+
+  it("answers «unchanged» to a browser that already has the image, without downloading it again", async () => {
+    const productId = await seedProduct();
+    await upload()(admin, productId, { bytes: PNG, altText: null });
+    const [image] = catalog.images.values();
+    const id = image?.id ?? "";
+    const get = makeGetProductImage({ catalog, storage });
+
+    const first = await get(customer("ACTIVE"), id);
+    if (!first.ok || first.value.notModified) throw new Error("expected the bytes");
+    expect(first.value.etag).toBe(`"${id}"`);
+    const readsAfterFirst = storage.reads;
+
+    const again = await get(customer("ACTIVE"), id, { ifNoneMatch: first.value.etag });
+    expect(again).toEqual({ ok: true, value: { notModified: true, etag: first.value.etag } });
+    expect(storage.reads).toBe(readsAfterFirst);
+  });
+
+  it("still checks who asks and whether the image exists before answering «unchanged»", async () => {
+    const productId = await seedProduct();
+    await upload()(admin, productId, { bytes: PNG, altText: null });
+    const [image] = catalog.images.values();
+    const etag = `"${image?.id}"`;
+    const get = makeGetProductImage({ catalog, storage });
+    expect(code(await get(null, image?.id ?? "", { ifNoneMatch: etag }))).toBe("AUTHENTICATION_REQUIRED");
+    expect(code(await get(customer("PENDING_APPROVAL"), image?.id ?? "", { ifNoneMatch: "*" }))).toBe("CUSTOMER_NOT_ACTIVE");
+    expect(code(await get(admin, "00000000-0000-4000-8000-000000000999", { ifNoneMatch: "*" }))).toBe("IMAGE_NOT_FOUND");
+  });
 });
 
 describe("customer catalog", () => {

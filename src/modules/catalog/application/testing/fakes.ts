@@ -143,12 +143,15 @@ export class FakeCatalogRepository implements CatalogRepository {
 
 export class FakeFileStorage implements FileStorage {
   readonly objects = new Map<string, { bytes: Uint8Array; contentType: string }>();
+  /** Downloads made: each one is bandwidth on the real bucket. */
+  reads = 0;
 
   async put(key: string, bytes: Uint8Array, contentType: string): Promise<void> {
     this.objects.set(key, { bytes, contentType });
   }
 
   async get(key: string) {
+    this.reads += 1;
     return this.objects.get(key) ?? null;
   }
 

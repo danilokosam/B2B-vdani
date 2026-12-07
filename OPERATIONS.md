@@ -149,6 +149,11 @@ node --env-file=.env.hosted-staging node_modules/tsx/dist/cli.mjs \
   --conditions=react-server scripts/seed-demo.ts --staging
 ```
 
+The demo products get one photo each (`scripts/demo-images`, ADR-0027). To
+add them to a demo created before the photos existed, append
+`--images-only`. It only adds a photo to products that have none, and
+changes nothing else.
+
 ## 8. Incident checklist
 
 1. **Assess:**

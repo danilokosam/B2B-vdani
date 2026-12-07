@@ -102,6 +102,17 @@ Node ≥ 24.15. Deploy: Vercel + Supabase.
 - **CI must be green before merging:** wait for every GitHub Actions check
   (`.github/workflows/ci.yml`: quality, integration, e2e) to pass. If a check
   fails, fix it on the branch; never bypass, skip or weaken checks.
+- **Always review the checks; all must be green (product-owner rule, 2026-12-07):**
+  - **Before merging:** list every check of the PR (`gh pr checks <n>`):
+    quality, integration, e2e, Vercel. Merge only when **all** of them have
+    passed, none pending.
+  - **After merging:** check the merge commit on `main` too
+    (`gh api repos/<owner>/<repo>/commits/<sha>/check-runs`). The CI runs
+    again there and can fail even if the PR passed.
+  - **If any check fails:** read its logs (`gh run view <id> --log-failed`),
+    find the real cause and fix it. Never re-run a check just to turn it
+    green without understanding why it failed.
+  - Report the state of every check to the owner.
 - Merge with a merge commit (keeps the individual commits), then delete the branch.
 - Commit, push and merge only when the owner has asked for it in the session
   (the owner asked for this flow on 2026-12-06 for delivering milestone work).
@@ -130,7 +141,8 @@ rewrite them. Hosted secrets: `.env.hosted-*` only, never `.env.production*`.
   design and in-app guidance approved 2026-12-07 (ADR-0021). M5 merged to
   `main` 2026-12-07 (approval pending). Now: UI/UX improvements requested
   by the owner (side menu, cards, admin home; ADR-0025; light/dark
-  palettes and theme button, ADR-0026).
+  palettes and theme button, ADR-0026; image caching and demo photos,
+  ADR-0027).
 - CI starts local Supabase with Storage (product images, ADR-0016).
 - Business decisions of 2026-12-06 recorded in ADR-0018, ADR-0019
   (configuration model, approved before M4) and DECISIONS.md;

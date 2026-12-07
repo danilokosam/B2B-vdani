@@ -3,7 +3,7 @@ import type { Actor } from "@/shared/kernel/actor";
 import { businessRuleError, notFoundError, type AppError } from "@/shared/kernel/errors";
 import { parseInput } from "@/shared/kernel/parse-input";
 import { err, ok, type Result } from "@/shared/kernel/result";
-import { validateImageUpload } from "../domain/product-image";
+import { imageEtag, isImageUnchanged, validateImageUpload } from "../domain/product-image";
 import { imageAltSchema } from "./inputs";
 import type { CatalogRepository, FileStorage, IdGenerator } from "./ports";
 import { isUuid } from "./validation";
@@ -59,15 +59,31 @@ export function makeDeleteProductImage(deps: { catalog: CatalogRepository; stora
   };
 }
 
-/** Image bytes for admins and active customers (RLS hides images of archived products from customers). */
+export type ProductImageResponse =
+  | { readonly notModified: true; readonly etag: string }
+  | { readonly notModified: false; readonly etag: string; readonly bytes: Uint8Array; readonly contentType: string };
+
+/**
+ * Image bytes for admins and active customers (RLS hides images of archived
+ * products from customers). When the browser already has the image
+ * (If-None-Match), it answers «unchanged» without downloading the file from
+ * storage: that download is the bucket bandwidth the hosting plan limits.
+ * Who asks and whether the image still exists are checked either way.
+ */
 export function makeGetProductImage(deps: { catalog: CatalogRepository; storage: FileStorage }) {
-  return async (session: Session | null, imageId: string): Promise<Result<{ bytes: Uint8Array; contentType: string }, AppError>> => {
+  return async (
+    session: Session | null,
+    imageId: string,
+    options: { readonly ifNoneMatch?: string | null } = {},
+  ): Promise<Result<ProductImageResponse, AppError>> => {
     const actor = authorizeViewer(session);
     if (!actor.ok) return actor;
     const image = isUuid(imageId) ? await deps.catalog.findImage(actor.value, imageId) : null;
     if (!image) return imageNotFound();
+    const etag = imageEtag(image.id);
+    if (isImageUnchanged(options.ifNoneMatch, etag)) return ok({ notModified: true, etag });
     const file = await deps.storage.get(image.storageKey);
-    return file ? ok({ bytes: file.bytes, contentType: image.contentType }) : imageNotFound();
+    return file ? ok({ notModified: false, etag, bytes: file.bytes, contentType: image.contentType }) : imageNotFound();
   };
 }
 

@@ -5,6 +5,7 @@
  *
  *   pnpm db:reset && pnpm demo:seed                  # local
  *   (staging variables in the environment) pnpm demo:seed --staging
+ *   pnpm demo:seed --images-only [--staging]         # add the photos to an existing demo
  *
  * Everything goes through the application's use cases (prices computed on the
  * server, status history, delivery-note numbering), with a simulated clock so
@@ -16,6 +17,8 @@
  * at it. The production project can never match. It also refuses a database
  * that already has customers.
  */
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { loadEnvConfig } from "@next/env";
 import postgres from "postgres";
 import type { Session } from "../src/modules/identity";
@@ -472,6 +475,49 @@ const HOLIDAYS: Record<string, string> = {
 };
 const holidayOf = (iso: string) => HOLIDAYS[iso.slice(5)];
 
+// ---------------------------------------------------------------- photos
+
+/** One photo per product, already squooshed to WebP (scripts/demo-images/CREDITS.md). */
+const DEMO_IMAGES_DIR = join(process.cwd(), "scripts", "demo-images");
+
+function demoPhoto(sku: string): Uint8Array | null {
+  const path = join(DEMO_IMAGES_DIR, `${sku}.webp`);
+  return existsSync(path) ? new Uint8Array(readFileSync(path)) : null;
+}
+
+interface PhotoUploader {
+  readonly catalog: {
+    uploadImage(session: Session, productId: string, input: { bytes: Uint8Array; altText: unknown }): Promise<Result<{ imageId: string }>>;
+  };
+}
+
+async function addPhoto(app: PhotoUploader, admin: Session, product: { id: string; sku: string; name: string }): Promise<boolean> {
+  const bytes = demoPhoto(product.sku);
+  if (!bytes) return false;
+  must(await app.catalog.uploadImage(admin, product.id, { bytes, altText: product.name }), `photo ${product.sku}`);
+  return true;
+}
+
+/** Adds the photos to demo products that have none, without touching anything else. */
+async function addMissingPhotos(sql: postgres.Sql): Promise<void> {
+  const { createContainer } = await import("../src/server/container");
+  const app = createContainer({ sendNotifications: false });
+  try {
+    const [adminRow] = await sql<{ id: string }[]>`select id from public.app_users where email = ${ADMIN.email}`;
+    if (!adminRow) throw new Error(`The demo administrator (${ADMIN.email}) does not exist: this is not a demo database.`);
+    const admin: Session = { userId: adminRow.id, email: ADMIN.email, fullName: ADMIN.fullName, role: "ADMIN", customer: null };
+    const products = await sql<{ id: string; sku: string; name: string }[]>`
+      select p.id, p.sku, p.name from public.products p
+      where not exists (select 1 from public.product_images i where i.product_id = p.id)
+      order by p.sku`;
+    let added = 0;
+    for (const product of products) if (await addPhoto(app, admin, product)) added += 1;
+    console.warn(`Photos added to ${added} product(s); products that already had photos were left as they were.`);
+  } finally {
+    await app.close();
+  }
+}
+
 // ---------------------------------------------------------------- seeding
 
 async function main(): Promise<void> {
@@ -488,6 +534,14 @@ async function main(): Promise<void> {
 
   // prepare: false for Supabase's transaction pooler (staging).
   const sql = postgres(databaseUrl, { max: 1, prepare: false });
+  if (process.argv.includes("--images-only")) {
+    try {
+      await addMissingPhotos(sql);
+    } finally {
+      await sql.end();
+    }
+    return;
+  }
   const [existing] = await sql<{ count: string }[]>`select count(*)::text as count from public.customers`;
   if (existing?.count !== "0") {
     await sql.end();
@@ -527,6 +581,7 @@ async function main(): Promise<void> {
         await app.catalog.createProduct(admin, { sku: product.sku, name: product.name, description: product.description, vatRateBp: 1000, isAvailable: product.available ?? true }),
         product.sku,
       );
+      await addPhoto(app, admin, { id: productId, sku: product.sku, name: product.name });
       for (const [index, format] of product.formats.entries()) {
         const { formatId } = must(
           await app.catalog.createFormat(admin, productId, {

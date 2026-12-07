@@ -2,7 +2,7 @@
 
 import { Popover } from "@base-ui/react/popover";
 import { Check, Monitor, Moon, Sun, SunMoon, type LucideIcon } from "lucide-react";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { cn } from "@/shared/ui/lib/utils";
 import { THEME_COLORS, THEME_LABELS, THEME_PREFERENCES, THEME_STORAGE_KEY, parseThemePreference, resolveTheme, type ThemePreference } from "./theme";
 
@@ -54,6 +54,7 @@ interface ThemeToggleProps {
 export function ThemeToggle({ tone = "header" }: ThemeToggleProps) {
   // null on the server and during hydration: the stored choice is only known in the browser.
   const preference = useSyncExternalStore(subscribe, readPreference, () => null);
+  const [open, setOpen] = useState(false);
 
   // While on «Sistema», follow the device when it switches (e.g. at sunset).
   useEffect(() => {
@@ -66,7 +67,7 @@ export function ThemeToggle({ tone = "header" }: ThemeToggleProps) {
 
   const Icon = preference ? ICONS[preference] : SunMoon;
   return (
-    <Popover.Root>
+    <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger
         aria-label="Tema de color"
         className={cn(
@@ -90,7 +91,11 @@ export function ThemeToggle({ tone = "header" }: ThemeToggleProps) {
                   key={option}
                   type="button"
                   aria-pressed={selected}
-                  onClick={() => choose(option)}
+                  onClick={() => {
+                    choose(option);
+                    // One choice is all there is to do here: close and return focus to the button.
+                    setOpen(false);
+                  }}
                   className={cn(
                     "focus-visible:ring-ring/50 flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm outline-none focus-visible:ring-3",
                     selected ? "bg-primary/10 text-primary font-semibold" : "hover:bg-muted",

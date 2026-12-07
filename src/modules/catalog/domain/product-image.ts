@@ -25,3 +25,18 @@ export function validateImageUpload(input: {
   }
   return validateImageBytes(input.bytes);
 }
+
+/**
+ * HTTP validator of an image. An image never changes under the same id (each
+ * upload gets a new id and a new storage key), so the id is a strong ETag.
+ */
+export const imageEtag = (imageId: string): string => `"${imageId}"`;
+
+/** True when the browser's If-None-Match already names this image (lists, weak form and "*" included). */
+export function isImageUnchanged(ifNoneMatch: string | null | undefined, etag: string): boolean {
+  if (!ifNoneMatch) return false;
+  return ifNoneMatch
+    .split(",")
+    .map((tag) => tag.trim().replace(/^W\//, ""))
+    .some((tag) => tag === "*" || tag === etag);
+}

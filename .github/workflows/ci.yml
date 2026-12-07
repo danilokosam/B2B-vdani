@@ -49,6 +49,13 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Local Supabase listens on 553xx (CLAUDE.md §10), inside Linux's default
+      # ephemeral range (32768-60999). An outbound connection (e.g. an image
+      # pull) can take one of those ports first and the container then fails
+      # with "address already in use" (main, 2026-12-07). Outbound connections
+      # get ports above 61000 from here on, so 553xx stay free.
+      - name: Keep the Supabase ports out of the ephemeral range
+        run: sudo sysctl -w net.ipv4.ip_local_port_range="61000 65535"
       # Only Postgres, Auth, Storage and the gateway are needed by integration tests.
       - name: Start local Supabase
         run: pnpm exec supabase start -x realtime,imgproxy,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
@@ -81,6 +88,13 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
+      # Local Supabase listens on 553xx (CLAUDE.md §10), inside Linux's default
+      # ephemeral range (32768-60999). An outbound connection (e.g. an image
+      # pull) can take one of those ports first and the container then fails
+      # with "address already in use" (main, 2026-12-07). Outbound connections
+      # get ports above 61000 from here on, so 553xx stay free.
+      - name: Keep the Supabase ports out of the ephemeral range
+        run: sudo sysctl -w net.ipv4.ip_local_port_range="61000 65535"
       # Only Postgres, Auth, Storage and the gateway are needed by the application.
       - name: Start local Supabase
         run: pnpm exec supabase start -x realtime,imgproxy,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
