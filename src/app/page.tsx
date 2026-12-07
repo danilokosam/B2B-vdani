@@ -2,6 +2,7 @@ import { ClipboardList, ShoppingCart, Truck } from "lucide-react";
 import Link from "next/link";
 import { buttonVariants } from "@/shared/ui/components/button";
 import { PAGE_HELP } from "./_components/page-help";
+import { ThemeToggle } from "./_components/theme-toggle";
 
 /** How ordering works, in three steps, for a business visiting the portal for the first time. */
 const STEPS = [
@@ -13,10 +14,13 @@ const STEPS = [
 export default function HomePage() {
   return (
     <main className="flex flex-1 flex-col">
-      <section className="bg-brand text-brand-foreground">
+      <section className="bg-brand text-brand-foreground relative">
+        <div className="absolute top-3 right-3">
+          <ThemeToggle />
+        </div>
         <div className="mx-auto grid w-full max-w-5xl gap-6 px-6 py-12 sm:py-20">
           <div className="grid max-w-2xl gap-3">
-            <span aria-hidden className="bg-primary text-primary-foreground ring-brand-accent/70 grid size-12 place-items-center rounded-full text-lg font-extrabold ring-2">
+            <span aria-hidden className="bg-brand-accent text-brand grid size-12 place-items-center rounded-full text-lg font-extrabold">
               PM
             </span>
             <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">Portal mayorista</h1>
@@ -24,7 +28,8 @@ export default function HomePage() {
             <p className="text-brand-foreground/80 text-lg">{PAGE_HELP["/"].summary}</p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link href="/acceso" className={buttonVariants({ size: "lg", className: "px-5" })}>
+            {/* Amber on the dark band: the primary colour would not stand out from it. */}
+            <Link href="/acceso" className={buttonVariants({ size: "lg", className: "bg-brand-accent text-brand hover:bg-brand-accent/85 px-5" })}>
               Acceder
             </Link>
             <Link

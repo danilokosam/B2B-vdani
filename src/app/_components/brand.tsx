@@ -14,7 +14,7 @@ export function BrandMark({ href, subtitle, tone = "light" }: BrandMarkProps) {
     <Link href={href} className="group flex shrink-0 items-center gap-2.5 rounded-md whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-brand-accent">
       <span
         aria-hidden
-        className="bg-primary text-primary-foreground ring-brand-accent/70 grid size-9 place-items-center rounded-full text-sm font-extrabold tracking-tight ring-2"
+        className="bg-brand-accent text-brand grid size-9 place-items-center rounded-full text-sm font-extrabold tracking-tight"
       >
         PM
       </span>
