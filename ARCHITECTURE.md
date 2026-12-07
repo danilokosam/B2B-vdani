@@ -142,6 +142,8 @@ Tests construct use cases with in-memory fakes.
 | `DeliveryNoteRenderer` | `ReactPdfDeliveryNoteRenderer` (`@react-pdf/renderer`, on demand) | 4 |
 | `EmailSender` (+ `NotificationLog`, `OfficeDirectory`, `CustomerContacts`) | `ResendEmailSender` over HTTP, `RedirectingEmailSender` on staging; `DrizzleNotificationLog` | 5 |
 | Cross-module: `CustomerNotifier` (customers → notifications), `OrderNotifier` (orders → notifications) | Wired in the container; called after the change is saved, never throw (ADR-0011) | 5 |
+| `OrderStatisticsRepository` (read-only aggregates, SQL `GROUP BY` under RLS) | `DrizzleOrderStatisticsRepository` (ADR-0031) | UI/UX |
+| Cross-module: `ActiveCustomerSource` (orders ← customers) | Wired in the container (ADR-0031) | UI/UX |
 | `Clock` | `systemClock` | 0 |
 
 Interfaces are created only at these boundaries, not for every function.

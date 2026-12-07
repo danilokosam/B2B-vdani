@@ -1,7 +1,8 @@
 # ADR-0031: Order statistics for the office
 
-- **Status:** Proposed (requested by the product owner, 2026-12-07; first
-  version built, pending review)
+- **Status:** Accepted (product owner, 2026-12-07: the open points were left
+  to the implementer, with one requirement: every figure must say clearly
+  what it shows and what it means)
 - **Date:** 2026-12-07
 - **Relates to:** ADR-0008 (quantities per format), ADR-0009 (snapshots),
   ADR-0010 (order lifecycle), ADR-0019 (pricing basis pending),
@@ -45,10 +46,24 @@ they belong on one new screen or on each existing screen.
    shown in its own unit. Formats are ranked by amount, which can be
    compared across formats; quantities are never added across formats.
 4. **Period:** the last 4, 12, 26 or 52 weeks, ending with the current
-   week; default 12. Orders for later weeks are not counted yet.
+   week; default 12.
+   - **Orders already placed for later weeks are shown apart**
+     («Ya pedido para las próximas semanas», the next 13 weeks, longer
+     than the longest delivery horizon of 90 days) and never added to the
+     period. Mixing them in would make the history change every time a
+     customer orders ahead, and the last bars would look like growth that
+     has not happened yet.
+   - The **current week** is drawn lighter with a dashed border and named
+     «en curso» in words, because its figure can still grow.
 5. **Content of `/admin/estadisticas`:**
-   - totals of the period: amount, orders, average order;
-   - amount per week (bars), weeks without orders shown as zero;
+   - a box «Cómo se calculan estas cifras», always visible: without VAT,
+     prices as at each order, every order but cancelled ones (pending
+     included), by delivery week, ordered rather than delivered or invoiced;
+   - totals of the period: amount, orders, average order, each with one
+     line that says what it is;
+   - amount per week (bars), weeks without orders shown as zero, with the
+     best week in words and a table with every figure;
+   - orders already placed for the next weeks (see 4);
    - top 10 product formats by amount, with quantity and orders;
    - top 10 customers by amount, with orders and last delivery date;
    - **customers to call:** active customers whose last order was
@@ -76,11 +91,18 @@ they belong on one new screen or on each existing screen.
      dependency and client JavaScript for what plain bars already show.
      It can be proposed later if interactive charts are needed.
 8. The screen has its `PAGE_HELP` entry and its guided tour (ADR-0030).
+9. **Every block explains itself:** its description says what a bar or a
+   number is, what it is compared with and what is not included. The home
+   comparison says «frente a toda la semana pasada. Esta semana aún no ha
+   terminado», so a drop early in the week is not read as bad news.
 
 ## Consequences
 - The office sees trends without leaving the app and without a BI tool.
 - Working screens stay as fast as before; the home adds one small query.
 - Amounts may differ from the delivery notes when the delivered quantity
   differs from the ordered one; the screen says it shows ordered amounts.
+- Upcoming orders cost one more query on the statistics screen; it runs in
+  parallel with the others.
 - A later version can add per-screen mini charts, delivered amounts (once
-  the pricing basis is confirmed), route breakdowns and CSV export.
+  the pricing basis is confirmed), route breakdowns and CSV export
+  (PENDINGS.md).
