@@ -1,7 +1,7 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { CircleHelp } from "lucide-react";
+import { CircleHelp, Info } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "../lib/utils";
 
@@ -10,6 +10,8 @@ interface HelpTipProps {
   readonly topic: string;
   readonly children: ReactNode;
   readonly className?: string;
+  /** "?" helps with a screen or section; "i" explains a term, such as a column name. */
+  readonly icon?: "help" | "info";
 }
 
 /**
@@ -17,7 +19,8 @@ interface HelpTipProps {
  * tooltip: it opens on hover with a mouse and on tap on a phone, where most
  * customers use the portal, and it can hold a short list.
  */
-export function HelpTip({ topic, children, className }: HelpTipProps) {
+export function HelpTip({ topic, children, className, icon = "help" }: HelpTipProps) {
+  const Icon = icon === "info" ? Info : CircleHelp;
   return (
     <Popover.Root>
       <Popover.Trigger
@@ -29,7 +32,7 @@ export function HelpTip({ topic, children, className }: HelpTipProps) {
           className,
         )}
       >
-        <CircleHelp className="size-4" aria-hidden />
+        <Icon className="size-4" aria-hidden />
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner sideOffset={6} collisionPadding={12} className="z-50">

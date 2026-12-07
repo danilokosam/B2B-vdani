@@ -24,7 +24,7 @@ interface PageHeaderProps {
  */
 export function PageHeader({ title, summary, tips, helpTopic, meta, actions, className }: PageHeaderProps) {
   return (
-    <header className={cn("flex flex-wrap items-start justify-between gap-x-6 gap-y-3", className)}>
+    <header data-tour="page-header" className={cn("flex flex-wrap items-start justify-between gap-x-6 gap-y-3", className)}>
       <div className="grid min-w-0 gap-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <h1 className="font-heading text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>

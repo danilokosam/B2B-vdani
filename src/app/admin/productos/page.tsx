@@ -12,6 +12,8 @@ import { requireAdminPage } from "../../_components/guards";
 import { Plus } from "lucide-react";
 import { PageHeader } from "@/shared/ui/components/page-header";
 import { helpFor } from "../../_components/page-help";
+import { tourFor } from "../../_components/page-tours";
+import { PageTour } from "@/shared/ui/components/page-tour";
 
 export const metadata: Metadata = { title: "Productos" };
 
@@ -41,24 +43,28 @@ async function ProductsContent({ searchParams }: { searchParams: Promise<SearchP
     return `/admin/productos?${query.toString()}`;
   };
 
+  const tour = tourFor("/admin/productos");
+
   return (
     <AppShell session={session}>
       <div className="grid gap-6">
         <PageHeader
           title="Productos"
           {...helpFor("/admin/productos")}
+          meta={tour ? <PageTour tour={tour} /> : null}
           actions={
-            <Link href="/admin/productos/nuevo" className={buttonVariants()}>
+            <Link href="/admin/productos/nuevo" className={buttonVariants()} data-tour="new-product">
               <Plus aria-hidden />
               Nuevo producto
             </Link>
           }
         />
         <form method="get" className="grid gap-3 sm:grid-cols-[1fr_200px_auto] sm:items-end">
-          <TextField name="q" type="search" label="Buscar" placeholder="Nombre o SKU" defaultValue={search} />
+          <TextField name="q" type="search" label="Buscar" placeholder="Nombre o SKU" defaultValue={search} data-tour="search" />
           <SelectField
             name="estado"
             label="Mostrar"
+            data-tour="show"
             options={[
               { value: "", label: "Activos" },
               { value: "archivados", label: "Archivados" },

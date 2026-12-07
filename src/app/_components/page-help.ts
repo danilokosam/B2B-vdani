@@ -147,7 +147,11 @@ export const PAGE_HELP = {
   "/admin/productos": {
     name: "Productos",
     summary: "El catálogo: productos, sus formatos de venta y sus fotos.",
-    tips: ["Un producto se vende en uno o varios formatos (paquete, caja, kilo…).", "Los productos archivados dejan de verse en el catálogo."],
+    tips: [
+      "Un producto se vende en uno o varios formatos (paquete, caja, kilo…).",
+      "Los productos archivados dejan de verse en el catálogo.",
+      "Pulsa «Ver recorrido» para un paseo por la pantalla, y la i junto a cada columna para saber qué significa.",
+    ],
   },
   "/admin/productos/nuevo": {
     name: "Nuevo producto",

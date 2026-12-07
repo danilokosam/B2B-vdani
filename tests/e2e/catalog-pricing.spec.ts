@@ -40,7 +40,7 @@ test("an admin creates a product with a format, a photo and a price", async ({ p
   await page.getByLabel("Referencia (SKU)").fill(product.sku.toLowerCase());
   await page.getByLabel("Nombre", { exact: true }).fill(product.name);
   await page.getByLabel("Descripción (opcional)").fill("Chorizo artesanal colombiano.");
-  await page.getByLabel("IVA").selectOption({ label: "IVA 10 %" });
+  await page.getByLabel("IVA", { exact: true }).selectOption({ label: "IVA 10 %" });
   await page.getByRole("button", { name: "Crear producto" }).click();
   await expect(page.getByRole("heading", { level: 1, name: product.name })).toBeVisible();
   // The SKU was normalized to uppercase on the server.

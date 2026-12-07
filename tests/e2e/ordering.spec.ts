@@ -45,7 +45,7 @@ test("setup: an admin offers a product and approves two customers", async ({ pag
   await page.goto("/admin/productos/nuevo");
   await page.getByLabel("Referencia (SKU)").fill(product.sku);
   await page.getByLabel("Nombre", { exact: true }).fill(product.name);
-  await page.getByLabel("IVA").selectOption({ label: "IVA 10 %" });
+  await page.getByLabel("IVA", { exact: true }).selectOption({ label: "IVA 10 %" });
   await page.getByRole("button", { name: "Crear producto" }).click();
   await expect(page.getByRole("heading", { level: 1, name: product.name })).toBeVisible();
 
