@@ -68,6 +68,8 @@ test("the theme button switches to dark and remembers it", async ({ page }) => {
   await page.getByRole("button", { name: "Tema de color" }).click();
   await page.getByRole("button", { name: "Oscuro" }).click();
   await expect(html).toHaveClass(/\bdark\b/);
+  // Choosing closes the menu.
+  await expect(page.getByRole("button", { name: "Oscuro" })).toBeHidden();
 
   // Applied before the first paint on the next visit.
   await page.reload();
