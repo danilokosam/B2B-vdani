@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Figtree, Geist_Mono } from "next/font/google";
+import { Figtree } from "next/font/google";
 import "./globals.css";
 
-// Variable names match the tokens declared in globals.css (shadcn/ui theme).
+// Variable name matches the token declared in globals.css (shadcn/ui theme).
 // Figtree: friendly and very legible at small sizes, with clear figures for
 // prices and quantities; self-hosted by next/font (no request to Google at runtime).
-const fontSans = Figtree({ variable: "--font-sans", subsets: ["latin", "latin-ext"] });
-const fontMono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"] });
+// Only the "latin" subset: it already covers Spanish (á, é, ñ, ü, ¿, ¡) and €,
+// and every preloaded subset is one more file before the first paint.
+const fontSans = Figtree({ variable: "--font-sans", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: { default: "Portal mayorista", template: "%s · Portal mayorista" },
@@ -23,7 +24,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${fontSans.variable} ${fontMono.variable} h-full antialiased`}>
+    <html lang="es" className={`${fontSans.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );
