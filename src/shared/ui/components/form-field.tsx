@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { Input } from "./input";
 import { Label } from "./label";
@@ -42,21 +43,32 @@ type TextFieldProps = Omit<ComponentProps<"input">, "id" | "name"> & {
   readonly label: string;
   readonly error?: string | undefined;
   readonly hint?: string | undefined;
+  /** Decorative icon inside the field, on the left (the label still names it). */
+  readonly icon?: LucideIcon | undefined;
 };
 
-export function TextField({ name, id = name, label, error, hint, className, ...props }: TextFieldProps) {
+export function TextField({ name, id = name, label, error, hint, icon: Icon, className, ...props }: TextFieldProps) {
   return (
     <FieldShell id={id} label={label} error={error} hint={hint}>
-      {(describedBy) => (
-        <Input
-          id={id}
-          name={name}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={describedBy}
-          className={className}
-          {...props}
-        />
-      )}
+      {(describedBy) => {
+        const input = (
+          <Input
+            id={id}
+            name={name}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={describedBy}
+            className={cn(Icon && "pl-8", className)}
+            {...props}
+          />
+        );
+        if (!Icon) return input;
+        return (
+          <div className="relative">
+            <Icon className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" aria-hidden />
+            {input}
+          </div>
+        );
+      }}
     </FieldShell>
   );
 }

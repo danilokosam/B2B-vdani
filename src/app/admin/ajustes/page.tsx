@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { issuingIdentity } from "@/modules/company";
 import { CompanySettingsForm } from "@/modules/company/presentation/admin/company-settings-form";
+import { FormCard } from "@/shared/ui/components/form-card";
+import { ImageIcon, Trash2 } from "lucide-react";
 import { LogoForm } from "@/modules/company/presentation/admin/logo-form";
 import { BlackoutDateForm } from "@/modules/orders/presentation/admin/blackout-date-form";
 import { DeliverySettingsForm } from "@/modules/orders/presentation/admin/delivery-settings-form";
@@ -58,21 +60,25 @@ async function SettingsContent() {
               <AlertDescription>Completa la razón social, el CIF/NIF y la dirección fiscal.</AlertDescription>
             </Alert>
           ) : null}
-          <CompanySettingsForm action={updateCompanySettingsAction} settings={company} />
-          <div className="grid gap-3 rounded-lg border p-4">
+          <CompanySettingsForm action={updateCompanySettingsAction} settings={company} fiscalComplete={identity.ok} />
+          <FormCard as="div" icon={ImageIcon} title="Logotipo" description="Aparece en la cabecera de los albaranes nuevos.">
             {company.logoStorageKey ? (
               <div className="flex flex-wrap items-center gap-4">
-                {/* eslint-disable-next-line @next/next/no-img-element -- private, session-bound image */}
-                <img src="/admin/ajustes/logo" alt="Logotipo actual" className="max-h-16 max-w-48 object-contain" />
+                {/* White behind the logo, as on the printed albarán, in light and dark mode. */}
+                <div className="grid h-20 w-48 place-items-center rounded-lg border bg-white p-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- private, session-bound image */}
+                  <img src="/admin/ajustes/logo" alt="Logotipo actual" className="max-h-16 max-w-44 object-contain" />
+                </div>
                 <ActionButton action={removeLogoAction} variant="outline" size="sm" confirmMessage="¿Quitar el logotipo de los nuevos albaranes?">
+                  <Trash2 aria-hidden />
                   Quitar logotipo
                 </ActionButton>
               </div>
             ) : (
-              <p className="text-muted-foreground text-sm">Sin logotipo.</p>
+              <div className="text-muted-foreground grid h-20 w-48 place-items-center rounded-lg border border-dashed text-sm">Sin logotipo</div>
             )}
             <LogoForm action={uploadLogoAction} />
-          </div>
+          </FormCard>
         </section>
         <Separator />
         <div className="grid gap-1">
