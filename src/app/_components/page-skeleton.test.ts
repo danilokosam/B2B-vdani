@@ -13,6 +13,12 @@ describe("PageSkeleton", () => {
     expect(html).toContain("view-transition-name:site-header");
   });
 
+  it("keeps the side menu column still, at the same width as the real one", () => {
+    const html = render();
+    expect(html).toContain("view-transition-name:site-sidebar");
+    expect(html).toMatch(/<aside[^>]*lg:w-16[^>]*xl:w-60/);
+  });
+
   it("announces loading to screen readers and offers nothing to click", () => {
     const html = render("list");
     expect(html).toContain('role="status"');
