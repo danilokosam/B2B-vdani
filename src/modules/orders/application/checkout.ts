@@ -16,6 +16,7 @@ import type {
   OrderingCustomerSource,
   OrderingPriceSource,
   OrderItemSnapshot,
+  OrderNotifier,
   OrderRepository,
 } from "./ports";
 
@@ -64,7 +65,9 @@ const dateNotAvailable = () =>
  * delivery date against the configured rules (ADR-0013) and the minimum.
  * Nothing priced by the browser is used.
  */
-export function makePlaceOrder(deps: CheckoutDeps & { readonly customers: OrderingCustomerSource; readonly orders: OrderRepository }) {
+export function makePlaceOrder(
+  deps: CheckoutDeps & { readonly customers: OrderingCustomerSource; readonly orders: OrderRepository; readonly notifier: OrderNotifier },
+) {
   return async (session: Session | null, input: unknown): Promise<Result<{ orderId: string; orderNumber: string }, AppError>> => {
     const actor = requireActiveCustomer(session);
     if (!actor.ok) return actor;
@@ -111,7 +114,7 @@ export function makePlaceOrder(deps: CheckoutDeps & { readonly customers: Orderi
         : [],
     );
     const { totals } = cart.priced;
-    return deps.orders.place(actor.value, {
+    const placed = await deps.orders.place(actor.value, {
       customerId: customer.id,
       placedByUserId: actor.value.userId,
       cartVersion: parsed.value.cartVersion,
@@ -128,5 +131,16 @@ export function makePlaceOrder(deps: CheckoutDeps & { readonly customers: Orderi
       placedAt,
       items,
     });
+    if (placed.ok) {
+      await deps.notifier.orderPlaced(actor.value, {
+        orderId: placed.value.orderId,
+        orderNumber: placed.value.orderNumber,
+        customerId: customer.id,
+        businessName: customer.businessName,
+        deliveryDate: date.value.toString(),
+        total: totals.total.toDecimalString(),
+      });
+    }
+    return placed;
   };
 }

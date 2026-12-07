@@ -2,14 +2,14 @@ import { conflictError, type AppError } from "@/shared/kernel/errors";
 import { parseInput } from "@/shared/kernel/parse-input";
 import { err, ok, type Result } from "@/shared/kernel/result";
 import { registrationSchema } from "./inputs";
-import type { AccountProvisioner, CustomerRepository } from "./ports";
+import type { AccountProvisioner, CustomerNotifier, CustomerRepository } from "./ports";
 
 /**
  * Public B2B application form. Creates the login and a customer in
  * PENDING_APPROVAL; an administrator must approve it before any private data
  * (catalog, prices) becomes visible.
  */
-export function makeRegisterCustomer(deps: { customers: CustomerRepository; accounts: AccountProvisioner }) {
+export function makeRegisterCustomer(deps: { customers: CustomerRepository; accounts: AccountProvisioner; notifier: CustomerNotifier }) {
   return async (input: unknown): Promise<Result<{ customerId: string }, AppError>> => {
     const parsed = parseInput(registrationSchema, input);
     if (!parsed.ok) return parsed;
@@ -28,8 +28,9 @@ export function makeRegisterCustomer(deps: { customers: CustomerRepository; acco
     });
     if (!account.ok) return account;
 
+    let created: { customerId: string };
     try {
-      const created = await deps.customers.createRegistration({
+      created = await deps.customers.createRegistration({
         userId: account.value.userId,
         businessName: data.businessName,
         taxId: data.taxId,
@@ -41,11 +42,19 @@ export function makeRegisterCustomer(deps: { customers: CustomerRepository; acco
         deliveryAddress: data.deliveryAddress ?? { ...data.billingAddress, instructions: null },
         estimatedOrderVolume: data.estimatedOrderVolume,
       });
-      return ok(created);
     } catch (error) {
       // Compensation: never leave a login without a customer.
       await deps.accounts.removeAccount(account.value.userId);
       throw error;
     }
+    // After the registration is saved, outside the compensation block.
+    await deps.notifier.registrationReceived({
+      customerId: created.customerId,
+      businessName: data.businessName,
+      contactName: data.contactName,
+      email: data.email,
+      city: data.billingAddress.city,
+    });
+    return ok(created);
   };
 }

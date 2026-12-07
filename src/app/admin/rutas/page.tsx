@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { RouteForm } from "@/modules/delivery/presentation/admin/route-form";
 import { getContainer } from "@/server/container";
 import { Badge } from "@/shared/ui/components/badge";
-import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
+import { PageSkeleton } from "../../_components/page-skeleton";
 import { Separator } from "@/shared/ui/components/separator";
 import { AppShell } from "../../_components/app-shell";
 import { requireAdminPage } from "../../_components/guards";
@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Rutas" };
 
 export default function RoutesPage() {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="list" />}>
       <RoutesContent />
     </Suspense>
   );

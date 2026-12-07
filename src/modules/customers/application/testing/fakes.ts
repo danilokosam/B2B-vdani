@@ -7,11 +7,27 @@ import type {
   CustomerLink,
   CustomerListFilter,
   CustomerListPage,
+  CustomerNotice,
+  CustomerNotifier,
   CustomerProfileUpdate,
   CustomerRepository,
   NewCustomerRegistration,
   PriceListDirectory,
 } from "../ports";
+
+/** Records the notifications the use cases ask for. */
+export class FakeCustomerNotifier implements CustomerNotifier {
+  readonly events: { type: string; notice: CustomerNotice | (CustomerNotice & { reason: string }) }[] = [];
+  async registrationReceived(notice: CustomerNotice) {
+    this.events.push({ type: "registrationReceived", notice });
+  }
+  async accountApproved(notice: CustomerNotice) {
+    this.events.push({ type: "accountApproved", notice });
+  }
+  async accountRejected(notice: CustomerNotice & { reason: string }) {
+    this.events.push({ type: "accountRejected", notice });
+  }
+}
 
 /** In-memory test doubles for customers ports (no RLS: authorization is the use cases' job). */
 export class FakeCustomerRepository implements CustomerRepository {

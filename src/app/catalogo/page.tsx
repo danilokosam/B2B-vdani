@@ -6,7 +6,7 @@ import { getContainer } from "@/server/container";
 import { getPriceDisplay } from "../_components/price-display";
 import { Button, buttonVariants } from "@/shared/ui/components/button";
 import { TextField } from "@/shared/ui/components/form-field";
-import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
+import { PageSkeleton } from "../_components/page-skeleton";
 import { AppShell } from "../_components/app-shell";
 import { requireActiveCustomerPage } from "../_components/guards";
 import { renderAddToCart } from "./_components/add-to-cart";
@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: "Catálogo" };
 
 export default function CatalogPage({ searchParams }: PageProps<"/catalogo">) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="cards" />}>
       <CatalogContent searchParams={searchParams} />
     </Suspense>
   );

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { buttonVariants } from "@/shared/ui/components/button";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/components/alert";
-import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
+import { PageSkeleton } from "../_components/page-skeleton";
 import { getContainer } from "@/server/container";
 import { AppShell } from "../_components/app-shell";
 import { requireCustomerPage } from "../_components/guards";
@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "Mi cuenta" };
 
 export default function AccountPage() {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="cards" />}>
       <AccountContent />
     </Suspense>
   );

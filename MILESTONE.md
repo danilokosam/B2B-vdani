@@ -4,43 +4,47 @@ Previous milestones: [Milestone 0](docs/milestones/milestone-0.md) ·
 [Milestone 1](docs/milestones/milestone-1.md) ·
 [Milestone 2](docs/milestones/milestone-2.md) ·
 [Milestone 3](docs/milestones/milestone-3.md) ·
-[Milestone 4](docs/milestones/milestone-4.md) (all approved 2026-12-06).
+[Milestone 4](docs/milestones/milestone-4.md) (all approved 2026-12-06) ·
+[Visual design and in-app guidance](docs/milestones/interim-design-guidance.md) (approved 2026-12-07).
 
-## Between Milestone 4 and Milestone 5 — Visual design and in-app guidance
+## Milestone 5 — Notifications and production readiness
 
-**Status:** ✅ APPROVED by the product owner on 2026-12-07 (requested
-2026-12-06; merged in PR #9). The product owner approved starting Milestone 5
-the same day.
+**Status:** 🚧 IN PROGRESS (approved to start by the product owner on
+2026-12-07). Scope: ROADMAP M5, ADR-0011 (notifications), ADR-0018 §4
+(staging).
 
 ### Objectives
-- A colour palette and typeface that suit the business (an artisan
-  sausage manufacturer) and stay readable and accessible.
-- Short, plain-language guidance on every page, section and main button,
-  so a non-technical person knows what each part does.
-- Keep it brief: the detailed user manual (one page per screen, viewable
-  and downloadable as PDF) comes later and will reuse the same help texts.
+- Customers and the office receive short e-mails at the key moments, and a
+  failed e-mail never undoes an order.
+- Two hosted environments, **staging** and **production**, fully separate
+  (own Supabase project in the EU, own variables, no shared secrets).
+- Staging hosts the **demo profile**: the invented business from
+  `pnpm demo:seed`, so the client can try the app before going live.
+- A security and performance review before production, and the operations
+  documentation to run it.
 
 ### Tasks and acceptance criteria
 | # | Task | Acceptance criteria | Status |
 |---|---|---|---|
-| 1 | Palette, status colours and typeface | Tokens only; WCAG AA text contrast; no new dependency | ✅ |
-| 2 | Help registry for every page | Unit test: every page covered, none stale, texts short | ✅ |
-| 3 | `PageHeader`, `SectionHeader`, `HelpTip` (tap and hover) | Applied to every page; key sections explained | ✅ |
-| 4 | Home screens and menu | `/admin/inicio` (admin landing), cards on `/cuenta`; icons and current section | ✅ |
-| 5 | E2E | `guidance.spec.ts`; existing journeys updated for the new landing page and menu | ✅ |
-| 6 | Docs | ADR-0021, FEATURES, ARCHITECTURE, TESTING, DECISIONS, CLAUDE.md | ✅ |
-| 7 | Responsive header | One row aligned with the content; side menu below 1280 px; no overflow from 375 px | ✅ |
-| 8 | Realistic demo data (brought forward at the owner's request, 2026-12-06) | `pnpm demo:seed`: coherent invented business through the use cases; local databases only | ✅ |
+| 1 | `notifications` module (ADR-0011) | `NotificationSender` port; Resend adapter over HTTP (no new dependency); in-memory adapter for tests; `notification_log` (PENDING → SENT/FAILED, attempts, error code without PII); sent after commit, a failure never fails the business operation | ✅ `notifications` module, `notification_log` (+ RLS), Resend adapter, redirect for staging; the demo seed sends nothing |
+| 2 | Spanish e-mail templates | Registration received (customer) and new request (office); account approved / rejected (with reason); order received (customer) and new order (office); order confirmed, cancelled by the office (with reason), out for delivery | ✅ Plain text + simple HTML, escaped; exact euro and date formatting |
+| 3 | Retry and visibility | Admin page lists failed e-mails and retries them; unit + integration tests | ✅ `/admin/correos`, home warning; unit, integration (log + RLS) and E2E tests |
+| 4 | Staging and production on Supabase | Two projects (EU), migrations applied to staging first (`supabase db push`), Storage bucket, Auth settings (sign-up disabled, redirect URLs) | ✅ Both projects created (2026-12-07): migrations, config (Data API without `public`, sign-up disabled), private bucket. Production gets the notifications migrations before the M5 merge; Auth URLs pending (PENDINGS.md) |
+| 5 | Vercel deployment | Production deploys `main`; Preview uses only staging variables; server-only secrets; build green | ✅ Project `b2b-vdani`; Preview deploys every branch with staging values. Stable staging URL `b2b-vdani-staging.vercel.app` follows the `staging` branch (OPERATIONS.md §1) |
+| 6 | Demo profile on staging | Demo seed runs against staging only through an explicit opt-in; never against production | ✅ `--staging` + both URLs must be staging; staging seeded 2026-12-07 |
+| 7 | Smoke checks | Non-destructive checks against staging after each deploy (home, sign-in page, health); nothing runs against production data | ✅ `GET /salud`; `pnpm smoke <url>` (GET only); workflow `smoke.yml` after each successful Preview deployment |
+| 8 | Security and performance review | Headers, RLS and grants re-checked, dependency audit, Lighthouse on key pages; findings fixed or recorded | ✅ Headers added; RLS/grants re-checked on local, staging and production; audit clean for production deps; Lighthouse 90–97 performance, 100 accessibility. Fonts trimmed, skeletons and view transitions (ADR-0024). Report: [docs/reviews/m5-security-performance-review.md](docs/reviews/m5-security-performance-review.md) |
+| 9 | Operations documentation | `OPERATIONS.md`: environments, deploy, migrations, backups, secrets rotation, incident checklist | ✅ [OPERATIONS.md](OPERATIONS.md) |
+| 10 | Docs | ADR(s) for the decisions taken, FEATURES, ARCHITECTURE, SECURITY, TESTING, DATABASE, README | ✅ Updated; open items in [PENDINGS.md](PENDINGS.md) |
 
-### Results
-- Unit 403, integration 92 and E2E 50 (mobile and desktop) tests pass;
-  `pnpm check` green.
-- Two interface bugs found and fixed:
-  - links styled as outline buttons had no border;
-  - the menu could not scroll on a phone, so its last entries were
-    unreachable (found by the E2E suite).
+### Decisions (product owner, 2026-12-07; ADR-0022)
+- **E-mails:** the list in task 2 is approved. Office e-mails go to the company e-mail set in `/admin/ajustes`.
+- **No domain yet:**
+  - staging redirects every e-mail to one test address;
+  - production sends nothing until a domain is verified in Resend.
+- **Accounts:** Vercel account available. Supabase projects go in the DEVDANI2 organization (EU), free plan; another project is paused to free the second slot.
 
-### Pending manufacturer confirmation (unchanged, ADR-0019)
+### Pending manufacturer confirmation (unchanged, ADR-0019; still open)
 1. Pricing basis for variable weight: ordered quantity, delivered quantity or
    actual weight? The same for every product?
 2. Which products are sold by weight, which are packages with a nominal
@@ -55,5 +59,7 @@ the same day.
 
 ### Definition of Done
 - [x] Tests green (unit, integration, E2E); `pnpm check` green
-- [x] Green in CI (pull request #9)
-- [x] Docs updated; product owner review (approved 2026-12-07)
+- [x] Green in CI (pull request)
+- [x] Staging and production deployed; smoke checks green on staging
+- [x] Docs updated (open items: PENDINGS.md)
+- [ ] Product owner review and approval (merged to `main` on request, 2026-12-07)

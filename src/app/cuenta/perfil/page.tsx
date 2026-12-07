@@ -4,7 +4,7 @@ import { CustomerStatusBadge } from "@/modules/customers/presentation/customer-s
 import { BUSINESS_TYPE_LABELS } from "@/modules/customers/presentation/labels";
 import { ProfileForm } from "@/modules/customers/presentation/profile-form";
 import { getContainer } from "@/server/container";
-import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
+import { PageSkeleton } from "../../_components/page-skeleton";
 import { AppShell } from "../../_components/app-shell";
 import { requireCustomerPage } from "../../_components/guards";
 import { updateProfileAction } from "./actions";
@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Mi perfil" };
 
 export default function ProfilePage() {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="form" />}>
       <ProfileContent />
     </Suspense>
   );

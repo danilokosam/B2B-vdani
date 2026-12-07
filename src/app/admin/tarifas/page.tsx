@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { PriceListForm } from "@/modules/pricing/presentation/admin/price-list-form";
 import { getContainer } from "@/server/container";
 import { Badge } from "@/shared/ui/components/badge";
-import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
+import { PageSkeleton } from "../../_components/page-skeleton";
 import { AppShell } from "../../_components/app-shell";
 import { requireAdminPage } from "../../_components/guards";
 import { createPriceListAction } from "./actions";
@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Tarifas" };
 
 export default function PriceListsPage() {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="list" />}>
       <PriceListsContent />
     </Suspense>
   );

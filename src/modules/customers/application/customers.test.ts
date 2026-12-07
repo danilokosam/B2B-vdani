@@ -11,7 +11,7 @@ import {
 import { makeGetCustomerForAdmin, makeListCustomers } from "./admin-queries";
 import { makeGetMyCustomerProfile, makeUpdateMyCustomerProfile } from "./my-profile";
 import { makeRegisterCustomer } from "./register-customer";
-import { FakeAccountProvisioner, FakeCustomerRepository, FakePriceListDirectory } from "./testing/fakes";
+import { FakeAccountProvisioner, FakeCustomerNotifier, FakeCustomerRepository, FakePriceListDirectory } from "./testing/fakes";
 import { makeUpdateCustomerByAdmin } from "./update-customer-by-admin";
 
 const NOW = new Date("2026-12-06T10:00:00Z");
@@ -41,14 +41,16 @@ const validRegistration = {
 let customers: FakeCustomerRepository;
 let accounts: FakeAccountProvisioner;
 let priceLists: FakePriceListDirectory;
+let notifier: FakeCustomerNotifier;
 
 beforeEach(() => {
   customers = new FakeCustomerRepository();
   accounts = new FakeAccountProvisioner();
   priceLists = new FakePriceListDirectory(new Set([PRICE_LIST]));
+  notifier = new FakeCustomerNotifier();
 });
 
-const register = (input: unknown) => makeRegisterCustomer({ customers, accounts })(input);
+const register = (input: unknown) => makeRegisterCustomer({ customers, accounts, notifier })(input);
 
 async function registeredCustomer(overrides: Record<string, unknown> = {}): Promise<Customer> {
   const result = await register({ ...validRegistration, ...overrides });
@@ -133,9 +135,48 @@ describe("registerCustomer", () => {
   });
 });
 
+describe("e-mail notifications (ADR-0022)", () => {
+  it("tells the applicant and the office once the registration is saved", async () => {
+    const customer = await registeredCustomer();
+    expect(notifier.events).toEqual([
+      {
+        type: "registrationReceived",
+        notice: { customerId: customer.id, businessName: "Restaurante El Fogón", contactName: "Ana Pérez", email: "ana@elfogon.es", city: "Madrid" },
+      },
+    ]);
+  });
+
+  it("sends nothing when the registration is refused", async () => {
+    await registeredCustomer();
+    notifier.events.length = 0;
+    expect((await register(validRegistration)).ok).toBe(false);
+    expect(notifier.events).toEqual([]);
+  });
+
+  it("tells the customer when the account is approved or rejected, with the reason", async () => {
+    const approved = await registeredCustomer();
+    const rejected = await registeredCustomer({ taxId: "12345678Z", email: "otro@example.com" });
+    notifier.events.length = 0;
+    await makeApproveCustomer({ customers, priceLists, clock, notifier })(adminSession, { customerId: approved.id, priceListId: PRICE_LIST });
+    await makeRejectCustomer({ customers, clock, notifier })(adminSession, { customerId: rejected.id, reason: "Fuera de zona" });
+    expect(notifier.events.map((e) => [e.type, e.notice.email, "reason" in e.notice ? e.notice.reason : null])).toEqual([
+      ["accountApproved", "ana@elfogon.es", null],
+      ["accountRejected", "otro@example.com", "Fuera de zona"],
+    ]);
+  });
+
+  it("sends nothing when the status change is not saved", async () => {
+    const customer = await registeredCustomer();
+    notifier.events.length = 0;
+    customers.simulateConcurrentStatusChange = true;
+    await makeApproveCustomer({ customers, priceLists, clock, notifier })(adminSession, { customerId: customer.id, priceListId: PRICE_LIST });
+    expect(notifier.events).toEqual([]);
+  });
+});
+
 describe("admin customer management", () => {
   const approve = (session: Session | null, input: unknown) =>
-    makeApproveCustomer({ customers, priceLists, clock })(session, input);
+    makeApproveCustomer({ customers, priceLists, clock, notifier })(session, input);
 
   it("lists and reads customers only for admins", async () => {
     const customer = await registeredCustomer();
@@ -185,7 +226,7 @@ describe("admin customer management", () => {
 
   it("rejects with a reason, deactivates and reactivates", async () => {
     const pending = await registeredCustomer();
-    const rejected = await makeRejectCustomer({ customers, clock })(adminSession, { customerId: pending.id, reason: "Fuera de zona" });
+    const rejected = await makeRejectCustomer({ customers, clock, notifier })(adminSession, { customerId: pending.id, reason: "Fuera de zona" });
     expect(rejected.ok).toBe(true);
     expect(customers.customers.get(pending.id)?.status).toBe("REJECTED");
 
@@ -198,7 +239,7 @@ describe("admin customer management", () => {
   });
 
   it("validates status-change input", async () => {
-    const result = await makeRejectCustomer({ customers, clock })(adminSession, { customerId: "nope", reason: "" });
+    const result = await makeRejectCustomer({ customers, clock, notifier })(adminSession, { customerId: "nope", reason: "" });
     expect(!result.ok && result.error.code).toBe("INVALID_INPUT");
   });
 });
@@ -240,7 +281,7 @@ describe("updateCustomerByAdmin", () => {
 
   it("does not allow removing the price list of an active customer", async () => {
     const customer = await registeredCustomer();
-    await makeApproveCustomer({ customers, priceLists, clock })(adminSession, { customerId: customer.id, priceListId: PRICE_LIST });
+    await makeApproveCustomer({ customers, priceLists, clock, notifier })(adminSession, { customerId: customer.id, priceListId: PRICE_LIST });
     const result = await update(adminSession, customer.id, { ...editable(customers.customers.get(customer.id)!), priceListId: null });
     expect(!result.ok && result.error.code).toBe("PRICE_LIST_REQUIRED");
   });
@@ -288,7 +329,7 @@ describe("customer profile", () => {
 
   it("does not allow rejected or deactivated customers to edit their profile", async () => {
     const customer = await registeredCustomer();
-    await makeRejectCustomer({ customers, clock })(adminSession, { customerId: customer.id, reason: "No" });
+    await makeRejectCustomer({ customers, clock, notifier })(adminSession, { customerId: customer.id, reason: "No" });
     const result = await makeUpdateMyCustomerProfile({ customers })(sessionFor(customer), profileUpdate);
     expect(!result.ok && result.error.code).toBe("PROFILE_NOT_EDITABLE");
   });

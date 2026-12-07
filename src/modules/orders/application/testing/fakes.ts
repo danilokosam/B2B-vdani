@@ -23,11 +23,24 @@ import type {
   OrderingCustomer,
   OrderingCustomerSource,
   OrderingPriceSource,
+  OrderNotice,
+  OrderNotifier,
   OrderPage,
   OrderRepository,
   RouteCustomerSource,
   StatusChange,
 } from "../ports";
+
+/** Records the notifications the use cases ask for. */
+export class FakeOrderNotifier implements OrderNotifier {
+  readonly events: { type: string; actor: string; notice: OrderNotice | (OrderNotice & { status: string; reason: string | null }) }[] = [];
+  async orderPlaced(actor: Actor, notice: OrderNotice) {
+    this.events.push({ type: "orderPlaced", actor: actor.userId, notice });
+  }
+  async orderStatusChanged(actor: Actor, notice: OrderNotice & { status: "CONFIRMED" | "CANCELLED" | "IN_DELIVERY"; reason: string | null }) {
+    this.events.push({ type: "orderStatusChanged", actor: actor.userId, notice });
+  }
+}
 
 /** Valid RFC 4122 v4 ids (zod checks version and variant); the prefix keeps families apart. */
 export const fakeUuid = (prefix: string, n: number) => `00000000-0000-4${prefix.slice(0, 3)}-8000-${String(n).padStart(12, "0")}`;

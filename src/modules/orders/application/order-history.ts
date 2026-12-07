@@ -6,9 +6,9 @@ import { parseInput } from "@/shared/kernel/parse-input";
 import { err, ok, type Result } from "@/shared/kernel/result";
 import { calculateTaxTotals, VatRate, type VatBreakdownEntry } from "@/shared/kernel/vat";
 import { addToCartQuantity, MAX_CART_LINES } from "../domain/cart";
-import { checkStatusTransition, ORDER_STATUSES, type StatusChangeRole } from "../domain/order-status";
+import { checkStatusTransition, isCustomerNotified, ORDER_STATUSES, type StatusChangeRole } from "../domain/order-status";
 import { orderListSchema, statusReasonSchema } from "./inputs";
-import type { CartLine, CartRepository, OrderableFormatSource, OrderDetail, OrderingPriceSource, OrderPage, OrderRepository } from "./ports";
+import type { CartLine, CartRepository, OrderableFormatSource, OrderDetail, OrderingPriceSource, OrderNotifier, OrderPage, OrderRepository } from "./ports";
 import { isUuid } from "./shared";
 
 export const ORDER_PAGE_SIZE = 20;
@@ -91,7 +91,7 @@ export function makeCancelMyOrder(deps: { readonly orders: OrderRepository; read
 const statusChangeSchema = statusReasonSchema.extend({ to: z.enum(ORDER_STATUSES, { error: "invalid_option" }) });
 
 /** Admin status changes (UI in Milestone 4). */
-export function makeChangeOrderStatus(deps: { readonly orders: OrderRepository; readonly clock: Clock }) {
+export function makeChangeOrderStatus(deps: { readonly orders: OrderRepository; readonly clock: Clock; readonly notifier: OrderNotifier }) {
   return async (session: Session | null, orderId: string, input: unknown): Promise<Result<void, AppError>> => {
     const actor = requireAdmin(session);
     if (!actor.ok) return actor;
@@ -99,7 +99,21 @@ export function makeChangeOrderStatus(deps: { readonly orders: OrderRepository; 
     if (!parsed.ok) return parsed;
     const order = isUuid(orderId) ? await deps.orders.findById(actor.value, orderId) : null;
     if (!order) return orderNotFound();
-    return applyStatusChange(deps, actor.value, order, { to: parsed.value.to, role: "ADMIN", reason: parsed.value.reason });
+    const changed = await applyStatusChange(deps, actor.value, order, { to: parsed.value.to, role: "ADMIN", reason: parsed.value.reason });
+    const to = parsed.value.to;
+    if (changed.ok && isCustomerNotified(to)) {
+      await deps.notifier.orderStatusChanged(actor.value, {
+        orderId: order.id,
+        orderNumber: order.orderNumber,
+        customerId: order.customerId,
+        businessName: order.customerBusinessName,
+        deliveryDate: order.requestedDeliveryDate.toString(),
+        total: order.total.toDecimalString(),
+        status: to,
+        reason: parsed.value.reason,
+      });
+    }
+    return changed;
   };
 }
 

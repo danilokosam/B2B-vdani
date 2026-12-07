@@ -11,7 +11,7 @@ import {
   type Customer,
 } from "../domain/customer";
 import { approveSchema, customerIdSchema, rejectSchema } from "./inputs";
-import type { CustomerRepository, PriceListDirectory } from "./ports";
+import type { CustomerNotice, CustomerNotifier, CustomerRepository, PriceListDirectory } from "./ports";
 
 type StatusCommand = (session: Session | null, input: unknown) => Promise<Result<Customer, AppError>>;
 
@@ -28,6 +28,8 @@ function statusCommand<I extends { customerId: string }>(
     input: I,
     context: { actorUserId: string; at: Date },
   ) => Promise<Result<Customer, AppError>> | Result<Customer, AppError>,
+  /** Runs once the change is saved (e.g. the customer's e-mail). */
+  afterSave?: (customer: Customer) => Promise<void>,
 ): StatusCommand {
   return async (session, rawInput) => {
     const admin = requireAdmin(session);
@@ -43,22 +45,39 @@ function statusCommand<I extends { customerId: string }>(
 
     const saved = await deps.customers.saveStatusChange(admin.value, next.value, current.status);
     if (!saved) return err(conflictError("CUSTOMER_STATUS_CHANGED", "The customer was modified by someone else"));
+    await afterSave?.(next.value);
     return ok(next.value);
   };
 }
 
-export function makeApproveCustomer(deps: { customers: CustomerRepository; priceLists: PriceListDirectory; clock: Clock }) {
-  return statusCommand(deps, approveSchema, async (customer, input, context) => {
-    if (!(await deps.priceLists.exists({ userId: context.actorUserId }, input.priceListId))) {
-      return err(notFoundError("PRICE_LIST_NOT_FOUND", "Price list not found"));
-    }
-    return approveCustomer(customer, { ...context, priceListId: input.priceListId });
-  });
+const noticeOf = (customer: Customer): CustomerNotice => ({
+  customerId: customer.id,
+  businessName: customer.businessName,
+  contactName: customer.contactName,
+  email: customer.email,
+  city: customer.billingAddress.city,
+});
+
+export function makeApproveCustomer(deps: { customers: CustomerRepository; priceLists: PriceListDirectory; clock: Clock; notifier: CustomerNotifier }) {
+  return statusCommand(
+    deps,
+    approveSchema,
+    async (customer, input, context) => {
+      if (!(await deps.priceLists.exists({ userId: context.actorUserId }, input.priceListId))) {
+        return err(notFoundError("PRICE_LIST_NOT_FOUND", "Price list not found"));
+      }
+      return approveCustomer(customer, { ...context, priceListId: input.priceListId });
+    },
+    (approved) => deps.notifier.accountApproved(noticeOf(approved)),
+  );
 }
 
-export function makeRejectCustomer(deps: { customers: CustomerRepository; clock: Clock }) {
-  return statusCommand(deps, rejectSchema, (customer, input, context) =>
-    rejectCustomer(customer, { ...context, reason: input.reason }),
+export function makeRejectCustomer(deps: { customers: CustomerRepository; clock: Clock; notifier: CustomerNotifier }) {
+  return statusCommand(
+    deps,
+    rejectSchema,
+    (customer, input, context) => rejectCustomer(customer, { ...context, reason: input.reason }),
+    (rejected) => deps.notifier.accountRejected({ ...noticeOf(rejected), reason: rejected.rejectionReason ?? "" }),
   );
 }
 

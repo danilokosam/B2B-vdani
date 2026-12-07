@@ -111,8 +111,10 @@ the product owner. Do not silently expand scope or add dependencies.
 
 ## 9. Documentation map
 README.md (setup) · MILESTONE.md (current work) · ROADMAP.md · FEATURES.md ·
-ARCHITECTURE.md · DATABASE.md · SECURITY.md · TESTING.md · DECISIONS.md
-(ADR index, `docs/architecture/ADR/`). Supersede ADRs; never rewrite them.
+ARCHITECTURE.md · DATABASE.md · SECURITY.md · TESTING.md · OPERATIONS.md
+(hosted environments) · PENDINGS.md (open MVP items; keep current) ·
+DECISIONS.md (ADR index, `docs/architecture/ADR/`). Supersede ADRs; never
+rewrite them. Hosted secrets: `.env.hosted-*` only, never `.env.production*`.
 
 ## 10. Environment notes
 - Local Supabase uses ports **553xx** (another project uses the default 543xx).

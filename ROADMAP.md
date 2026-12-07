@@ -10,7 +10,7 @@ the next one starts. Scope changes are recorded here.
 | 2 | Product catalog and pricing | Approved (2026-12-06) |
 | 3 | Shopping cart and orders | Approved (2026-12-06) |
 | 4 | Administration and operations | Approved (2026-12-06) |
-| 5 | Notifications and production readiness | Not started |
+| 5 | Notifications and production readiness | In progress (started 2026-12-07) |
 
 ## M0 — Foundation
 Next.js/TS/Tailwind/shadcn setup, Drizzle + local Supabase, env validation,

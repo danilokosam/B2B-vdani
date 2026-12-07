@@ -3,15 +3,18 @@
  * an artisan Colombian sausage maker near Madrid, its catalog, price lists,
  * routes, customers and six weeks of orders with their delivery notes.
  *
- *   pnpm db:reset && pnpm demo:seed
+ *   pnpm db:reset && pnpm demo:seed                  # local
+ *   (staging variables in the environment) pnpm demo:seed --staging
  *
  * Everything goes through the application's use cases (prices computed on the
  * server, status history, delivery-note numbering), with a simulated clock so
  * past orders have coherent dates. All names, tax ids and addresses are
  * fictitious; e-mail addresses use the reserved `.example` domain.
  *
- * Safety: refuses to run unless the database and Supabase are on localhost,
- * and unless the database has no customers yet (run `pnpm db:reset` first).
+ * Safety (ADR-0018, ADR-0022): runs only against the local Supabase, or
+ * against the staging project when `--staging` is passed and both URLs point
+ * at it. The production project can never match. It also refuses a database
+ * that already has customers.
  */
 import { loadEnvConfig } from "@next/env";
 import postgres from "postgres";
@@ -44,6 +47,12 @@ const chance = (p: number) => random() < p;
 const pick = <T>(items: readonly T[]): T => items[Math.floor(random() * items.length)] as T;
 
 const isLocal = (url: string) => ["localhost", "127.0.0.1", "::1", "[::1]"].includes(new URL(url).hostname);
+
+/** The only hosted project the demo may fill: staging (fictitious data only, ADR-0022). */
+const STAGING_PROJECT_REF = "qbtnsxsammdgwsbfnmwu";
+const isStaging = (supabaseUrl: string, databaseUrl: string) =>
+  new URL(supabaseUrl).hostname === `${STAGING_PROJECT_REF}.supabase.co` &&
+  decodeURIComponent(new URL(databaseUrl).username).endsWith(`.${STAGING_PROJECT_REF}`);
 
 /** Valid Spanish CIF (company tax id) from a letter, a province code and five digits. */
 function cif(letter: string, digits7: string): string {
@@ -469,11 +478,16 @@ async function main(): Promise<void> {
   loadEnvConfig(process.cwd());
   const databaseUrl = process.env.DATABASE_URL ?? "";
   const supabaseUrl = process.env.SUPABASE_URL ?? "";
-  if (!databaseUrl || !supabaseUrl || !isLocal(databaseUrl) || !isLocal(supabaseUrl)) {
-    throw new Error("The demo seed only runs against the local Supabase (localhost). Nothing was changed.");
+  const toStaging = process.argv.includes("--staging");
+  const allowed = toStaging
+    ? Boolean(databaseUrl && supabaseUrl) && isStaging(supabaseUrl, databaseUrl)
+    : Boolean(databaseUrl && supabaseUrl) && isLocal(databaseUrl) && isLocal(supabaseUrl);
+  if (!allowed) {
+    throw new Error("The demo seed only runs against the local Supabase, or the staging project with --staging. Nothing was changed.");
   }
 
-  const sql = postgres(databaseUrl, { max: 1 });
+  // prepare: false for Supabase's transaction pooler (staging).
+  const sql = postgres(databaseUrl, { max: 1, prepare: false });
   const [existing] = await sql<{ count: string }[]>`select count(*)::text as count from public.customers`;
   if (existing?.count !== "0") {
     await sql.end();
@@ -487,7 +501,8 @@ async function main(): Promise<void> {
     current = at.getTime() > realNow.getTime() ? realNow : at;
   };
   const { createContainer } = await import("../src/server/container");
-  const app = createContainer({ clock });
+  // The simulated history must not send e-mails to anyone (ADR-0022).
+  const app = createContainer({ clock, sendNotifications: false });
   const today = isoOf(realNow);
   const userIdOf = async (email: string) => {
     const [row] = await sql<{ id: string }[]>`select id from public.app_users where email = ${email}`;

@@ -57,6 +57,20 @@
       "when": 1796585682265,
       "tag": "20261206193442_rls_admin_operations",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796636705151,
+      "tag": "20261207094505_notifications",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796636706504,
+      "tag": "20261207094506_rls_notifications",
+      "breakpoints": true
     }
   ]
 }

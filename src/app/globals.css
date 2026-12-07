@@ -8,7 +8,8 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
+  /* No web font for code-like text: system monospace (nothing to download). */
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -120,5 +121,87 @@
   /* Amounts and quantities line up in columns. */
   .tabular {
     font-variant-numeric: tabular-nums;
+  }
+}
+/*
+ * Loading placeholders: a soft light sweeps across the muted colour. The sweep
+ * moves with transform, so the compositor animates it without repainting on
+ * the main thread. Static when motion is reduced.
+ */
+@layer components {
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--muted);
+  }
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, color-mix(in oklch, var(--background) 60%, transparent), transparent);
+    animation: skeleton-sweep 1.4s ease-in-out infinite;
+    will-change: transform;
+  }
+}
+@keyframes skeleton-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/*
+ * View transitions between pages (React <ViewTransition>, Next.js guide
+ * "Designing view transitions"). The header keeps still; the old content
+ * leaves quickly, the new content fades in and rises a few pixels.
+ */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+::view-transition-old(.skeleton-exit),
+::view-transition-old(.page-exit) {
+  animation: 120ms ease-out both vt-fade reverse;
+}
+::view-transition-new(.page-enter) {
+  animation:
+    200ms ease-out 80ms both vt-fade,
+    320ms cubic-bezier(0.2, 0.8, 0.2, 1) both vt-rise;
+}
+@keyframes vt-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes vt-rise {
+  from {
+    transform: translateY(8px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+  }
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
   }
 }

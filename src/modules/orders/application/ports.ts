@@ -7,7 +7,7 @@ import type { Result } from "@/shared/kernel/result";
 import type { DeliverySchedule } from "../domain/delivery-date-policy";
 import type { ConsolidationRow } from "../domain/consolidation";
 import type { OrderableFormat } from "../domain/order";
-import type { OrderStatus, StatusChangeRole } from "../domain/order-status";
+import type { CustomerNotifiedStatus, OrderStatus, StatusChangeRole } from "../domain/order-status";
 
 // ---------------------------------------------------------------------------
 // Ports implemented by other modules (wired in the composition root)
@@ -240,4 +240,23 @@ export interface OrderRepository {
   consolidationRows(actor: Actor, query: { readonly date: LocalDate; readonly statuses: readonly OrderStatus[] }): Promise<readonly ConsolidationRow[]>;
   /** Every non-cancelled order to deliver on `date`, by customer name. */
   listForDeliveryDate(actor: Actor, date: LocalDate): Promise<readonly DeliveryDayOrder[]>;
+}
+
+/** What the order e-mails need (ADR-0022 §1). Amounts are exact decimal strings, dates ISO. */
+export interface OrderNotice {
+  readonly orderId: string;
+  readonly orderNumber: string;
+  readonly customerId: string;
+  readonly businessName: string;
+  readonly deliveryDate: string;
+  readonly total: string;
+}
+
+/**
+ * Called after the order or the status change is saved. Implementations never
+ * throw: an e-mail problem must not turn a saved order into an error (ADR-0011).
+ */
+export interface OrderNotifier {
+  orderPlaced(actor: Actor, notice: OrderNotice): Promise<void>;
+  orderStatusChanged(actor: Actor, notice: OrderNotice & { readonly status: CustomerNotifiedStatus; readonly reason: string | null }): Promise<void>;
 }

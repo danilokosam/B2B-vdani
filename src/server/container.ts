@@ -119,9 +119,21 @@ import {
 } from "@/modules/orders";
 import { DrizzleCartRepository } from "@/modules/orders/infrastructure/drizzle-cart-repository";
 import { DrizzleDeliverySettingsRepository } from "@/modules/orders/infrastructure/drizzle-delivery-settings-repository";
+import {
+  makeCountFailedNotifications,
+  makeListNotifications,
+  makeNotifications,
+  makeRetryNotification,
+  type CustomerContacts,
+  type EmailSender,
+  type OfficeDirectory,
+} from "@/modules/notifications";
+import { DrizzleNotificationLog } from "@/modules/notifications/infrastructure/drizzle-notification-log";
+import { RedirectingEmailSender, ResendEmailSender } from "@/modules/notifications/infrastructure/resend-email-sender";
 import { DrizzleOrderRepository } from "@/modules/orders/infrastructure/drizzle-order-repository";
 import { getServerEnv } from "@/shared/config/env.server";
 import { createDatabase, type Database } from "@/shared/infrastructure/db/client";
+import { pingDatabase } from "@/shared/infrastructure/db/health";
 import { systemClock, type Clock } from "@/shared/kernel/clock";
 
 /**
@@ -138,6 +150,8 @@ const PRODUCT_IMAGES_BUCKET = "product-images";
 export interface ContainerOptions {
   /** Defaults to the system clock; the demo seed simulates past days with its own. */
   readonly clock?: Clock;
+  /** False for the demo seed: simulated history must not send real e-mails. Defaults to true. */
+  readonly sendNotifications?: boolean;
 }
 
 function buildContainer(options: ContainerOptions = {}) {
@@ -162,6 +176,23 @@ function buildContainer(options: ContainerOptions = {}) {
   const imageStorage = new SupabaseFileStorage({ url: env.SUPABASE_URL, secretKey: env.SUPABASE_SECRET_KEY, bucket: PRODUCT_IMAGES_BUCKET });
   const authSession = new SupabaseAuthSession({ url: env.SUPABASE_URL, publishableKey: env.SUPABASE_PUBLISHABLE_KEY });
   const authAdmin = new SupabaseAuthAdmin({ url: env.SUPABASE_URL, secretKey: env.SUPABASE_SECRET_KEY });
+  const notificationLog = new DrizzleNotificationLog(db);
+
+  // Notifications (ADR-0011, ADR-0022): sent only when both the key and the address are configured.
+  let emailSender: EmailSender | null =
+    options.sendNotifications !== false && env.RESEND_API_KEY && env.EMAIL_FROM
+      ? new ResendEmailSender({ apiKey: env.RESEND_API_KEY, from: env.EMAIL_FROM })
+      : null;
+  if (emailSender && env.EMAIL_REDIRECT_TO) emailSender = new RedirectingEmailSender(emailSender, env.EMAIL_REDIRECT_TO);
+  const office: OfficeDirectory = { get: () => companyRepository.notificationContact() };
+  const customerContacts: CustomerContacts = {
+    find: async (actor, customerId) => {
+      const customer = await customerRepository.findById(actor, customerId);
+      return customer ? { email: customer.email, contactName: customer.contactName, businessName: customer.businessName } : null;
+    },
+  };
+  const deliveryDeps = { log: notificationLog, sender: emailSender, office, clock, appUrl: env.APP_URL };
+  const notifications = makeNotifications({ ...deliveryDeps, contacts: customerContacts });
 
   // Identity
   const customerLinks: CustomerLinkLookup = { findForUser: (actor) => customerRepository.findLinkForUser(actor) };
@@ -174,7 +205,7 @@ function buildContainer(options: ContainerOptions = {}) {
     removeAccount: makeRemoveUserAccount({ authAdmin }),
   };
   const priceLists: PriceListDirectory = { exists: (actor, id) => priceListRepository.exists(actor, id) };
-  const customerDeps = { customers: customerRepository, priceLists, clock };
+  const customerDeps = { customers: customerRepository, priceLists, clock, notifier: notifications };
 
   // Cross-module ports for catalog and pricing
   const customerPrices: CustomerPriceSource = {
@@ -223,6 +254,7 @@ function buildContainer(options: ContainerOptions = {}) {
     orders: orderRepository,
     clock,
     timeZone,
+    notifier: notifications,
   };
   const settingsDeps = { settings: deliverySettingsRepository, clock, timeZone };
 
@@ -253,6 +285,7 @@ function buildContainer(options: ContainerOptions = {}) {
   return {
     clock,
     close: () => database.close(),
+    health: { database: () => pingDatabase(db) },
     identity: {
       getCurrentSession,
       signIn: makeSignIn({ auth: authSession, getCurrentSession }),
@@ -260,7 +293,7 @@ function buildContainer(options: ContainerOptions = {}) {
       provisionUserAccount,
     },
     customers: {
-      register: makeRegisterCustomer({ customers: customerRepository, accounts }),
+      register: makeRegisterCustomer({ customers: customerRepository, accounts, notifier: notifications }),
       list: makeListCustomers(customerDeps),
       getForAdmin: makeGetCustomerForAdmin(customerDeps),
       approve: makeApproveCustomer(customerDeps),
@@ -299,7 +332,7 @@ function buildContainer(options: ContainerOptions = {}) {
       getMyOrder: makeGetMyOrder({ orders: orderRepository }),
       cancelMyOrder: makeCancelMyOrder({ orders: orderRepository, clock }),
       repeatOrder: makeRepeatOrder({ orders: orderRepository, ...cartDeps }),
-      changeStatus: makeChangeOrderStatus({ orders: orderRepository, clock }),
+      changeStatus: makeChangeOrderStatus({ orders: orderRepository, clock, notifier: notifications }),
       listCustomerOrders: makeListCustomerOrders({ orders: orderRepository }),
       getDeliverySettings: makeGetDeliverySettings(settingsDeps),
       updateDeliverySettings: makeUpdateDeliverySettings(settingsDeps),
@@ -332,6 +365,13 @@ function buildContainer(options: ContainerOptions = {}) {
       issue: makeIssueDeliveryNote(noteDeps),
       void: makeVoidDeliveryNote(noteDeps),
       renderPdf: makeRenderDeliveryNotePdf(noteDeps),
+    },
+    notifications: {
+      list: makeListNotifications({ log: notificationLog }),
+      countFailed: makeCountFailedNotifications({ log: notificationLog }),
+      retry: makeRetryNotification(deliveryDeps),
+      /** Whether e-mails are actually sent here (for the admin page). */
+      sendingEnabled: emailSender !== null,
     },
     pricing: {
       listPriceLists: makeListPriceLists({ priceLists: priceListRepository }),

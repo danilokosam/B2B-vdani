@@ -6,7 +6,7 @@ import { ProductList } from "@/modules/catalog/presentation/admin/product-list";
 import { getContainer } from "@/server/container";
 import { Button, buttonVariants } from "@/shared/ui/components/button";
 import { SelectField, TextField } from "@/shared/ui/components/form-field";
-import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
+import { PageSkeleton } from "../../_components/page-skeleton";
 import { AppShell } from "../../_components/app-shell";
 import { requireAdminPage } from "../../_components/guards";
 import { Plus } from "lucide-react";
@@ -20,7 +20,7 @@ const first = (value: string | string[] | undefined) => (Array.isArray(value) ? 
 
 export default function ProductsPage({ searchParams }: PageProps<"/admin/productos">) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="list" />}>
       <ProductsContent searchParams={searchParams} />
     </Suspense>
   );

@@ -9,7 +9,7 @@ import { formatLongDate, formatMinutes } from "@/modules/orders/presentation/lab
 import { getContainer } from "@/server/container";
 import { ActionButton } from "@/shared/ui/components/action-button";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/components/alert";
-import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
+import { PageSkeleton } from "../../_components/page-skeleton";
 import { Separator } from "@/shared/ui/components/separator";
 import { toPriceInput } from "@/shared/ui/lib/money-format";
 import { AppShell } from "../../_components/app-shell";
@@ -29,7 +29,7 @@ export const metadata: Metadata = { title: "Ajustes" };
 
 export default function SettingsPage() {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="form" />}>
       <SettingsContent />
     </Suspense>
   );

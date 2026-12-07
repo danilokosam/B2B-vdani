@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { getContainer } from "@/server/container";
+import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/components/alert";
 import { PageHeader } from "@/shared/ui/components/page-header";
-import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
+import { PageSkeleton } from "../../_components/page-skeleton";
 import { AppShell } from "../../_components/app-shell";
 import { requireAdminPage } from "../../_components/guards";
 import { ADMIN_NAV } from "../../_components/navigation";
@@ -21,7 +23,7 @@ const DAILY_STEPS = [
 
 export default function AdminHomePage() {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="cards" />}>
       <AdminHomeContent />
     </Suspense>
   );
@@ -29,10 +31,22 @@ export default function AdminHomePage() {
 
 async function AdminHomeContent() {
   const session = await requireAdminPage();
+  const failed = await getContainer().notifications.countFailed(session);
+  const failedEmails = failed.ok ? failed.value : 0;
   return (
     <AppShell session={session}>
       <div className="grid gap-8">
         <PageHeader title={`Hola, ${session.fullName.split(" ")[0]}`} {...helpFor("/admin/inicio")} />
+        {failedEmails > 0 ? (
+          <Alert variant="warning">
+            <AlertTitle>{failedEmails === 1 ? "Un correo no se pudo enviar" : `${failedEmails} correos no se pudieron enviar`}</AlertTitle>
+            <AlertDescription>
+              <Link href="/admin/correos?status=FAILED" className="underline underline-offset-4">
+                Revisa los correos fallidos y reinténtalos
+              </Link>
+            </AlertDescription>
+          </Alert>
+        ) : null}
         <section aria-labelledby="day" className="bg-card grid gap-3 rounded-xl border p-4 sm:p-5">
           <h2 id="day" className="font-semibold">
             Tu día a día, paso a paso

@@ -184,6 +184,15 @@ export const PAGE_HELP = {
     tips: [
       "Sin razón social, CIF/NIF y dirección fiscal no se pueden emitir albaranes.",
       "Las reglas de reparto deciden qué días puede elegir el cliente para recibir su pedido.",
+      "Al correo de la empresa llegan los avisos de pedidos y solicitudes nuevas.",
+    ],
+  },
+  "/admin/correos": {
+    name: "Correos",
+    summary: "Los correos que el portal envía a los clientes y a la oficina, y si llegaron a salir.",
+    tips: [
+      "Si un correo falla, pulsa «Reintentar».",
+      "«No enviado» significa que el envío no está configurado o que falta el correo de la empresa en Ajustes.",
     ],
   },
 } as const satisfies Readonly<Record<string, PageHelp>>;

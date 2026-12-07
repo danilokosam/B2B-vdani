@@ -10,7 +10,7 @@ import { grossUnitPrice } from "@/modules/pricing";
 import { getContainer } from "@/server/container";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/components/alert";
 import { buttonVariants } from "@/shared/ui/components/button";
-import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
+import { PageSkeleton } from "../_components/page-skeleton";
 import { Separator } from "@/shared/ui/components/separator";
 import { UnitPrice } from "@/shared/ui/components/unit-price";
 import { formatEuros, formatQuantity } from "@/shared/ui/lib/money-format";
@@ -25,7 +25,7 @@ export const metadata: Metadata = { title: "Carrito" };
 
 export default function CartPage() {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="detail" />}>
       <CartContent />
     </Suspense>
   );

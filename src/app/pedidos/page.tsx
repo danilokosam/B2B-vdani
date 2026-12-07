@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { ORDER_PAGE_SIZE } from "@/modules/orders";
 import { OrderList } from "@/modules/orders/presentation/order-list";
 import { getContainer } from "@/server/container";
-import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
+import { PageSkeleton } from "../_components/page-skeleton";
 import { AppShell } from "../_components/app-shell";
 import { requireActiveCustomerPage } from "../_components/guards";
 import { PageHeader } from "@/shared/ui/components/page-header";
@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Mis pedidos" };
 
 export default function MyOrdersPage({ searchParams }: PageProps<"/pedidos">) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="list" />}>
       <MyOrders searchParams={searchParams} />
     </Suspense>
   );

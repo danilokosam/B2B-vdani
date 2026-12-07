@@ -104,8 +104,13 @@ Statuses: NOT STARTED · IN PROGRESS · COMPLETED · BLOCKED
 | Route sheet (`/admin/reparto`) | COMPLETED | A delivery date's orders grouped by route, customers without route last |
 
 ## Module J — Environments (M5)
-| Staging and production with separate Supabase projects and env variables; staging with fictitious data and the demo profile; no production data in tests (ADR-0018 §4) | NOT STARTED |
-|---|---|
+| Feature | Status | Notes |
+|---|---|---|
+| Staging and production with separate Supabase projects and env variables; staging with fictitious data and the demo profile; no production data in tests (ADR-0018 §4) | COMPLETED | OPERATIONS.md. E2E refuse non-local databases |
+| Health check (`GET /salud`) and smoke checks after each staging deployment | COMPLETED | GET only; `pnpm smoke <url>` |
+| Security headers | COMPLETED | CSP (framing, plugins, base, forms), HSTS, nosniff, Referrer-Policy, Permissions-Policy. Script CSP pending |
+| Loading skeletons that keep the header, and soft page transitions | COMPLETED | One skeleton per kind of page (list, cards, detail, form); React view transitions; off under reduced motion (ADR-0024) |
+| Password reset, e-mail verification, abuse protection | NOT STARTED | Need decisions / a domain: PENDINGS.md §3 |
 
 ## Not planned unless confirmed
 | Recargo de equivalencia (opt-in per customer, rates as data) | PENDING CONFIRMATION (ADR-0018 §2) |
@@ -115,5 +120,9 @@ Statuses: NOT STARTED · IN PROGRESS · COMPLETED · BLOCKED
 | Customer-specific price presentation or valued default | NOT PLANNED until requested (ADR-0019) |
 
 ## Module I — Notifications (M5)
-| Registration received · account approved · order confirmation · status updated · delivery notifications | NOT STARTED |
-|---|---|
+| Feature | Status | Notes |
+|---|---|---|
+| E-mails to the customer (ADR-0022 §1) | COMPLETED | Registration received; account approved / rejected (with reason); order received; confirmed, cancelled by the office (with reason), out for delivery. None for the customer's own cancellation or internal steps |
+| E-mails to the office | COMPLETED | New account request and new order, to the company e-mail in `/admin/ajustes`; logged as not sent when that e-mail is missing |
+| Sending (ADR-0011) | COMPLETED | Resend over HTTP (no SDK), after commit; a failure never fails the order or the account. Without `RESEND_API_KEY` + `EMAIL_FROM` nothing is sent and entries are logged as not sent. `EMAIL_REDIRECT_TO` (staging only) sends everything to one test address |
+| E-mail log (`/admin/correos`) | COMPLETED | History with status filter, plain explanation of each failure, «Reintentar» for failed e-mails; warning on the admin home when e-mails failed |

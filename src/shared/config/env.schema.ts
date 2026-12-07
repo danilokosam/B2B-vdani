@@ -43,6 +43,8 @@ export const serverEnvSchema = z
     // Milestone 5: transactional email.
     RESEND_API_KEY: z.string().startsWith("re_").optional(),
     EMAIL_FROM: z.string().email().optional(),
+    // Staging only (ADR-0022 §2): every e-mail goes to this address instead. Never set in production.
+    EMAIL_REDIRECT_TO: z.string().email().optional(),
   })
   .superRefine((env, ctx) => {
     // Loopback is exempt so the production build can run locally (pnpm start, E2E).

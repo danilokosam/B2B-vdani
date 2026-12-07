@@ -83,3 +83,22 @@ export interface AccountProvisioner {
 export interface PriceListDirectory {
   exists(actor: Actor, priceListId: string): Promise<boolean>;
 }
+
+/** What the notification e-mails need to know about a customer (ADR-0022 §1). */
+export interface CustomerNotice {
+  readonly customerId: string;
+  readonly businessName: string;
+  readonly contactName: string;
+  readonly email: string;
+  readonly city: string;
+}
+
+/**
+ * Called after the change is saved. Implementations never throw: an e-mail
+ * problem must not turn a saved registration or decision into an error (ADR-0011).
+ */
+export interface CustomerNotifier {
+  registrationReceived(notice: CustomerNotice): Promise<void>;
+  accountApproved(notice: CustomerNotice): Promise<void>;
+  accountRejected(notice: CustomerNotice & { readonly reason: string }): Promise<void>;
+}

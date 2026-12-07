@@ -52,3 +52,14 @@ export function checkStatusTransition(change: {
 export function nextStatuses(from: OrderStatus, role: StatusChangeRole): OrderStatus[] {
   return ORDER_STATUSES.filter((to) => TRANSITIONS.get(`${from}>${to}`)?.includes(role) ?? false);
 }
+
+/**
+ * Admin status changes the customer is told about by e-mail (ADR-0022 §1).
+ * Preparation steps are internal; the customer's own cancellation needs no e-mail.
+ */
+export const CUSTOMER_NOTIFIED_STATUSES = ["CONFIRMED", "CANCELLED", "IN_DELIVERY"] as const;
+export type CustomerNotifiedStatus = (typeof CUSTOMER_NOTIFIED_STATUSES)[number];
+
+export function isCustomerNotified(status: OrderStatus): status is CustomerNotifiedStatus {
+  return (CUSTOMER_NOTIFIED_STATUSES as readonly string[]).includes(status);
+}
