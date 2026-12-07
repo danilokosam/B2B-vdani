@@ -5,7 +5,6 @@ import { ORDER_STATUSES, type OrderStatus } from "@/modules/orders";
 import { formatLongDate } from "@/modules/orders/presentation/labels";
 import { OrderStatusBadge } from "@/modules/orders/presentation/status-badge";
 import { getContainer } from "@/server/container";
-import { Button } from "@/shared/ui/components/button";
 import { TextField } from "@/shared/ui/components/form-field";
 import { PageSkeleton } from "../../_components/page-skeleton";
 import { AppShell } from "../../_components/app-shell";
@@ -14,6 +13,7 @@ import { PageHeader } from "@/shared/ui/components/page-header";
 import { helpFor } from "../../_components/page-help";
 import { ClearFilters } from "@/shared/ui/components/clear-filters";
 import { hasActiveFilters } from "@/shared/ui/lib/filters";
+import { ViewButton } from "@/shared/ui/components/view-button";
 
 export const metadata: Metadata = { title: "Hoja de reparto" };
 
@@ -40,8 +40,9 @@ async function SheetContent({ searchParams }: { searchParams: Promise<Record<str
         <PageHeader title="Hoja de reparto" {...helpFor("/admin/reparto")} />
         <form method="get" data-tour="filters" className="grid gap-3 sm:grid-cols-[200px_auto] sm:items-end">
           <TextField name="fecha" type="date" label="Fecha de entrega" defaultValue={result.ok ? result.value.date.toString() : date} />
-<div className="flex flex-wrap items-center gap-2">
-            <Button type="submit">Ver</Button>
+          <div className="relative flex flex-wrap items-center gap-2">
+            {/* Keyed by the day shown, so a new day starts from a fresh state. */}
+            <ViewButton key={result.ok ? result.value.date.toString() : date} empty={result.ok && result.value.groups.length === 0} hint="Elige otra fecha para ver otro día." />
             <ClearFilters href="/admin/reparto" active={hasActiveFilters(params, ["fecha"])} />
           </div>
         </form>

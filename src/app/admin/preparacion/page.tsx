@@ -15,6 +15,7 @@ import { PageHeader } from "@/shared/ui/components/page-header";
 import { helpFor } from "../../_components/page-help";
 import { ClearFilters } from "@/shared/ui/components/clear-filters";
 import { hasActiveFilters } from "@/shared/ui/lib/filters";
+import { ViewButton } from "@/shared/ui/components/view-button";
 
 export const metadata: Metadata = { title: "Preparación" };
 
@@ -42,8 +43,13 @@ async function PreparationContent({ searchParams }: { searchParams: Promise<Reco
         <form method="get" data-tour="filters" className="grid gap-3 sm:grid-cols-[200px_1fr_auto] sm:items-end">
           <TextField name="fecha" type="date" label="Fecha de entrega" defaultValue={result.ok ? result.value.date.toString() : date} />
           <CheckboxField name="pendientes" label="Incluir pedidos pendientes de confirmar" defaultChecked={includePending} />
-          <div className="flex flex-wrap items-center gap-2">
-            <Button type="submit">Ver</Button>
+          <div className="relative flex flex-wrap items-center gap-2">
+            {/* Keyed by what is shown, so a new day starts from a fresh state. */}
+            <ViewButton
+              key={`${result.ok ? result.value.date.toString() : date}-${includePending}`}
+              empty={result.ok && result.value.lines.length === 0}
+              hint="Elige otra fecha para ver otro día."
+            />
             <ClearFilters href="/admin/preparacion" active={hasActiveFilters(params, ["fecha", "pendientes"])} />
           </div>
         </form>
