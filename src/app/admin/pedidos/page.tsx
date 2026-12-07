@@ -12,6 +12,8 @@ import { AppShell } from "../../_components/app-shell";
 import { requireAdminPage } from "../../_components/guards";
 import { PageHeader } from "@/shared/ui/components/page-header";
 import { helpFor } from "../../_components/page-help";
+import { ClearFilters } from "@/shared/ui/components/clear-filters";
+import { hasActiveFilters } from "@/shared/ui/lib/filters";
 
 export const metadata: Metadata = { title: "Pedidos" };
 
@@ -63,7 +65,10 @@ async function OrdersContent({ searchParams }: { searchParams: Promise<SearchPar
           />
           <TextField name="fecha" type="date" label="Fecha de entrega" defaultValue={filters.date} />
           <SelectField name="ruta" label="Ruta" placeholder="Todas" options={routes.map((route) => ({ value: route.id, label: route.name }))} defaultValue={filters.route} />
-          <Button type="submit">Filtrar</Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="submit">Filtrar</Button>
+            <ClearFilters href="/admin/pedidos" active={hasActiveFilters(params, ["q", "status", "fecha", "ruta"])} />
+          </div>
         </form>
         {!result.ok ? (
           <p role="alert" className="text-destructive text-sm">

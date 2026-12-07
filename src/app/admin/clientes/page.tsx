@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { CUSTOMER_PAGE_SIZE, CUSTOMER_STATUSES } from "@/modules/customers";
 import { CustomerList } from "@/modules/customers/presentation/admin/customer-list";
+import { CustomerStatusLegend } from "@/modules/customers/presentation/admin/customer-status-legend";
 import { CUSTOMER_STATUS_LABELS } from "@/modules/customers/presentation/labels";
 import { getContainer } from "@/server/container";
 import { Button } from "@/shared/ui/components/button";
@@ -12,6 +13,8 @@ import { AppShell } from "../../_components/app-shell";
 import { requireAdminPage } from "../../_components/guards";
 import { PageHeader } from "@/shared/ui/components/page-header";
 import { helpFor } from "../../_components/page-help";
+import { ClearFilters } from "@/shared/ui/components/clear-filters";
+import { hasActiveFilters } from "@/shared/ui/lib/filters";
 
 export const metadata: Metadata = { title: "Clientes" };
 
@@ -56,13 +59,17 @@ async function CustomersContent({ searchParams }: { searchParams: Promise<Search
             options={CUSTOMER_STATUSES.map((value) => ({ value, label: CUSTOMER_STATUS_LABELS[value] }))}
             defaultValue={status}
           />
-          <Button type="submit">Filtrar</Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="submit">Filtrar</Button>
+            <ClearFilters href="/admin/clientes" active={hasActiveFilters(params, ["q", "status"])} />
+          </div>
         </form>
         {!result.ok ? (
           <p role="alert" className="text-destructive text-sm">
             Revisa los filtros de búsqueda.
           </p>
         ) : null}
+        <CustomerStatusLegend />
         <p className="text-muted-foreground text-sm">{content.total} clientes</p>
         <div data-tour="customer-list">
           <CustomerList customers={content.items} />
