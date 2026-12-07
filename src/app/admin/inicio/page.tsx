@@ -1,3 +1,4 @@
+import { ArrowRight, ClipboardList, FileText, PackageCheck, Truck, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -13,13 +14,65 @@ import { SectionCards } from "../../_components/section-cards";
 
 export const metadata: Metadata = { title: "Inicio" };
 
-/** The working day, step by step, linking to the screen for each step. */
-const DAILY_STEPS = [
-  { label: "Revisa los pedidos nuevos y confírmalos", href: "/admin/pedidos" },
-  { label: "Mira cuánto hay que preparar de cada producto", href: "/admin/preparacion" },
-  { label: "Organiza la salida por rutas", href: "/admin/reparto" },
-  { label: "Haz el albarán de cada pedido al entregarlo", href: "/admin/pedidos" },
-] as const;
+interface DailyStep {
+  readonly title: string;
+  readonly detail: string;
+  readonly href: string;
+  readonly icon: LucideIcon;
+}
+
+/** The working day, step by step; each step opens the screen (and filter) where it is done. */
+const DAILY_STEPS: readonly DailyStep[] = [
+  { title: "Confirma los pedidos", detail: "Revisa los pedidos nuevos de tus clientes y confírmalos.", href: "/admin/pedidos?status=PENDING", icon: ClipboardList },
+  { title: "Prepara la mercancía", detail: "Mira cuánto hay que preparar de cada producto.", href: "/admin/preparacion", icon: PackageCheck },
+  { title: "Organiza el reparto", detail: "Agrupa la salida por rutas y saca la hoja de reparto.", href: "/admin/reparto", icon: Truck },
+  { title: "Entrega con albarán", detail: "Haz el albarán de cada pedido al entregarlo.", href: "/admin/pedidos?status=IN_DELIVERY", icon: FileText },
+];
+
+/**
+ * The four steps as numbered cards joined by a line: a column on phones, a
+ * 2 × 2 grid on tablets and one row from 1280 px. The whole card is the link.
+ */
+function DailySteps() {
+  return (
+    <section aria-labelledby="day" className="grid gap-3">
+      <div className="grid gap-0.5">
+        <h2 id="day" className="text-lg font-semibold">
+          Tu día a día, paso a paso
+        </h2>
+        <p className="text-muted-foreground text-sm">Sigue este orden cada día. Pulsa un paso para ir a su pantalla.</p>
+      </div>
+      <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {DAILY_STEPS.map(({ title, detail, href, icon: Icon }, index) => (
+          <li key={title} className="relative">
+            {/* Line to the next step: down on phones, across on one row. */}
+            {index < DAILY_STEPS.length - 1 ? (
+              <span aria-hidden className="bg-border absolute top-full left-9 h-3 w-px sm:hidden xl:top-9 xl:left-full xl:block xl:h-px xl:w-3" />
+            ) : null}
+            <Link
+              href={href}
+              className="bg-card hover:border-primary/45 focus-visible:ring-ring/50 group flex h-full flex-col gap-3 rounded-xl border p-4 shadow-xs transition-[border-color,box-shadow] outline-none hover:shadow-md focus-visible:ring-3"
+            >
+              <span className="flex items-center gap-3">
+                <span aria-hidden className="bg-primary text-primary-foreground grid size-10 shrink-0 place-items-center rounded-full text-sm font-bold">
+                  {index + 1}
+                </span>
+                <Icon aria-hidden className="text-primary size-5" />
+                <span className="sr-only">Paso {index + 1}:</span>
+                <span className="group-hover:text-primary font-semibold transition-colors">{title}</span>
+              </span>
+              <span className="text-muted-foreground flex-1 text-sm">{detail}</span>
+              <span aria-hidden className="text-primary flex items-center gap-1 text-sm font-medium">
+                Ir ahora
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
 
 export default function AdminHomePage() {
   return (
@@ -47,27 +100,14 @@ async function AdminHomeContent() {
             </AlertDescription>
           </Alert>
         ) : null}
-        <section aria-labelledby="day" className="bg-card grid gap-3 rounded-xl border p-4 sm:p-5">
-          <h2 id="day" className="font-semibold">
-            Tu día a día, paso a paso
-          </h2>
-          <ol className="grid gap-2 sm:grid-cols-4">
-            {DAILY_STEPS.map((step, index) => (
-              <li key={step.label} className="flex items-start gap-2 text-sm">
-                <span aria-hidden className="bg-primary text-primary-foreground grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold">
-                  {index + 1}
-                </span>
-                <Link href={step.href} className="hover:text-primary underline-offset-4 hover:underline">
-                  {step.label}
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </section>
+        <DailySteps />
         <section aria-labelledby="sections" className="grid gap-3">
-          <h2 id="sections" className="font-semibold">
-            Secciones
-          </h2>
+          <div className="grid gap-0.5">
+            <h2 id="sections" className="text-lg font-semibold">
+              Todas las secciones
+            </h2>
+            <p className="text-muted-foreground text-sm">También las tienes siempre en el menú.</p>
+          </div>
           <SectionCards items={ADMIN_NAV.slice(1)} />
         </section>
       </div>
