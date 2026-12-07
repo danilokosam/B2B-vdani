@@ -117,6 +117,17 @@ test("an approved customer sees the product with its own price and photo", async
   await expect(photo).toBeVisible();
   // The browser really received the image through the authorized route.
   expect(await photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+
+  // Downloaded once: the browser keeps it, and a revalidation gets 304 with no body.
+  const src = await photo.getAttribute("src");
+  if (!src) throw new Error("photo without src");
+  const first = await page.request.get(src);
+  expect(first.headers()["cache-control"]).toBe("private, max-age=31536000, immutable");
+  const etag = first.headers()["etag"];
+  expect(etag).toBeTruthy();
+  const again = await page.request.get(src, { headers: { "If-None-Match": etag ?? "" } });
+  expect(again.status()).toBe(304);
+  expect((await again.body()).length).toBe(0);
 });
 
 test("the image route refuses anonymous requests", async ({ request }) => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectImageType, validateImageUpload, MAX_IMAGE_BYTES, MAX_IMAGES_PER_PRODUCT } from "./product-image";
+import { detectImageType, imageEtag, isImageUnchanged, validateImageUpload, MAX_IMAGE_BYTES, MAX_IMAGES_PER_PRODUCT } from "./product-image";
 import { buildFormatRule, archiveFormat, parseNominalWeight, restoreFormat, saleTypeOf, type ProductFormat } from "./product-format";
 import { archiveProduct, normalizeSku, restoreProduct, type Product } from "./product";
 
@@ -152,5 +152,26 @@ describe("product images", () => {
     big.set(png);
     expect(code(validateImageUpload({ bytes: big, existingCount: 0 }))).toBe("IMAGE_TOO_LARGE");
     expect(code(validateImageUpload({ bytes: png, existingCount: MAX_IMAGES_PER_PRODUCT }))).toBe("IMAGE_LIMIT_REACHED");
+  });
+});
+
+describe("image ETag (images never change under the same id)", () => {
+  const etag = imageEtag("11111111-1111-4111-8111-111111111111");
+
+  it("is a quoted, strong validator built from the image id", () => {
+    expect(etag).toBe("\"11111111-1111-4111-8111-111111111111\"");
+  });
+
+  it("recognises the browser's If-None-Match, in every form HTTP allows", () => {
+    expect(isImageUnchanged(etag, etag)).toBe(true);
+    expect(isImageUnchanged(`W/${etag}`, etag)).toBe(true);
+    expect(isImageUnchanged(`"other", ${etag}`, etag)).toBe(true);
+    expect(isImageUnchanged("*", etag)).toBe(true);
+  });
+
+  it("asks for the bytes when the browser has another image or none", () => {
+    expect(isImageUnchanged(null, etag)).toBe(false);
+    expect(isImageUnchanged("", etag)).toBe(false);
+    expect(isImageUnchanged("\"other\"", etag)).toBe(false);
   });
 });
