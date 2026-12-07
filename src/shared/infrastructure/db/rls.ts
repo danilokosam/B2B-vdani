@@ -10,7 +10,7 @@ import type { Database, DatabaseTransaction } from "./client";
  * transaction that switches to Supabase's `authenticated` role and publishes the
  * user's JWT claims, so `auth.uid()` and every RLS policy apply.
  *
- * Both settings are transaction-local (`set local role`, `set_config(..., true)`),
+ * Both settings are transaction-local (`set_config(..., true)` for the claims and the role),
  * so they are discarded on commit or rollback and cannot leak to the next
  * request that reuses the pooled connection.
  */
@@ -34,9 +34,12 @@ export async function withUserContext<T>(
   const claims = JSON.stringify({ sub: context.userId, role: "authenticated" });
 
   return db.transaction(async (tx) => {
-    await tx.execute(sql`select set_config('request.jwt.claims', ${claims}, true)`);
-    // Role names cannot be bound as parameters; this is a fixed literal.
-    await tx.execute(sql`set local role authenticated`);
+    // One statement, one round trip (PostgREST does the same).
+    // set_config('role', ..., true) is `set local role`: it ends with the transaction.
+    // The role is a fixed literal; only the claims are a bound parameter.
+    await tx.execute(
+      sql`select set_config('request.jwt.claims', ${claims}, true), set_config('role', 'authenticated', true)`,
+    );
     return work(tx);
   });
 }
