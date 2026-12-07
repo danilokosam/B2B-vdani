@@ -1,6 +1,7 @@
 import {
   ClipboardList,
   House,
+  Mail,
   Package,
   PackageCheck,
   ReceiptText,
@@ -42,6 +43,7 @@ export const ADMIN_NAV: readonly NavItem[] = [
   item("/admin/productos", Package),
   item("/admin/tarifas", Tags),
   item("/admin/rutas", Route, "Rutas"),
+  item("/admin/correos", Mail),
   item("/admin/ajustes", Settings),
 ];
 

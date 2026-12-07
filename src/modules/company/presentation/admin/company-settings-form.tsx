@@ -49,7 +49,14 @@ export function CompanySettingsForm({
           <TextField name="commercialName" label="Nombre comercial" defaultValue={value("commercialName", settings.commercialName)} error={error("commercialName")} />
           <TextField name="sanitaryRegistryNumber" label="Registro sanitario (RGSEAA)" defaultValue={value("sanitaryRegistryNumber", settings.sanitaryRegistryNumber)} error={error("sanitaryRegistryNumber")} />
           <TextField name="phone" label="Teléfono" type="tel" defaultValue={value("phone", settings.phone)} error={error("phone")} />
-          <TextField name="email" label="Correo electrónico" type="email" defaultValue={value("email", settings.email)} error={error("email")} />
+          <TextField
+            name="email"
+            label="Correo electrónico"
+            type="email"
+            hint="Aquí llegan los avisos de pedidos y solicitudes de cuenta nuevos."
+            defaultValue={value("email", settings.email)}
+            error={error("email")}
+          />
         </div>
         <TextField name="mercantileRegistry" label="Inscripción en el Registro Mercantil" defaultValue={value("mercantileRegistry", settings.mercantileRegistry)} error={error("mercantileRegistry")} />
         <TextAreaField

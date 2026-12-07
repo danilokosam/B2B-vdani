@@ -87,6 +87,20 @@ test("an administrator approves the application with a price list", async ({ pag
   await signOut(page);
 });
 
+test("the administrator sees the registration and approval e-mails in the log", async ({ page }) => {
+  const admin = adminCredentials();
+  await signIn(page, admin.email, admin.password);
+  await openSection(page, "Correos");
+  await expect(page.getByRole("heading", { level: 1, name: "Correos enviados" })).toBeVisible();
+  // E2E runs without an e-mail provider: entries are logged as not sent (ADR-0022).
+  await expect(page.getByText("El envío de correos está desactivado")).toBeVisible();
+  const rows = page.getByTestId("notification-row").filter({ hasText: `Para ${customer.email}` });
+  await expect(rows.filter({ hasText: "Cuenta aprobada" })).toHaveCount(1);
+  await expect(rows.filter({ hasText: "Solicitud recibida (al cliente)" })).toHaveCount(1);
+  await expect(rows.first().getByText("No enviado")).toBeVisible();
+  await signOut(page);
+});
+
 test("the approved customer signs in and updates its profile", async ({ page }) => {
   await signIn(page, customer.email, customer.password);
   await expect(page.getByText("Tu cuenta está activa")).toBeVisible();
