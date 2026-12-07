@@ -201,7 +201,7 @@ test("the admin sees today's figures on the home and the statistics by period", 
   await signInAsAdmin(page);
   const glance = page.getByRole("region", { name: "De un vistazo" });
   await expect(glance.getByRole("link", { name: /Pedidos por confirmar/ })).toHaveAttribute("href", "/admin/pedidos?status=PENDING");
-  await expect(glance.getByRole("link", { name: /Importe esta semana/ })).toContainText("€");
+  await expect(glance.getByRole("link", { name: /Importe pedido esta semana/ })).toContainText("€");
 
   await openSection(page, "Estadísticas");
   await expect(page.getByRole("heading", { level: 1, name: "Estadísticas" })).toBeVisible();
