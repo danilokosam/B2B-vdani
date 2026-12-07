@@ -8,7 +8,7 @@ test("home page renders the Spanish portal shell", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
   await expect(page).toHaveTitle(/Portal mayorista/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Portal mayorista");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Del obrador a tu negocio, sin llamadas ni papeles");
 });
 
 test("does not advertise the framework in response headers", async ({ request }) => {

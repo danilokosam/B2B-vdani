@@ -12,7 +12,7 @@ const fontSans = Figtree({ variable: "--font-sans", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: { default: "Portal mayorista", template: "%s · Portal mayorista" },
-  description: "Pedidos mayoristas y gestión de la distribución.",
+  description: "Del obrador a tu negocio: pedidos mayoristas de producto artesano con tus precios, tu día de entrega y cada pedido seguido hasta tu puerta.",
   // The portal is private to approved B2B customers.
   robots: { index: false, follow: false },
 };
