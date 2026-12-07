@@ -9,7 +9,7 @@ describe("navGroupsFor", () => {
   it("groups the admin sections by when they are used, keeping the working-day order", () => {
     expect(hrefs(admin)).toEqual([
       ["Día a día", ["/admin/inicio", "/admin/pedidos", "/admin/preparacion", "/admin/reparto"]],
-      ["Gestión", ["/admin/clientes", "/admin/productos", "/admin/tarifas", "/admin/rutas"]],
+      ["Gestión", ["/admin/clientes", "/admin/productos", "/admin/tarifas", "/admin/rutas", "/admin/estadisticas"]],
       ["Sistema", ["/admin/correos", "/admin/ajustes"]],
     ]);
     expect(navFor(admin)).toEqual(ADMIN_NAV);

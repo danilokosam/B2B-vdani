@@ -250,13 +250,19 @@ export const PAGE_TOURS: Readonly<Record<string, Tour>> = {
   },
   "/admin/inicio": {
     id: "admin-inicio",
-    version: 1,
+    version: 2,
     steps: [
       {
         targets: ["page-header"],
         title: "Inicio",
         description:
           "Tu pantalla de inicio. Si un correo no se pudo enviar, aparece un aviso aquí arriba.",
+      },
+      {
+        targets: ["section:glance"],
+        title: "De un vistazo",
+        description:
+          "Los pedidos por confirmar, los que hay que entregar hoy y cuánto te han pedido esta semana. Pulsa una cifra para ver el detalle.",
       },
       {
         targets: ["section:day"],
@@ -647,6 +653,44 @@ export const PAGE_TOURS: Readonly<Record<string, Tour>> = {
         title: "Días sin reparto",
         description:
           "Festivos, vacaciones u otros días en que no se entrega. No se ofrecen como fecha de entrega.",
+      },
+    ],
+  },
+  "/admin/estadisticas": {
+    id: "admin-estadisticas",
+    version: 1,
+    steps: [
+      {
+        targets: ["page-header"],
+        title: "Estadísticas",
+        description:
+          "Aquí ves cómo va el negocio: cuánto te piden, qué productos salen más y qué clientes compran. Son importes de pedidos sin IVA, no facturas.",
+      },
+      {
+        targets: ["period"],
+        title: "Periodo",
+        description: "Elige cuántas semanas mirar hacia atrás: 4, 12, 26 o 52. La semana actual siempre se incluye.",
+      },
+      {
+        targets: ["weekly"],
+        title: "Importe por semana",
+        description:
+          "Cada barra es una semana, según la fecha de entrega de los pedidos. Pasa el ratón por encima para ver la cifra, o abre «Ver los datos por semana».",
+      },
+      {
+        targets: ["formats"],
+        title: "Productos más pedidos",
+        description: "Ordenados por importe. La cantidad va en la unidad de cada formato: kilos y paquetes nunca se suman entre sí.",
+      },
+      {
+        targets: ["customers"],
+        title: "Mejores clientes",
+        description: "Los clientes que más te han pedido en el periodo, con su número de pedidos y su última entrega.",
+      },
+      {
+        targets: ["inactive"],
+        title: "Clientes a los que llamar",
+        description: "Clientes activos que llevan 30 días o más sin pedir. Pulsa uno para abrir su ficha.",
       },
     ],
   },
