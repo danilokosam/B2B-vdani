@@ -8,6 +8,7 @@ import { BrandMark } from "./brand";
 import { MobileNav, SideNav } from "./nav-links";
 import { audienceOf } from "./navigation";
 import { signOutAction } from "./sign-out-action";
+import { ThemeToggle } from "./theme-toggle";
 
 /** Same width and side margins for content and footer, growing with the screen. */
 export const CONTAINER = "mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8";
@@ -25,7 +26,8 @@ interface AppShellProps {
 
 /**
  * Private areas, laid out like the Supabase dashboard: a slim header with
- * only the brand, the cart for customers who can buy, and the account; the
+ * only the brand, the theme, the cart for customers who can buy, and the
+ * account; the
  * sections in a side menu (SideNav) from 1024 px, or behind «Menú» below.
  */
 export function AppShell({ session, children }: AppShellProps) {
@@ -38,11 +40,12 @@ export function AppShell({ session, children }: AppShellProps) {
     <ViewTransition enter="page-enter" exit="page-exit" default="none">
       <div className="flex flex-1 flex-col">
         {/* Same view-transition names as the skeleton: header and side menu stay still while pages change. */}
-        <header className="bg-brand text-brand-foreground sticky top-0 z-30 shadow-sm" style={{ viewTransitionName: "site-header" }}>
+        <header className="bg-brand text-brand-foreground dark:border-border sticky top-0 z-30 shadow-sm dark:border-b" style={{ viewTransitionName: "site-header" }}>
           <div className={HEADER_BAR}>
             <MobileNav audience={audience} />
             <BrandMark href={isAdmin ? "/admin/inicio" : "/cuenta"} subtitle={isAdmin ? "Administración" : undefined} />
             <div className="ml-auto flex shrink-0 items-center gap-1">
+              <ThemeToggle />
               {canShop ? (
                 <Link
                   href="/carrito"

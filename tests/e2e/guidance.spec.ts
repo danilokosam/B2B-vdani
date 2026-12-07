@@ -58,3 +58,22 @@ test("the side menu groups the sections by how often they are used", async ({ pa
   for (const group of ["Día a día", "Gestión", "Sistema"]) await expect(menu.getByText(group, { exact: true })).toBeAttached();
   await expect(menu.getByRole("link", { name: "Inicio", exact: true })).toHaveAttribute("aria-current", "page");
 });
+
+test("the theme button switches to dark and remembers it", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/acceso");
+  const html = page.locator("html");
+  await expect(html).not.toHaveClass(/\bdark\b/);
+
+  await page.getByRole("button", { name: "Tema de color" }).click();
+  await page.getByRole("button", { name: "Oscuro" }).click();
+  await expect(html).toHaveClass(/\bdark\b/);
+
+  // Applied before the first paint on the next visit.
+  await page.reload();
+  await expect(html).toHaveClass(/\bdark\b/);
+
+  await page.getByRole("button", { name: "Tema de color" }).click();
+  await page.getByRole("button", { name: "Sistema" }).click();
+  await expect(html).not.toHaveClass(/\bdark\b/);
+});

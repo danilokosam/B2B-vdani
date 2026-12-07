@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Figtree } from "next/font/google";
+import { THEME_COLORS, THEME_INIT_SCRIPT } from "./_components/theme";
 import "./globals.css";
 
 // Variable name matches the token declared in globals.css (shadcn/ui theme).
@@ -19,12 +20,20 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#3b2a22",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: THEME_COLORS.light },
+    { media: "(prefers-color-scheme: dark)", color: THEME_COLORS.dark },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${fontSans.variable} h-full antialiased`}>
+    // suppressHydrationWarning: the theme script sets the "dark" class before React hydrates.
+    <html lang="es" className={`${fontSans.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        {/* Applies the saved theme before the first paint (no flash of the wrong theme). */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

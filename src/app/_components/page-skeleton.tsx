@@ -93,16 +93,19 @@ export function PageSkeleton({ variant = "list" }: { readonly variant?: PageSkel
     <ViewTransition exit="skeleton-exit" default="none">
       <div role="status" aria-live="polite" className="flex flex-1 flex-col">
         <span className="sr-only">Cargando…</span>
-        <header className="bg-brand text-brand-foreground sticky top-0 z-30 shadow-sm" style={{ viewTransitionName: "site-header" }}>
+        <header className="bg-brand text-brand-foreground dark:border-border sticky top-0 z-30 shadow-sm dark:border-b" style={{ viewTransitionName: "site-header" }}>
           <div className={HEADER_BAR}>
             <div aria-hidden className="size-9 rounded-md bg-white/10 lg:hidden" />
             <div aria-hidden className="flex shrink-0 items-center gap-2.5">
-              <span className="bg-primary text-primary-foreground ring-brand-accent/70 grid size-9 place-items-center rounded-full text-sm font-extrabold ring-2">
+              <span className="bg-brand-accent text-brand grid size-9 place-items-center rounded-full text-sm font-extrabold">
                 PM
               </span>
               <span className="font-bold tracking-tight">Portal mayorista</span>
             </div>
-            <div aria-hidden className="ml-auto size-9 rounded-full bg-white/15" />
+            <div aria-hidden className="ml-auto flex items-center gap-2">
+              <div className="size-9 rounded-full bg-white/10" />
+              <div className="size-9 rounded-full bg-white/15" />
+            </div>
           </div>
         </header>
         {/* Same box as SideNav: the column stays put while the page loads. */}

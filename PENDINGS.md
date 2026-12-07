@@ -40,7 +40,7 @@ Do not implement until confirmed.
 | 2 | **E-mail verification** | ADR-0015 deferred it to M5; admin approval is the gate today. Decide together with password reset |
 | 3 | **Supabase Auth URLs** | Hosted projects still use `site_url` = localhost. Matters only once Supabase sends auth e-mails (password reset). Set them to each environment's `APP_URL` then |
 | 4 | **Abuse protection** | No rate limit on the public registration form or sign-in beyond Supabase Auth's own limits. Options: Vercel Firewall rules / BotID or CAPTCHA |
-| 5 | **Script Content-Security-Policy** | Current CSP does not restrict scripts (nonces conflict with partial prerendering). Revisit with Next.js support for nonces under PPR |
+| 5 | **Script Content-Security-Policy** | Current CSP does not restrict scripts (nonces conflict with partial prerendering). Revisit with Next.js support for nonces under PPR. The inline theme script (ADR-0026) then needs its hash in `script-src` |
 | 6 | **PWA evaluation** | Listed in ROADMAP M5; not evaluated yet. Decide whether "add to home screen" is wanted for the MVP |
 | 7 | **Uptime monitor and backups** | Point a monitor at `/salud`; take a manual backup before each production migration and do one restore test (OPERATIONS.md §6) |
 | 8 | **Staging URL on a custom domain** | Today `b2b-vdani-staging.vercel.app` follows the `staging` branch (OPERATIONS.md §1). When a domain is bought, consider `staging.<domain>`; any change is made in Vercel → Domains |
