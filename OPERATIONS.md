@@ -8,15 +8,27 @@ Open items: [PENDINGS.md](PENDINGS.md).
 
 | | Local | Staging | Production |
 |---|---|---|---|
-| App | `pnpm dev` (http://localhost:3000) | Vercel **Preview** deployments (every pushed branch) | Vercel **Production** (branch `main`), https://b2b-vdani.vercel.app |
+| App | `pnpm dev` (http://localhost:3000) | https://b2b-vdani-staging.vercel.app (branch `staging`); every other pushed branch also gets its own Preview URL with the same variables | Vercel **Production** (branch `main`), https://b2b-vdani.vercel.app |
 | Database | Local Supabase in Docker (ports 553xx) | Supabase `b2b-vdani-staging` (`qbtnsxsammdgwsbfnmwu`) | Supabase `b2b-vdani-production` (`rsifhfnohhxbolhbvjrt`) |
 | Region / plan | — | `eu-central-1`, free plan, org DEVDANI2 | same |
 | Data | Demo seed or tests | Demo profile only (fictitious) | Real customers only; never copied elsewhere |
 | E-mail | Not sent (logged as «No enviado») | Not sent until `RESEND_API_KEY` + `EMAIL_FROM` are set; then redirected with `EMAIL_REDIRECT_TO` | Not sent until a domain is verified in Resend |
 
-Vercel project: `b2b-vdani` (team `daniel-duartes-projects-74bb858f`). A
-stable alias `b2b-vdani-staging.vercel.app` was assigned by hand to one
-Preview deployment; it does not follow new deployments (see PENDINGS.md).
+Vercel project: `b2b-vdani` (team `daniel-duartes-projects-74bb858f`).
+
+**Stable staging URL (decided 2026-12-07, can be changed):**
+- `b2b-vdani-staging.vercel.app` is a project domain assigned to the Git
+  branch `staging`. It always serves the latest deployment of that branch,
+  built with the Preview (staging) variables.
+- The `staging` branch only follows `main`; nobody commits to it directly.
+  After a merge to `main`: `git push origin main:staging` (fast-forward).
+- To show a feature branch on the stable URL before merging, push it to
+  `staging` (`git push --force-with-lease origin <branch>:staging`), then
+  reset it to `main` afterwards.
+- **To change it:** Vercel → Project → Settings → Domains, edit the domain's
+  Git branch. A custom domain, e.g. `staging.<domain>` once a domain is
+  bought, is added there the same way. Or remove the domain and use the
+  per-branch Preview URLs only.
 
 ## 2. Configuration and secrets
 
@@ -72,6 +84,7 @@ creates production administrators.
 3. **Migrations first:** apply new migrations to staging, then to production,
    **before** merging code that needs them (see §4).
 4. Merge with a merge commit. Vercel deploys `main` to production.
+   Then update staging: `git push origin main:staging`.
 5. Check production by hand: `pnpm smoke https://b2b-vdani.vercel.app` (GET
    requests only, nothing is written).
 

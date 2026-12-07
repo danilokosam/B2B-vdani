@@ -30,7 +30,7 @@ Previous milestones: [Milestone 0](docs/milestones/milestone-0.md) ·
 | 2 | Spanish e-mail templates | Registration received (customer) and new request (office); account approved / rejected (with reason); order received (customer) and new order (office); order confirmed, cancelled by the office (with reason), out for delivery | ✅ Plain text + simple HTML, escaped; exact euro and date formatting |
 | 3 | Retry and visibility | Admin page lists failed e-mails and retries them; unit + integration tests | ✅ `/admin/correos`, home warning; unit, integration (log + RLS) and E2E tests |
 | 4 | Staging and production on Supabase | Two projects (EU), migrations applied to staging first (`supabase db push`), Storage bucket, Auth settings (sign-up disabled, redirect URLs) | ✅ Both projects created (2026-12-07): migrations, config (Data API without `public`, sign-up disabled), private bucket. Production gets the notifications migrations before the M5 merge; Auth URLs pending (PENDINGS.md) |
-| 5 | Vercel deployment | Production deploys `main`; Preview uses only staging variables; server-only secrets; build green | ✅ Project `b2b-vdani`; Preview deploys every branch with staging values. Stable staging URL pending (PENDINGS.md) |
+| 5 | Vercel deployment | Production deploys `main`; Preview uses only staging variables; server-only secrets; build green | ✅ Project `b2b-vdani`; Preview deploys every branch with staging values. Stable staging URL `b2b-vdani-staging.vercel.app` follows the `staging` branch (OPERATIONS.md §1) |
 | 6 | Demo profile on staging | Demo seed runs against staging only through an explicit opt-in; never against production | ✅ `--staging` + both URLs must be staging; staging seeded 2026-12-07 |
 | 7 | Smoke checks | Non-destructive checks against staging after each deploy (home, sign-in page, health); nothing runs against production data | ✅ `GET /salud`; `pnpm smoke <url>` (GET only); workflow `smoke.yml` after each successful Preview deployment |
 | 8 | Security and performance review | Headers, RLS and grants re-checked, dependency audit, Lighthouse on key pages; findings fixed or recorded | ✅ Headers added; RLS/grants re-checked on local, staging and production; audit clean for production deps; Lighthouse 90–97 performance, 100 accessibility. Fonts trimmed, skeletons and view transitions (ADR-0024). Report: [docs/reviews/m5-security-performance-review.md](docs/reviews/m5-security-performance-review.md) |
@@ -58,7 +58,8 @@ Previous milestones: [Milestone 0](docs/milestones/milestone-0.md) ·
 8. Delivery notes valued or non-valued by default?
 
 ### Definition of Done
-- [ ] Tests green (unit, integration, E2E); `pnpm check` green
-- [ ] Green in CI (pull request)
-- [ ] Staging and production deployed; smoke checks green on staging
-- [ ] Docs updated; product owner review
+- [x] Tests green (unit, integration, E2E); `pnpm check` green
+- [x] Green in CI (pull request)
+- [x] Staging and production deployed; smoke checks green on staging
+- [x] Docs updated (open items: PENDINGS.md)
+- [ ] Product owner review and approval (merged to `main` on request, 2026-12-07)
