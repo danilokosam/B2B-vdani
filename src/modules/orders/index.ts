@@ -5,9 +5,15 @@ export type { LineProblem, OrderableFormat, PricedCart, PricedLine } from "./dom
 export type { OrderStatus } from "./domain/order-status";
 export { nextStatuses, ORDER_STATUSES } from "./domain/order-status";
 export type { ConsolidatedFormat, ConsolidatedOrder } from "./domain/consolidation";
+export type { StatisticsWeeks, WeekTotal } from "./domain/statistics";
+export { INACTIVE_AFTER_DAYS, STATISTICS_PERIODS } from "./domain/statistics";
 export { MAX_CART_LINES } from "./domain/cart";
 export type {
+  ActiveCustomerSource,
   AdminOrderSummary,
+  CustomerLastOrder,
+  CustomerTotal,
+  FormatTotal,
   BlackoutDate,
   DeliveryDayOrder,
   CartRepository,
@@ -48,6 +54,13 @@ export {
   ORDER_PAGE_SIZE,
   type OrderView,
 } from "./application/order-history";
+export {
+  makeGetOrderHighlights,
+  makeGetOrderStatistics,
+  type InactiveCustomer,
+  type OrderHighlightsView,
+  type OrderStatisticsView,
+} from "./application/statistics";
 export {
   makeAddBlackoutDate,
   makeGetDeliverySettings,

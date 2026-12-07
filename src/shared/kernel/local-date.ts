@@ -45,6 +45,11 @@ export class LocalDate {
     return new Date(this.epochDay * MS_PER_DAY).getUTCFullYear();
   }
 
+  /** Whole days from `earlier` to this date (negative when `earlier` is later). */
+  daysSince(earlier: LocalDate): number {
+    return this.epochDay - earlier.epochDay;
+  }
+
   compareTo(other: LocalDate): -1 | 0 | 1 {
     return this.epochDay < other.epochDay ? -1 : this.epochDay > other.epochDay ? 1 : 0;
   }
