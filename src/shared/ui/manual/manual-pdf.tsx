@@ -30,8 +30,9 @@ const styles = StyleSheet.create({
   figure: { marginVertical: 8 },
   image: { border: `1 solid ${LINE}`, borderRadius: 4 },
   caption: { fontSize: 9, color: MUTED, marginTop: 4 },
-  question: { fontFamily: "Helvetica-Bold", marginBottom: 2 },
-  answer: { marginBottom: 10 },
+  faqItem: { marginBottom: 12, paddingLeft: 8, borderLeft: `2 solid ${ACCENT}` },
+  question: { fontFamily: "Helvetica-Bold", marginBottom: 3 },
+  answer: { marginBottom: 5 },
   footer: { position: "absolute", top: 806, left: 48, right: 48, flexDirection: "row", justifyContent: "space-between", fontSize: 8.5, color: MUTED },
 });
 
@@ -104,9 +105,23 @@ function Block({ block, images }: { readonly block: ManualBlock; readonly images
       return (
         <View>
           {block.items.map((item) => (
-            <View key={item.question} wrap={false}>
+            <View key={item.question} style={styles.faqItem} wrap={false}>
               <Text style={styles.question}>{item.question}</Text>
               <Text style={styles.answer}>{item.answer}</Text>
+              {(item.points ?? []).map((point) => (
+                <View key={point} style={styles.row}>
+                  <Text style={styles.bullet}>•</Text>
+                  <Text style={styles.grow}>{point}</Text>
+                </View>
+              ))}
+              {(item.steps ?? []).map((step, index) => (
+                <View key={step} style={styles.row}>
+                  <View style={styles.stepCircle}>
+                    <Text style={styles.stepNumber}>{index + 1}</Text>
+                  </View>
+                  <Text style={styles.grow}>{step}</Text>
+                </View>
+              ))}
             </View>
           ))}
         </View>

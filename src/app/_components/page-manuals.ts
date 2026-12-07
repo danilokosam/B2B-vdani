@@ -151,31 +151,65 @@ const CUSTOMER_ORDERS: Manual = {
           items: [
             {
               question: "¿Puedo cambiar un pedido que ya he enviado?",
-              answer: "No desde la aplicación. Si sigue «Pendiente», cancélalo y haz uno nuevo. Si ya está confirmado, contacta con nosotros.",
+              answer: "No se puede editar: así lo que preparamos coincide siempre con lo que confirmaste. Lo que puedes hacer depende de su estado:",
+              points: [
+                "Si está «Pendiente», cancélalo tú mismo desde el detalle del pedido y haz uno nuevo. Con «Repetir pedido» recuperas los mismos productos y solo cambias lo que necesites.",
+                "Si ya está «Confirmado» o más adelante, ya lo estamos organizando: contacta con nosotros cuanto antes y te ayudamos.",
+              ],
             },
             {
               question: "¿Por qué no veo el botón «Cancelar pedido»?",
-              answer: "Porque el pedido ya no está «Pendiente». A partir de la confirmación solo podemos cancelarlo nosotros: contacta con nosotros.",
+              answer: "El botón solo aparece mientras el pedido está «Pendiente». En cuanto lo confirmamos empezamos a organizarlo para tu día de entrega, y desde ese momento solo podemos cancelarlo nosotros.",
+              points: [
+                "Mira la etiqueta de estado junto al número del pedido para saber en qué punto está.",
+                "Si necesitas anularlo y ya está confirmado, contacta con nosotros. Si lo cancelamos, te llega un correo con el motivo.",
+              ],
             },
             {
               question: "Al repetir un pedido, ¿por qué cambian los precios?",
-              answer: "Porque un pedido nuevo se hace con tus precios de hoy. El pedido antiguo conserva siempre los precios con los que se hizo.",
+              answer: "Porque un pedido nuevo siempre se hace con tus precios de hoy. El pedido antiguo conserva para siempre los precios con los que lo hiciste, como un justificante.",
+              points: [
+                "Antes de confirmar, el «Carrito» te enseña los precios actuales y el total.",
+                "Al confirmar, los precios se calculan de nuevo con tu tarifa vigente.",
+              ],
             },
             {
               question: "Al repetir un pedido falta un producto. ¿Por qué?",
-              answer: "Porque ahora mismo no se puede pedir: no está disponible, ya no está en el catálogo o no tiene precio en tu tarifa. El aviso te dice cuál es.",
+              answer: "Solo se añaden al carrito los productos que se pueden pedir ahora mismo. El aviso que aparece al pulsar «Repetir pedido» dice cuáles no se han añadido. Suele ser por uno de estos motivos:",
+              points: [
+                "el producto no está disponible temporalmente;",
+                "ya no está en el catálogo;",
+                "ya no tiene precio en tu tarifa;",
+                "el carrito ha llegado al máximo de productos distintos.",
+              ],
+              steps: ["Revisa el «Carrito» y añade a mano lo que falte desde el catálogo.", "Si un producto que necesitas no aparece, contacta con nosotros."],
             },
             {
               question: "¿Cuándo me llega el pedido?",
-              answer: "El día que aparece en «Fecha de entrega». Cuando sale de nuestro almacén el estado cambia a «En reparto» y te enviamos un correo.",
+              answer: "El día que aparece en «Fecha de entrega», que elegiste al confirmar el pedido. Puedes seguirlo así:",
+              steps: [
+                "Cuando lo revisamos pasa a «Confirmado» y te llega un correo.",
+                "El día del reparto pasa a «En reparto» y te avisamos por correo.",
+                "Al entregártelo pasa a «Entregado».",
+              ],
             },
             {
               question: "¿Los importes incluyen IVA?",
-              answer: "El total del pedido sí. En el detalle verás por separado la base imponible y el IVA de cada tipo.",
+              answer: "El total del pedido sí incluye el IVA. En «Productos», dentro del detalle del pedido, tienes el desglose:",
+              points: [
+                "la «Base imponible», que es la suma de los productos sin IVA;",
+                "el IVA de cada tipo (por ejemplo, IVA 10 %), por separado;",
+                "el «Total», con el IVA incluido.",
+              ],
             },
             {
               question: "No encuentro un pedido antiguo.",
-              answer: "La lista va de más reciente a más antiguo. Si hay varias páginas, pulsa «Anteriores» al final de la lista.",
+              answer: "La lista va del más reciente al más antiguo y, si tienes muchos pedidos, se divide en páginas.",
+              steps: [
+                "Baja hasta el final de la lista y pulsa «Anteriores» para ver pedidos más antiguos.",
+                "Fíjate en la fecha de «Pedido el» de cada tarjeta para orientarte.",
+                "Pulsa «Más recientes» para volver al principio.",
+              ],
             },
           ],
         },
@@ -356,31 +390,65 @@ const ADMIN_ORDERS: Manual = {
           items: [
             {
               question: "¿Puedo modificar las cantidades o los precios de un pedido?",
-              answer: "No. El pedido es la copia fija de lo que pidió el cliente. Lo que realmente se entrega se anota en el albarán.",
+              answer: "No. El pedido es una copia fija de lo que confirmó el cliente, con los precios, el IVA y los datos de ese momento; así el historial coincide siempre con lo que se pidió. Si lo que entregas es distinto, se refleja en el albarán:",
+              steps: [
+                "Pasa el pedido a «En preparación» con «Cambiar estado».",
+                "Pulsa «Crear albarán» y, en «Lo entregado», anota la cantidad real de cada producto (0 si no lo llevas).",
+                "Emite el albarán: es el documento que recoge lo que de verdad se entregó.",
+              ],
             },
             {
               question: "Me he equivocado de estado. ¿Puedo volver atrás?",
-              answer: "No. Los estados solo avanzan. Si el pedido no se va a servir, cancélalo con el motivo; si solo te adelantaste, sigue el flujo con normalidad.",
+              answer: "No. Los estados solo avanzan, para que el historial refleje lo que de verdad pasó y el cliente no reciba avisos contradictorios. Qué hacer depende del caso:",
+              points: [
+                "Si solo te adelantaste (por ejemplo, lo pasaste a «Listo para reparto» antes de tiempo), sigue el flujo normal cuando toque. Los pasos de preparación no envían correo al cliente.",
+                "Si el pedido no se va a servir, cancélalo escribiendo el motivo. El cliente recibe un correo con ese motivo.",
+                "Una cancelación no se puede deshacer. Si cancelaste por error, pide al cliente que haga el pedido de nuevo: con «Repetir pedido» lo tiene en un momento.",
+              ],
             },
             {
               question: "¿Por qué no aparece «Crear albarán»?",
-              answer: "Porque el pedido aún no está «En preparación», o porque ya tiene un albarán activo. Para hacer otro, anula primero el que existe.",
+              answer: "El botón solo aparece cuando el pedido puede tener un albarán nuevo. Si no lo ves, es por uno de estos motivos:",
+              points: [
+                "El pedido está «Pendiente» o «Confirmado»: pásalo a «En preparación» y el botón aparecerá en la sección «Albaranes».",
+                "El pedido ya tiene un albarán activo, borrador o emitido. Ábrelo desde «Albaranes»: un borrador se puede seguir editando; uno emitido con un error se corrige con «Anular albarán» y creando otro.",
+                "El pedido está «Cancelado»: un pedido cancelado no lleva albarán.",
+              ],
             },
             {
               question: "¿El cliente se entera de los cambios?",
-              answer: "Ve siempre el estado actual en «Mis pedidos». Además recibe un correo al confirmar, al pasar a «En reparto» y al cancelar.",
+              answer: "Sí, de dos formas:",
+              points: [
+                "En la aplicación: en «Mis pedidos» ve siempre el estado actual y el historial de cada pedido.",
+                "Por correo: recibe un aviso cuando el pedido pasa a «Confirmado», cuando sale «En reparto» y si lo cancelas, con el motivo que escribiste.",
+                "«En preparación», «Listo para reparto» y «Entregado» no envían correo: son pasos internos.",
+                "Puedes consultar todos los correos enviados en «Correos».",
+              ],
             },
             {
               question: "¿Por qué un pedido no sale en «Preparación»?",
-              answer: "«Preparación» solo suma los pedidos confirmados, en preparación y listos para reparto. Marca «Incluir pedidos pendientes de confirmar» para contar también los pendientes.",
+              answer: "«Preparación» suma lo que hay que preparar para un día de entrega, y por defecto solo cuenta los pedidos que ya has aceptado. Revisa estas dos cosas:",
+              points: [
+                "El estado: cuentan los pedidos «Confirmado», «En preparación» y «Listo para reparto». Los «Pendiente» solo se suman si marcas «Incluir pedidos pendientes de confirmar»; los que ya están en reparto, entregados o cancelados no cuentan.",
+                "El día: en «Preparación» elige la misma «Fecha de entrega» que tiene el pedido.",
+              ],
             },
             {
               question: "El cliente quiere cambiar su pedido. ¿Qué hago?",
-              answer: "Si sigue «Pendiente», el cliente puede cancelarlo y hacer otro. Si ya está confirmado, cancélalo tú con el motivo y pídele que haga uno nuevo.",
+              answer: "Un pedido no se edita: el cambio se hace con un pedido nuevo o, si es pequeño, en el albarán. Según el caso:",
+              points: [
+                "Si está «Pendiente», el propio cliente puede cancelarlo desde «Mis pedidos» y hacer otro. Con «Repetir pedido» recupera los productos y solo ajusta las cantidades.",
+                "Si ya está «Confirmado» o más adelante, cancélalo tú con un motivo claro (por ejemplo, “el cliente cambia el pedido”) y pídele que haga uno nuevo.",
+                "Si el cambio es solo lo que se entrega (por ejemplo, un producto menos), no hace falta cancelar: anótalo en «Lo entregado» al hacer el albarán.",
+              ],
             },
             {
               question: "¿Los importes los calcula el cliente?",
-              answer: "No. Precios, IVA y totales se calculan siempre en el servidor con la tarifa del cliente en el momento del pedido.",
+              answer: "No. Precios, IVA y totales se calculan siempre en el servidor con la tarifa asignada al cliente y el IVA de cada producto, en el momento en que confirma el pedido. Nada de lo que se ve o se cambia en el navegador altera el importe.",
+              points: [
+                "Después el pedido conserva esos importes: si cambias una tarifa o el IVA de un producto, los pedidos ya hechos no cambian.",
+                "Si un cliente ve un precio que no esperaba, revisa qué tarifa tiene asignada en su ficha de «Clientes» y el precio del producto en «Tarifas».",
+              ],
             },
           ],
         },
