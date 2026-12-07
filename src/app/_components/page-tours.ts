@@ -658,7 +658,7 @@ export const PAGE_TOURS: Readonly<Record<string, Tour>> = {
   },
   "/admin/estadisticas": {
     id: "admin-estadisticas",
-    version: 1,
+    version: 2,
     steps: [
       {
         targets: ["page-header"],
@@ -669,13 +669,24 @@ export const PAGE_TOURS: Readonly<Record<string, Tour>> = {
       {
         targets: ["period"],
         title: "Periodo",
-        description: "Elige cuántas semanas mirar hacia atrás: 4, 12, 26 o 52. La semana actual siempre se incluye.",
+        description: "Elige cuántas semanas mirar hacia atrás: 4, 12, 26 o 52. La semana actual siempre se incluye, aunque no haya terminado.",
+      },
+      {
+        targets: ["how"],
+        title: "Cómo se calculan",
+        description:
+          "Lee esto si una cifra no te cuadra: sin IVA, sin cancelados, por fecha de entrega y con los precios de cada pedido. Es lo pedido, no lo entregado.",
       },
       {
         targets: ["weekly"],
         title: "Importe por semana",
         description:
-          "Cada barra es una semana, según la fecha de entrega de los pedidos. Pasa el ratón por encima para ver la cifra, o abre «Ver los datos por semana».",
+          "Cada barra es una semana. La última, más clara y con borde discontinuo, es la actual: todavía puede crecer. Pasa el ratón por una barra para ver su cifra.",
+      },
+      {
+        targets: ["upcoming"],
+        title: "Lo que ya está pedido",
+        description: "Pedidos que ya tienes para las próximas semanas. Van aparte para no mezclar lo que ya pasó con lo que está por venir.",
       },
       {
         targets: ["formats"],

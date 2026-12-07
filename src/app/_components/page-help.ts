@@ -198,9 +198,9 @@ export const PAGE_HELP = {
     name: "Estadísticas",
     summary: "Cuánto te piden, qué productos salen más y qué clientes compran, semana a semana.",
     tips: [
-      "Los importes son sin IVA, de los pedidos no cancelados, según su fecha de entrega.",
-      "Es lo pedido, no lo facturado: lo entregado puede variar en el albarán.",
-      "Elige el periodo: 4, 12, 26 o 52 semanas.",
+      "Importes sin IVA de los pedidos no cancelados, en la semana de su fecha de entrega.",
+      "Es lo pedido, no lo facturado: lo entregado de verdad queda en el albarán.",
+      "Lo ya pedido para semanas futuras se muestra aparte y no se suma al resto.",
       "«Clientes a los que llamar» son los que llevan 30 días o más sin pedir.",
     ],
   },

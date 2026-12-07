@@ -11,17 +11,25 @@ interface Highlight {
   readonly href: string;
 }
 
-/** "+25 % frente a la semana pasada"; direction in words and icon, never by colour alone. */
+/**
+ * "+25 % frente a toda la semana pasada"; direction in words and icon, never
+ * by colour alone. The running week is compared with a whole week, so the
+ * text says so: early in the week a drop is expected, not bad news.
+ */
 function WeekChange({ basisPoints }: { readonly basisPoints: number | null }) {
-  if (basisPoints === null) return <>La semana pasada no hubo pedidos</>;
-  if (basisPoints === 0) return <>Igual que la semana pasada</>;
+  const partial = "Esta semana aún no ha terminado.";
+  if (basisPoints === null) return <>La semana pasada no hubo pedidos con los que comparar.</>;
+  if (basisPoints === 0) return <>Igual que toda la semana pasada. {partial}</>;
   const Icon = basisPoints > 0 ? TrendingUp : TrendingDown;
   return (
-    <span className="inline-flex items-center gap-1">
-      <Icon aria-hidden className="size-3.5" />
-      {basisPoints > 0 ? "+" : "−"}
-      {formatPercentFromBasisPoints(Math.abs(basisPoints))} frente a la semana pasada
-    </span>
+    <>
+      <span className="inline-flex items-center gap-1">
+        <Icon aria-hidden className="size-3.5" />
+        {basisPoints > 0 ? "+" : "−"}
+        {formatPercentFromBasisPoints(Math.abs(basisPoints))} frente a toda la semana pasada.
+      </span>{" "}
+      {partial}
+    </>
   );
 }
 
@@ -31,17 +39,17 @@ export function OrderHighlights({ view }: { readonly view: OrderHighlightsView }
     {
       label: "Pedidos por confirmar",
       value: String(view.pendingOrders),
-      detail: view.pendingOrders === 0 ? "Todo confirmado" : "Revísalos y confírmalos",
+      detail: view.pendingOrders === 0 ? "No hay ninguno esperando: todo confirmado." : "Pedidos de clientes que esperan tu confirmación.",
       href: "/admin/pedidos?status=PENDING",
     },
     {
       label: "Pedidos para entregar hoy",
       value: String(view.ordersToday),
-      detail: "Sin contar los cancelados",
+      detail: "Pedidos con fecha de entrega hoy, sin contar los cancelados.",
       href: `/admin/pedidos?fecha=${view.today.toString()}`,
     },
     {
-      label: "Importe esta semana (sin IVA)",
+      label: "Importe pedido esta semana (sin IVA)",
       value: formatEuros(view.thisWeek),
       detail: <WeekChange basisPoints={view.changeBasisPoints} />,
       href: "/admin/estadisticas",
@@ -49,9 +57,14 @@ export function OrderHighlights({ view }: { readonly view: OrderHighlightsView }
   ];
   return (
     <section aria-labelledby="glance" className="grid gap-3">
-      <h2 id="glance" className="text-lg font-semibold">
-        De un vistazo
-      </h2>
+      <div className="grid gap-0.5">
+        <h2 id="glance" className="text-lg font-semibold">
+          De un vistazo
+        </h2>
+        <p className="text-muted-foreground text-sm">
+          Lo más urgente de hoy y cómo va la semana (pedidos con entrega de lunes a domingo, sin IVA). Pulsa una cifra para ver el detalle.
+        </p>
+      </div>
       <ul className="grid gap-3 sm:grid-cols-3">
         {highlights.map((item) => (
           <li key={item.label}>
