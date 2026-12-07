@@ -144,7 +144,8 @@ rewrite them. Hosted secrets: `.env.hosted-*` only, never `.env.production*`.
   palettes and theme button, ADR-0026; image caching and demo photos,
   ADR-0027; functions in Frankfurt and fewer database round trips,
   ADR-0028; guided tours, ADR-0029 and ADR-0030; order statistics,
-  ADR-0031; landing page with CSS animations, ADR-0032).
+  ADR-0031; landing page with CSS animations, ADR-0032; page manuals
+  for the order screens, in the app and as PDF, ADR-0034).
 - CI starts local Supabase with Storage (product images, ADR-0016).
 - Business decisions of 2026-12-06 recorded in ADR-0018, ADR-0019
   (configuration model, approved before M4) and DECISIONS.md;

@@ -76,6 +76,7 @@ pnpm dev                            # http://localhost:3000
 | `pnpm db:studio` | Drizzle Studio |
 | `pnpm admin:create` | Create an ACTIVE administrator (password from `ADMIN_PASSWORD`) |
 | `pnpm demo:seed` | Fill the **local** database with an invented, coherent business (run after `pnpm db:reset`) |
+| `pnpm manual:screenshots [url]` | Retake the screenshots of the page manuals from the local demo (default `http://localhost:3000`; local only, ADR-0034) |
 
 More: [TESTING.md](TESTING.md).
 
