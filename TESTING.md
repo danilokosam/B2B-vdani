@@ -27,7 +27,13 @@ pnpm test:e2e            # builds, starts on :3100, runs Playwright
 pnpm typecheck           # next typegen + tsc
 pnpm lint                # ESLint incl. architecture boundaries (0 warnings)
 pnpm check               # typecheck + lint + unit tests + build
+pnpm smoke <url>         # GET-only checks of a deployed environment
 ```
+
+Smoke checks (`scripts/lib/smoke-checks.ts`, unit tested) also run in
+`.github/workflows/smoke.yml` after every successful Vercel Preview
+(staging) deployment. They only read: home, sign-in, registration,
+`/salud`, an admin page redirecting to sign-in, and security headers.
 
 ## 3. Test environment
 - Local Supabase ports are **553xx** (`supabase/config.jsonc`) to avoid clashes

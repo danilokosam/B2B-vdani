@@ -29,13 +29,13 @@ Previous milestones: [Milestone 0](docs/milestones/milestone-0.md) ·
 | 1 | `notifications` module (ADR-0011) | `NotificationSender` port; Resend adapter over HTTP (no new dependency); in-memory adapter for tests; `notification_log` (PENDING → SENT/FAILED, attempts, error code without PII); sent after commit, a failure never fails the business operation | ✅ `notifications` module, `notification_log` (+ RLS), Resend adapter, redirect for staging; the demo seed sends nothing |
 | 2 | Spanish e-mail templates | Registration received (customer) and new request (office); account approved / rejected (with reason); order received (customer) and new order (office); order confirmed, cancelled by the office (with reason), out for delivery | ✅ Plain text + simple HTML, escaped; exact euro and date formatting |
 | 3 | Retry and visibility | Admin page lists failed e-mails and retries them; unit + integration tests | ✅ `/admin/correos`, home warning; unit, integration (log + RLS) and E2E tests |
-| 4 | Staging and production on Supabase | Two projects (EU), migrations applied to staging first (`supabase db push`), Storage bucket, Auth settings (sign-up disabled, redirect URLs) | 🚧 Staging ready (2026-12-07): migrations, config, bucket; production pending a free slot |
-| 5 | Vercel deployment | Production deploys `main`; Preview uses only staging variables; server-only secrets; build green | ⏳ |
-| 6 | Demo profile on staging | Demo seed runs against staging only through an explicit opt-in; never against production | ⏳ |
-| 7 | Smoke checks | Non-destructive checks against staging after each deploy (home, sign-in page, health); nothing runs against production data | ⏳ |
-| 8 | Security and performance review | Headers, RLS and grants re-checked, dependency audit, Lighthouse on key pages; findings fixed or recorded | ⏳ |
-| 9 | Operations documentation | `OPERATIONS.md`: environments, deploy, migrations, backups, secrets rotation, incident checklist | ⏳ |
-| 10 | Docs | ADR(s) for the decisions taken, FEATURES, ARCHITECTURE, SECURITY, TESTING, DATABASE, README | ⏳ |
+| 4 | Staging and production on Supabase | Two projects (EU), migrations applied to staging first (`supabase db push`), Storage bucket, Auth settings (sign-up disabled, redirect URLs) | ✅ Both projects created (2026-12-07): migrations, config (Data API without `public`, sign-up disabled), private bucket. Production gets the notifications migrations before the M5 merge; Auth URLs pending (PENDINGS.md) |
+| 5 | Vercel deployment | Production deploys `main`; Preview uses only staging variables; server-only secrets; build green | ✅ Project `b2b-vdani`; Preview deploys every branch with staging values. Stable staging URL pending (PENDINGS.md) |
+| 6 | Demo profile on staging | Demo seed runs against staging only through an explicit opt-in; never against production | ✅ `--staging` + both URLs must be staging; staging seeded 2026-12-07 |
+| 7 | Smoke checks | Non-destructive checks against staging after each deploy (home, sign-in page, health); nothing runs against production data | ✅ `GET /salud`; `pnpm smoke <url>` (GET only); workflow `smoke.yml` after each successful Preview deployment |
+| 8 | Security and performance review | Headers, RLS and grants re-checked, dependency audit, Lighthouse on key pages; findings fixed or recorded | 🚧 Done except Lighthouse (pending, PENDINGS.md). Headers added; RLS/grants re-checked on local and staging; audit clean for production deps. Report: [docs/reviews/m5-security-performance-review.md](docs/reviews/m5-security-performance-review.md) |
+| 9 | Operations documentation | `OPERATIONS.md`: environments, deploy, migrations, backups, secrets rotation, incident checklist | ✅ [OPERATIONS.md](OPERATIONS.md) |
+| 10 | Docs | ADR(s) for the decisions taken, FEATURES, ARCHITECTURE, SECURITY, TESTING, DATABASE, README | ✅ Updated; open items in [PENDINGS.md](PENDINGS.md) |
 
 ### Decisions (product owner, 2026-12-07; ADR-0022)
 - **E-mails:** the list in task 2 is approved. Office e-mails go to the company e-mail set in `/admin/ajustes`.

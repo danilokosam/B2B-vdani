@@ -113,7 +113,7 @@ pnpm db:reset && pnpm demo:seed
 - **Two hosted environments** (Milestone 5, ADR-0018): staging (fictitious
   data, demo profile) and production, each with its own Supabase project and
   Vercel environment variables.
-- Full production guide: Milestone 5.
+- Full guide: [OPERATIONS.md](OPERATIONS.md). Smoke checks: `pnpm smoke <url>`.
 
 ## Contributing
 Work on a branch, open a pull request to `main` and merge only when the CI
@@ -125,4 +125,5 @@ and use conventional commit messages. Details in [CLAUDE.md](CLAUDE.md) §8b.
 [CLAUDE.md](CLAUDE.md) (project rules) · [MILESTONE.md](MILESTONE.md) ·
 [ROADMAP.md](ROADMAP.md) · [FEATURES.md](FEATURES.md) ·
 [ARCHITECTURE.md](ARCHITECTURE.md) · [DATABASE.md](DATABASE.md) ·
-[SECURITY.md](SECURITY.md) · [TESTING.md](TESTING.md) · [DECISIONS.md](DECISIONS.md)
+[SECURITY.md](SECURITY.md) · [TESTING.md](TESTING.md) · [OPERATIONS.md](OPERATIONS.md) ·
+[PENDINGS.md](PENDINGS.md) · [DECISIONS.md](DECISIONS.md)

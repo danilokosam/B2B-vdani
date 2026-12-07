@@ -104,8 +104,12 @@ Statuses: NOT STARTED · IN PROGRESS · COMPLETED · BLOCKED
 | Route sheet (`/admin/reparto`) | COMPLETED | A delivery date's orders grouped by route, customers without route last |
 
 ## Module J — Environments (M5)
-| Staging and production with separate Supabase projects and env variables; staging with fictitious data and the demo profile; no production data in tests (ADR-0018 §4) | NOT STARTED |
-|---|---|
+| Feature | Status | Notes |
+|---|---|---|
+| Staging and production with separate Supabase projects and env variables; staging with fictitious data and the demo profile; no production data in tests (ADR-0018 §4) | COMPLETED | OPERATIONS.md. E2E refuse non-local databases |
+| Health check (`GET /salud`) and smoke checks after each staging deployment | COMPLETED | GET only; `pnpm smoke <url>` |
+| Security headers | COMPLETED | CSP (framing, plugins, base, forms), HSTS, nosniff, Referrer-Policy, Permissions-Policy. Script CSP pending |
+| Password reset, e-mail verification, abuse protection | NOT STARTED | Need decisions / a domain: PENDINGS.md §3 |
 
 ## Not planned unless confirmed
 | Recargo de equivalencia (opt-in per customer, rates as data) | PENDING CONFIRMATION (ADR-0018 §2) |

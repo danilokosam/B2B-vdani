@@ -134,15 +134,16 @@ ADR-0006 (error handling), ADR-0015 (registration, provisioning, sessions).
 | E2E: customer cannot open admin order or note pages, the PDF or the CSV | `tests/e2e/admin-operations.spec.ts` |
 
 ## 8. Hosted environment checklist (Milestone 5, for staging and production)
-- [ ] Data API: remove `public` from exposed schemas; disable auto-expose.
-- [ ] Use transaction pooler URL for `DATABASE_URL`.
-- [ ] Rotate keys; secret key only in Vercel server env.
-- [ ] Auth: disable public sign-up, minimum password length 10, rate limits,
-      redirect URLs (email confirmation decision: ADR-0015, revisit in M5).
-- [ ] CAPTCHA / rate limiting for the public registration form.
-- [ ] Security headers (CSP, HSTS, frame-ancestors).
-- [ ] Backups / PITR enabled.
-- [ ] Storage: bucket `product-images` created **private** (4 MiB, JPEG/PNG/WebP).
+Status 2026-12-07 (review: docs/reviews/m5-security-performance-review.md):
+- [x] Data API: `public` not exposed; auto-expose disabled (both projects).
+- [x] Transaction pooler URL for `DATABASE_URL` (`DATABASE_POOL_MAX=1`).
+- [x] Secret key only in Vercel server env (revealed key; rotation: OPERATIONS.md §2).
+- [x] Auth: public sign-up disabled, minimum password length 10.
+- [ ] Auth redirect URLs / site URL for hosted projects (with password reset; PENDINGS.md).
+- [ ] CAPTCHA / rate limiting for the public registration form (PENDINGS.md).
+- [x] Security headers (CSP without script restrictions, HSTS, frame-ancestors). Script CSP pending.
+- [ ] Backups / PITR (paid plan before go-live; manual dumps meanwhile, OPERATIONS.md §6).
+- [x] Storage: bucket `product-images` **private** (4 MiB, JPEG/PNG/WebP) on both projects.
 
 ## 9. Reporting
 Security issues: report privately to the project owner; do not open public issues.
