@@ -436,7 +436,7 @@ export const PAGE_TOURS: Readonly<Record<string, Tour>> = {
   },
   "/admin/clientes": {
     id: "admin-clientes",
-    version: 1,
+    version: 2,
     steps: [
       {
         targets: ["page-header"],
@@ -448,7 +448,13 @@ export const PAGE_TOURS: Readonly<Record<string, Tour>> = {
         targets: ["filters"],
         title: "Filtros",
         description:
-          "Busca por negocio, CIF, contacto o correo, y filtra por estado: pendiente, activo, rechazado o desactivado.",
+          "Busca por negocio, CIF, contacto o correo, y filtra por estado. «Limpiar filtros» vuelve a mostrar todos.",
+      },
+      {
+        targets: ["status-legend"],
+        title: "Qué significa cada estado",
+        description:
+          "Pendiente, activo, rechazado o desactivado: aquí tienes qué puede hacer el cliente en cada uno. Pulsa un estado para ver solo esos clientes.",
       },
       {
         targets: ["first-item", "customer-list"],
