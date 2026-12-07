@@ -83,13 +83,16 @@ several sequential database queries, and a distant region multiplies their
 latency (ADR-0028).
 
 1. Work on a branch; push it. Vercel builds a Preview deployment with the
-   staging variables. The **Smoke checks (staging)** workflow runs when the
-   deployment succeeds.
+   staging variables.
 2. Open a pull request to `main`. CI (quality, integration, E2E) must be green.
 3. **Migrations first:** apply new migrations to staging, then to production,
    **before** merging code that needs them (see §4).
 4. Merge with a merge commit. Vercel deploys `main` to production.
-   Then update staging: `git push origin main:staging`.
+   When every check on `main` is green, update staging:
+   `git push origin main:staging`. The **Smoke checks (staging)** workflow
+   starts on that push, waits for Vercel to deploy staging and checks
+   `https://b2b-vdani-staging.vercel.app`; a failed staging deployment
+   fails the workflow too (ADR-0033).
 5. Check production by hand: `pnpm smoke https://b2b-vdani.vercel.app` (GET
    requests only, nothing is written).
 

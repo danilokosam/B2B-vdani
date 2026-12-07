@@ -110,7 +110,7 @@ Statuses: NOT STARTED · IN PROGRESS · COMPLETED · BLOCKED
 | Feature | Status | Notes |
 |---|---|---|
 | Staging and production with separate Supabase projects and env variables; staging with fictitious data and the demo profile; no production data in tests (ADR-0018 §4) | COMPLETED | OPERATIONS.md. E2E refuse non-local databases |
-| Health check (`GET /salud`) and smoke checks after each staging deployment | COMPLETED | GET only; `pnpm smoke <url>` |
+| Health check (`GET /salud`) and smoke checks after each staging deployment | COMPLETED | GET only; `pnpm smoke <url>`; workflow on each push to `staging`, after its deployment (ADR-0033) |
 | Security headers | COMPLETED | CSP (framing, plugins, base, forms), HSTS, nosniff, Referrer-Policy, Permissions-Policy. Script CSP pending |
 | Light and dark themes with a theme button (Sistema / Claro / Oscuro) | COMPLETED | Indigo on warm neutrals; blue-slate dark mode; contrast AA tested (ADR-0026) |
 | Side menu grouped by use, slim header, cards that open from anywhere on the card, admin home with the day's steps | COMPLETED | Responsive: panel below 1024 px, icon column that widens on hover, open from 1280 px (ADR-0025) |

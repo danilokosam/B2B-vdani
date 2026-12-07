@@ -1,11 +1,18 @@
 name: Smoke checks (staging)
 
-# After Vercel finishes a Preview deployment (Preview = staging variables,
-# ADR-0022), run the non-destructive smoke checks against it: GET requests
-# only, no sign-in, nothing written. Production deployments are skipped on
-# purpose; check production by hand with `pnpm smoke <url>` if needed.
+# After each push to `staging` (OPERATIONS.md §1: it only follows `main`),
+# wait for Vercel to finish deploying it, then run the non-destructive smoke
+# checks against the stable staging URL: GET requests only, no sign-in,
+# nothing written (ADR-0023, ADR-0033).
+#
+# Why not `deployment_status`: this Vercel project reports deployments as
+# commit statuses only and creates no GitHub deployments, so that event
+# never fired. Production deploys the same commit first (from `main`), so the
+# job notes the Vercel statuses that already exist and waits for a new one:
+# the staging deployment.
 on:
-  deployment_status:
+  push:
+    branches: [staging]
   workflow_dispatch:
     inputs:
       url:
@@ -14,16 +21,51 @@ on:
 
 permissions:
   contents: read
+  statuses: read
+
+concurrency:
+  group: smoke-staging
+  cancel-in-progress: true
+
+env:
+  STAGING_URL: https://b2b-vdani-staging.vercel.app
 
 jobs:
   smoke:
     name: Smoke checks
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Preview')
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 25
     steps:
+      - name: Wait for the staging deployment of this commit
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+        run: |
+          statuses() {
+            gh api "repos/${GITHUB_REPOSITORY}/commits/${SHA}/statuses?per_page=100" --jq '.[] | select(.context == "Vercel") | "\(.id) \(.state)"'
+          }
+          # Each status has its own id; those already here belong to earlier
+          # deployments of this commit (production).
+          statuses | cut -d' ' -f1 > seen.txt
+          echo "Vercel statuses already on ${SHA}: $(wc -l < seen.txt)"
+          for attempt in $(seq 1 80); do
+            state=$(statuses | awk 'NR == FNR { seen[$1]; next } !($1 in seen) && $2 ~ /^(success|failure|error)$/ { print $2; exit }' seen.txt - )
+            if [ "$state" = "success" ]; then
+              echo "Staging deployment ready."
+              # The stable domain moves to the new deployment right after it is ready.
+              sleep 20
+              exit 0
+            fi
+            if [ -n "$state" ]; then
+              echo "::error::The Vercel deployment of staging ended in '$state'."
+              exit 1
+            fi
+            sleep 15
+          done
+          echo "::error::No finished Vercel deployment for ${SHA} after 20 minutes."
+          exit 1
+
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
@@ -33,5 +75,5 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Run smoke checks
         env:
-          SMOKE_BASE_URL: ${{ github.event.deployment_status.environment_url || inputs.url }}
+          SMOKE_BASE_URL: ${{ inputs.url || env.STAGING_URL }}
         run: pnpm smoke
