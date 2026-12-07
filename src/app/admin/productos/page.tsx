@@ -12,6 +12,8 @@ import { requireAdminPage } from "../../_components/guards";
 import { Plus } from "lucide-react";
 import { PageHeader } from "@/shared/ui/components/page-header";
 import { helpFor } from "../../_components/page-help";
+import { ClearFilters } from "@/shared/ui/components/clear-filters";
+import { hasActiveFilters } from "@/shared/ui/lib/filters";
 
 export const metadata: Metadata = { title: "Productos" };
 
@@ -66,7 +68,10 @@ async function ProductsContent({ searchParams }: { searchParams: Promise<SearchP
             ]}
             defaultValue={archive === "archived" ? "archivados" : ""}
           />
-          <Button type="submit">Filtrar</Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="submit">Filtrar</Button>
+            <ClearFilters href="/admin/productos" active={hasActiveFilters(params, ["q", "estado"])} />
+          </div>
         </form>
         <p className="text-muted-foreground text-sm">{content.total} productos</p>
         <ProductList products={content.items} />

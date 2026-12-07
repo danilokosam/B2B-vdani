@@ -16,6 +16,8 @@ import { AppShell } from "../../_components/app-shell";
 import { requireAdminPage } from "../../_components/guards";
 import { helpFor } from "../../_components/page-help";
 import { retryNotificationAction } from "./actions";
+import { ClearFilters } from "@/shared/ui/components/clear-filters";
+import { hasActiveFilters } from "@/shared/ui/lib/filters";
 
 export const metadata: Metadata = { title: "Correos" };
 
@@ -66,9 +68,10 @@ async function NotificationsContent({ searchParams }: { searchParams: Promise<Se
             options={NOTIFICATION_STATUSES.map((value) => ({ value, label: NOTIFICATION_STATUS_LABELS[value] }))}
             defaultValue={status}
           />
-          <Button type="submit" className="sm:w-fit">
-            Filtrar
-          </Button>
+<div className="flex flex-wrap items-center gap-2">
+            <Button type="submit">Filtrar</Button>
+            <ClearFilters href="/admin/correos" active={hasActiveFilters(params, ["status"])} />
+          </div>
         </form>
         <p className="text-muted-foreground text-sm">{total === 1 ? "1 correo" : `${total} correos`}</p>
         {items.length === 0 ? (

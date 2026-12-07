@@ -13,6 +13,7 @@ import { renderAddToCart } from "./_components/add-to-cart";
 import { ShoppingCart } from "lucide-react";
 import { PageHeader } from "@/shared/ui/components/page-header";
 import { helpFor } from "../_components/page-help";
+import { ClearFilters } from "@/shared/ui/components/clear-filters";
 
 export const metadata: Metadata = { title: "Catálogo" };
 
@@ -48,7 +49,10 @@ async function CatalogContent({ searchParams }: { searchParams: Promise<Record<s
         </p>
         <form method="get" role="search" data-tour="filters" className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
           <TextField name="q" type="search" label="Buscar producto" placeholder="Nombre o referencia" defaultValue={search} />
-          <Button type="submit">Buscar</Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="submit">Buscar</Button>
+            <ClearFilters href="/catalogo" active={search.trim() !== ""} />
+          </div>
         </form>
         {result.ok ? (
           <div data-tour="product-list">

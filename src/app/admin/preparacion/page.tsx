@@ -13,6 +13,8 @@ import { requireAdminPage } from "../../_components/guards";
 import { Download } from "lucide-react";
 import { PageHeader } from "@/shared/ui/components/page-header";
 import { helpFor } from "../../_components/page-help";
+import { ClearFilters } from "@/shared/ui/components/clear-filters";
+import { hasActiveFilters } from "@/shared/ui/lib/filters";
 
 export const metadata: Metadata = { title: "Preparación" };
 
@@ -40,7 +42,10 @@ async function PreparationContent({ searchParams }: { searchParams: Promise<Reco
         <form method="get" data-tour="filters" className="grid gap-3 sm:grid-cols-[200px_1fr_auto] sm:items-end">
           <TextField name="fecha" type="date" label="Fecha de entrega" defaultValue={result.ok ? result.value.date.toString() : date} />
           <CheckboxField name="pendientes" label="Incluir pedidos pendientes de confirmar" defaultChecked={includePending} />
-          <Button type="submit">Ver</Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="submit">Ver</Button>
+            <ClearFilters href="/admin/preparacion" active={hasActiveFilters(params, ["fecha", "pendientes"])} />
+          </div>
         </form>
         {result.ok ? (
           <>
@@ -49,14 +54,27 @@ async function PreparationContent({ searchParams }: { searchParams: Promise<Reco
                 <span className="font-medium first-letter:uppercase">{formatLongDate(result.value.date)}</span>
                 <span className="text-muted-foreground"> · Estados: {result.value.statuses.map((status) => ORDER_STATUS_LABELS[status]).join(", ")}</span>
               </p>
-              <a
-                href={`/admin/preparacion/csv?${new URLSearchParams({ fecha: result.value.date.toString(), ...(includePending ? { pendientes: "on" } : {}) }).toString()}`}
-                className={buttonVariants({ variant: "outline", size: "sm" })}
-                data-tour="csv"
-              >
-                <Download aria-hidden />
-                Descargar CSV
-              </a>
+              {result.value.lines.length > 0 ? (
+                <a
+                  href={`/admin/preparacion/csv?${new URLSearchParams({ fecha: result.value.date.toString(), ...(includePending ? { pendientes: "on" } : {}) }).toString()}`}
+                  className={buttonVariants({ variant: "outline", size: "sm" })}
+                  data-tour="csv"
+                >
+                  <Download aria-hidden />
+                  Descargar CSV
+                </a>
+              ) : (
+                // An empty sheet is not worth a file: the button stays visible, disabled, and says why.
+                <span className="grid justify-items-end gap-1" data-tour="csv">
+                  <Button type="button" variant="outline" size="sm" disabled aria-describedby="csv-empty">
+                    <Download aria-hidden />
+                    Descargar CSV
+                  </Button>
+                  <span id="csv-empty" className="text-muted-foreground text-xs">
+                    No hay nada que descargar para este día.
+                  </span>
+                </span>
+              )}
             </div>
             <div data-tour="consolidation">
               <ConsolidationTable lines={result.value.lines} unitShort={UNIT_SHORT} />
