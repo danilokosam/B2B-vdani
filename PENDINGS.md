@@ -15,7 +15,7 @@ Last updated: 2026-12-07 (Milestone 5 in progress).
 | 2 | **Domain for production e-mail** | Without a verified domain, production sends no e-mail to customers or the office | Buy a domain, verify it in Resend (DNS records), set `RESEND_API_KEY` and `EMAIL_FROM` (e.g. `pedidos@<domain>`) for **Production**. If the app moves to that domain, update `APP_URL` and the Supabase Auth URLs |
 | 3 | **Production administrator** | Production has no users (verified empty 2026-12-07) | Create it yourself with the command in OPERATIONS.md §2 (explicit `.env.hosted-production`) |
 | 4 | **Paid plans before real customers** | Vercel Hobby is for non-commercial use. Supabase free projects pause after inactivity and have no daily backups | Move production to Vercel Pro and Supabase Pro before go-live (OPERATIONS.md §6) |
-| 5 | **Milestone 5 review and approval** | Needed to close M5 and merge to `main` | Review staging and the PR when it is opened |
+| 5 | **Milestone 5 approval** | M5 was merged to `main` on request (2026-12-07, PR #11); the milestone closes with the owner's approval | Review production and staging and approve M5 |
 
 ## 2. Waiting for the manufacturer (ADR-0019, MILESTONE.md)
 
@@ -43,7 +43,7 @@ Do not implement until confirmed.
 | 5 | **Script Content-Security-Policy** | Current CSP does not restrict scripts (nonces conflict with partial prerendering). Revisit with Next.js support for nonces under PPR |
 | 6 | **PWA evaluation** | Listed in ROADMAP M5; not evaluated yet. Decide whether "add to home screen" is wanted for the MVP |
 | 7 | **Uptime monitor and backups** | Point a monitor at `/salud`; take a manual backup before each production migration and do one restore test (OPERATIONS.md §6) |
-| 8 | **Staging URL on a custom domain** | Today `b2b-vdani-staging.vercel.app` follows the `staging` branch (OPERATIONS.md §1). When a domain is bought, consider `staging.<domain>`; any change is made in Vercel → Domains
+| 8 | **Staging URL on a custom domain** | Today `b2b-vdani-staging.vercel.app` follows the `staging` branch (OPERATIONS.md §1). When a domain is bought, consider `staging.<domain>`; any change is made in Vercel → Domains |
 
 ## 4. Accepted risks to re-check
 
