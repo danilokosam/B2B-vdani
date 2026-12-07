@@ -5,7 +5,7 @@
  * user data.
  */
 export interface TourStep {
-  /** data-tour names, in order of preference: the first one on screen is used. */
+  /** data-tour names or "section:<heading id>", in order of preference: the first one on screen is used. */
   readonly targets: readonly string[];
   readonly title: string;
   readonly description: string;
@@ -27,7 +27,16 @@ export interface VisibleTourStep<E> {
 
 export const tourStorageKey = (tour: Pick<Tour, "id" | "version">): string => `tour:${tour.id}:v${tour.version}`;
 
-export const tourSelector = (name: string): string => `[data-tour="${name}"]`;
+const SECTION_PREFIX = "section:";
+
+/**
+ * "section:<id>" is the <section> labelled by the heading with that id (the
+ * pages already label their sections); any other name is a data-tour marker.
+ */
+export function tourSelector(name: string): string {
+  if (name.startsWith(SECTION_PREFIX)) return `section[aria-labelledby="${name.slice(SECTION_PREFIX.length)}"]`;
+  return `[data-tour="${name}"]`;
+}
 
 /**
  * The steps that can be shown now. A phone shows cards instead of table

@@ -22,6 +22,10 @@ describe("tourSelector", () => {
   it("targets a data-tour attribute", () => {
     expect(tourSelector("col-sku")).toBe('[data-tour="col-sku"]');
   });
+
+  it("targets a section by the id of its heading, so labelled sections need no extra marker", () => {
+    expect(tourSelector("section:formats")).toBe('section[aria-labelledby="formats"]');
+  });
 });
 
 describe("visibleTourSteps", () => {

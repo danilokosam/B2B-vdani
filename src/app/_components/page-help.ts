@@ -1,3 +1,6 @@
+import type { Tour } from "@/shared/ui/lib/tour";
+import { tourFor } from "./page-tours";
+
 /**
  * Short, plain-language help for every screen, keyed by route. Shown under
  * each page title and in its "?" button; it is also the starting point of
@@ -204,7 +207,8 @@ export const PAGE_HELP = {
 export type HelpRoute = keyof typeof PAGE_HELP;
 
 /** Props for <PageHeader> from the help of a route. */
-export function helpFor(route: HelpRoute): { summary: string; tips: readonly string[]; helpTopic: string } {
+/** Everything PageHeader needs to explain a screen: summary, tips and its guided tour (ADR-0029). */
+export function helpFor(route: HelpRoute): { summary: string; tips: readonly string[]; helpTopic: string; tour: Tour | undefined } {
   const help: PageHelp = PAGE_HELP[route];
-  return { summary: help.summary, tips: help.tips, helpTopic: help.name };
+  return { summary: help.summary, tips: help.tips, helpTopic: help.name, tour: tourFor(route) };
 }
