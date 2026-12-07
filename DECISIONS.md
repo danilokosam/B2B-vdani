@@ -26,6 +26,7 @@ accepted ADR: create a new one that supersedes it and update this index.
 | [0019](docs/architecture/ADR/ADR-0019-configuration-model-weights-documents-presentation.md) | Configuration model: nominal vs actual weight, pricing bases, company settings, valued notes, price presentation (refines 0007, 0008, 0009, 0012, 0016, 0018; partly supersedes 0013) | Accepted (pricing rule pending confirmation) | 2026-12-06 |
 | [0020](docs/architecture/ADR/ADR-0020-administration-operations-delivery-notes.md) | Administration and operations: admin orders, consolidation, routes as a customer attribute, delivery-note lifecycle and immutability, valued notes without amounts, PDF on demand, company settings (refines 0010, 0012, 0019) | Accepted | 2026-12-06 |
 | [0021](docs/architecture/ADR/ADR-0021-visual-identity-and-in-app-guidance.md) | Visual identity ("obrador" palette, Figtree) and in-app guidance (help registry per route, popover help, home screens) | Accepted | 2026-12-06 |
+| [0022](docs/architecture/ADR/ADR-0022-notification-recipients-and-hosted-environments.md) | Who gets which e-mail; sending without a domain (redirect on staging, nothing sent in production until a domain is verified); staging and production Supabase projects | Accepted | 2026-12-07 |
 
 ## Business decisions (product owner)
 

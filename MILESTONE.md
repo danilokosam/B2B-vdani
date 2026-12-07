@@ -29,7 +29,7 @@ Previous milestones: [Milestone 0](docs/milestones/milestone-0.md) ·
 | 1 | `notifications` module (ADR-0011) | `NotificationSender` port; Resend adapter over HTTP (no new dependency); in-memory adapter for tests; `notification_log` (PENDING → SENT/FAILED, attempts, error code without PII); sent after commit, a failure never fails the business operation | ⏳ |
 | 2 | Spanish e-mail templates | Registration received (customer) and new request (office); account approved / rejected (with reason); order received (customer) and new order (office); order confirmed, cancelled by the office (with reason), out for delivery | ⏳ |
 | 3 | Retry and visibility | Admin page lists failed e-mails and retries them; unit + integration tests | ⏳ |
-| 4 | Staging and production on Supabase | Two projects (EU), migrations applied to staging first (`supabase db push`), Storage bucket, Auth settings (sign-up disabled, redirect URLs) | ⏳ |
+| 4 | Staging and production on Supabase | Two projects (EU), migrations applied to staging first (`supabase db push`), Storage bucket, Auth settings (sign-up disabled, redirect URLs) | 🚧 Staging ready (2026-12-07): migrations, config, bucket; production pending a free slot |
 | 5 | Vercel deployment | Production deploys `main`; Preview uses only staging variables; server-only secrets; build green | ⏳ |
 | 6 | Demo profile on staging | Demo seed runs against staging only through an explicit opt-in; never against production | ⏳ |
 | 7 | Smoke checks | Non-destructive checks against staging after each deploy (home, sign-in page, health); nothing runs against production data | ⏳ |
@@ -37,10 +37,12 @@ Previous milestones: [Milestone 0](docs/milestones/milestone-0.md) ·
 | 9 | Operations documentation | `OPERATIONS.md`: environments, deploy, migrations, backups, secrets rotation, incident checklist | ⏳ |
 | 10 | Docs | ADR(s) for the decisions taken, FEATURES, ARCHITECTURE, SECURITY, TESTING, DATABASE, README | ⏳ |
 
-### Decisions to confirm with the product owner
-- **Who gets which e-mail:** the proposed set is in task 2. The office address is the company e-mail in `/admin/ajustes`.
-- **Sender domain:** Resend needs a verified domain to send to customers (e.g. `pedidos@<dominio>`). Until one exists, staging only sends to verified test addresses.
-- **Accounts and costs:** two Supabase projects (the free plan allows two) and a Vercel project; created with the product owner's accounts.
+### Decisions (product owner, 2026-12-07; ADR-0022)
+- **E-mails:** the list in task 2 is approved. Office e-mails go to the company e-mail set in `/admin/ajustes`.
+- **No domain yet:**
+  - staging redirects every e-mail to one test address;
+  - production sends nothing until a domain is verified in Resend.
+- **Accounts:** Vercel account available. Supabase projects go in the DEVDANI2 organization (EU), free plan; another project is paused to free the second slot.
 
 ### Pending manufacturer confirmation (unchanged, ADR-0019; still open)
 1. Pricing basis for variable weight: ordered quantity, delivered quantity or
