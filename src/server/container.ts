@@ -133,6 +133,7 @@ import { RedirectingEmailSender, ResendEmailSender } from "@/modules/notificatio
 import { DrizzleOrderRepository } from "@/modules/orders/infrastructure/drizzle-order-repository";
 import { getServerEnv } from "@/shared/config/env.server";
 import { createDatabase, type Database } from "@/shared/infrastructure/db/client";
+import { pingDatabase } from "@/shared/infrastructure/db/health";
 import { systemClock, type Clock } from "@/shared/kernel/clock";
 
 /**
@@ -284,6 +285,7 @@ function buildContainer(options: ContainerOptions = {}) {
   return {
     clock,
     close: () => database.close(),
+    health: { database: () => pingDatabase(db) },
     identity: {
       getCurrentSession,
       signIn: makeSignIn({ auth: authSession, getCurrentSession }),
