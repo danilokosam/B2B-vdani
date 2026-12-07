@@ -66,8 +66,12 @@ example once a domain is bought.
 
 - **Secrets:**
   - database passwords and keys live only in each environment's variables
-    and in the git-ignored `.env.staging.local` / `.env.production.local`
-    on the developer machine;
+    and in the git-ignored `.env.hosted-staging` / `.env.hosted-production`
+    on the developer machine. Never name them `.env.production*` or
+    `.env.local`: Next.js and every script that calls `loadEnvConfig` load
+    those automatically (`pnpm start` runs in production mode), which would
+    point local runs, E2E tests included, at a hosted database. The
+    Playwright config refuses to start unless the database is local;
   - keep a copy in a password manager.
 - **Setup per project, in this order:**
   1. `supabase db push`, applying migrations to staging first;

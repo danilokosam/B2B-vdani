@@ -1,7 +1,42 @@
+import { existsSync, readFileSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env.E2E_PORT ?? 3100);
 const baseURL = process.env.E2E_BASE_URL ?? `http://127.0.0.1:${PORT}`;
+
+/**
+ * E2E tests create accounts and data. They run only against the local
+ * Supabase: the server is started with `pnpm start` (production mode), and
+ * scripts load the environment the same way, so check exactly what they will
+ * see and refuse anything that is not loopback. Never run them against a
+ * hosted project (ADR-0018, ADR-0022).
+ */
+if (!process.env.E2E_BASE_URL) {
+  // Same precedence as Next.js in production mode: process.env, then these files.
+  const files = [".env.production.local", ".env.local", ".env.production", ".env"];
+  const valueOf = (key: string): string | undefined => {
+    if (process.env[key]) return process.env[key];
+    for (const file of files) {
+      if (!existsSync(file)) continue;
+      const line = readFileSync(file, "utf8")
+        .split(/\r?\n/)
+        .find((entry) => entry.startsWith(`${key}=`));
+      const value = line?.slice(key.length + 1).trim().replace(/^["']|["']$/g, "");
+      if (value) return value;
+    }
+    return undefined;
+  };
+  const isLoopback = (value: string | undefined) => {
+    try {
+      return ["127.0.0.1", "localhost", "[::1]"].includes(new URL(value ?? "").hostname);
+    } catch {
+      return false;
+    }
+  };
+  if (!isLoopback(valueOf("DATABASE_URL")) || !isLoopback(valueOf("SUPABASE_URL"))) {
+    throw new Error("E2E tests only run against the local Supabase (DATABASE_URL and SUPABASE_URL must be loopback). Nothing was started.");
+  }
+}
 
 export default defineConfig({
   testDir: "./tests/e2e",
