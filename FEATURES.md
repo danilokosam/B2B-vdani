@@ -37,7 +37,7 @@ Statuses: NOT STARTED · IN PROGRESS · COMPLETED · BLOCKED
 | Admin approve / reject | COMPLETED | Approval requires price list; rejection requires reason (≤ 500); who/when recorded; concurrent change detected |
 | Activate / deactivate | COMPLETED | ACTIVE ↔ DEACTIVATED; deactivated customers only see the status page |
 | Customer profile (`/cuenta/perfil`) | COMPLETED | Contact person, phone, delivery address editable (PENDING/ACTIVE); business data read-only; enforced by use case and DB trigger |
-| Admin customer list/edit (`/admin/clientes`) | COMPLETED | Status filter, search (name, tax id, contact, email), pagination; detail, edit, price list, internal notes. Order history: M3+ |
+| Admin customer list/edit (`/admin/clientes`) | COMPLETED | Status filter, search (name, tax id, contact, email), pagination; «Qué significa cada estado» panel explaining the four statuses, each linking to the filtered list; detail, edit, price list, internal notes. Order history: M3+ |
 | Roles & RLS | COMPLETED | Policies on all M1 tables; cross-customer isolation, protected columns, admin and anon tests |
 | First admin (`pnpm admin:create`) | COMPLETED | Creates an ACTIVE admin through the same use case |
 
@@ -81,7 +81,8 @@ Statuses: NOT STARTED · IN PROGRESS · COMPLETED · BLOCKED
 ## Module F — Daily preparation consolidation (M4)
 | Feature | Status | Acceptance criteria (summary) |
 |---|---|---|
-| Preparation sheet (`/admin/preparacion`) | COMPLETED | Totals per product format for a delivery date (never across formats or units); CONFIRMED, PREPARING, READY_FOR_DELIVERY by default, PENDING optional; order count and drill-down per format |
+| Preparation sheet (`/admin/preparacion`) | COMPLETED | Totals per product format for a delivery date (never across formats or units); CONFIRMED, PREPARING, READY_FOR_DELIVERY by default, PENDING optional; order count and drill-down per format; «Descargar CSV» disabled with a reason when there is nothing to prepare |
+| «Limpiar filtros» on every filtered list | COMPLETED | Orders, customers, products, e-mails, preparation, delivery sheet, catalogue; shown only when a filter is on; a plain link to the list without parameters | `tests/e2e/filters.spec.ts`, `src/shared/ui/lib/filters.test.ts` |
 | CSV export | COMPLETED | Same data and filters; UTF-8 BOM, `;`, decimal comma; formula injection guarded |
 
 ## Module G — Delivery notes (M4)
