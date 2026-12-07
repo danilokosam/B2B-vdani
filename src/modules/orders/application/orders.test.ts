@@ -21,6 +21,7 @@ import {
   FakeOrderableFormats,
   FakeOrderingCustomers,
   FakeOrderingPrices,
+  FakeOrderNotifier,
   FakeOrderRepository,
   fakeUuid,
 } from "./testing/fakes";
@@ -67,8 +68,10 @@ let prices: FakeOrderingPrices;
 let customers: FakeOrderingCustomers;
 let settings: FakeDeliverySettings;
 let orders: FakeOrderRepository;
+let notifier: FakeOrderNotifier;
 
 beforeEach(() => {
+  notifier = new FakeOrderNotifier();
   carts = new FakeCartRepository();
   formats = new FakeOrderableFormats();
   prices = new FakeOrderingPrices();
@@ -93,7 +96,7 @@ beforeEach(() => {
 const code = (result: { ok: boolean; error?: { code: string } }) => (result.ok ? null : (result.error?.code ?? null));
 const details = (result: { ok: boolean; error?: { details?: unknown } }) => (result.ok ? null : result.error?.details);
 const cartDeps = () => ({ carts, formats, prices });
-const checkoutDeps = () => ({ carts, formats, prices, settings, customers, orders, clock, timeZone });
+const checkoutDeps = () => ({ carts, formats, prices, settings, customers, orders, clock, timeZone, notifier });
 
 async function fillCart() {
   const add = makeAddToCart(cartDeps());
@@ -290,13 +293,13 @@ describe("order history, repeat and cancel", () => {
 
   it("does not let the customer cancel once the order is confirmed", async () => {
     const orderId = await placed();
-    expect((await makeChangeOrderStatus({ orders, clock })(admin, orderId, { to: "CONFIRMED" })).ok).toBe(true);
+    expect((await makeChangeOrderStatus({ orders, clock, notifier })(admin, orderId, { to: "CONFIRMED" })).ok).toBe(true);
     expect(code(await makeCancelMyOrder({ orders, clock })(customer, orderId, {}))).toBe("STATUS_CHANGE_NOT_ALLOWED");
   });
 
   it("lets admins move orders along ADR-0010, requiring a reason to cancel", async () => {
     const orderId = await placed();
-    const change = makeChangeOrderStatus({ orders, clock });
+    const change = makeChangeOrderStatus({ orders, clock, notifier });
     expect(code(await change(customer, orderId, { to: "CONFIRMED" }))).toBe("ADMIN_ROLE_REQUIRED");
     expect(code(await change(admin, orderId, { to: "DELIVERED" }))).toBe("INVALID_STATUS_TRANSITION");
     expect(code(await change(admin, orderId, { to: "NOPE" }))).toBe("INVALID_INPUT");
@@ -321,6 +324,63 @@ describe("order history, repeat and cancel", () => {
     expect(code(await makeListCustomerOrders({ orders })(customer, CUSTOMER_ID, {}))).toBe("ADMIN_ROLE_REQUIRED");
     const result = await makeListCustomerOrders({ orders })(admin, CUSTOMER_ID, {});
     expect(result.ok && result.value.total).toBe(1);
+  });
+});
+
+describe("e-mail notifications (ADR-0022)", () => {
+  async function placedOrder() {
+    await makeAddToCart(cartDeps())(customer, { formatId: KILO, quantity: "0,75" });
+    await makeAddToCart(cartDeps())(customer, { formatId: PACK, quantity: "3" });
+    const result = await placeOrder();
+    if (!result.ok) throw new Error(result.error.code);
+    return result.value;
+  }
+
+  it("announces a placed order with its number, date and total", async () => {
+    const { orderId, orderNumber } = await placedOrder();
+    const order = await orders.findById({ userId: "" }, orderId);
+    expect(notifier.events).toEqual([
+      {
+        type: "orderPlaced",
+        actor: customer.userId,
+        notice: {
+          orderId,
+          orderNumber,
+          customerId: CUSTOMER_ID,
+          businessName: order?.customerBusinessName,
+          deliveryDate: "2026-12-08",
+          total: order?.total.toDecimalString(),
+        },
+      },
+    ]);
+  });
+
+  it("sends nothing when the order is not placed", async () => {
+    expect((await placeOrder()).ok).toBe(false);
+    expect(notifier.events).toEqual([]);
+  });
+
+  it("tells the customer when the office confirms, sends out or cancels the order, and not for internal steps", async () => {
+    const { orderId } = await placedOrder();
+    notifier.events.length = 0;
+    const change = makeChangeOrderStatus({ orders, clock, notifier });
+    for (const to of ["CONFIRMED", "PREPARING", "READY_FOR_DELIVERY", "IN_DELIVERY"]) {
+      expect((await change(admin, orderId, { to })).ok).toBe(true);
+    }
+    expect(notifier.events.map((e) => ("status" in e.notice ? e.notice.status : null))).toEqual(["CONFIRMED", "IN_DELIVERY"]);
+
+    const other = await placedOrder();
+    notifier.events.length = 0;
+    await change(admin, other.orderId, { to: "CANCELLED", reason: "Cierre por obras" });
+    expect(notifier.events[0]?.notice).toMatchObject({ status: "CANCELLED", reason: "Cierre por obras", orderId: other.orderId });
+  });
+
+  it("sends nothing when the customer cancels their own order or the change is refused", async () => {
+    const { orderId } = await placedOrder();
+    notifier.events.length = 0;
+    await makeCancelMyOrder({ orders, clock })(customer, orderId, {});
+    await makeChangeOrderStatus({ orders, clock, notifier })(admin, orderId, { to: "CONFIRMED" });
+    expect(notifier.events).toEqual([]);
   });
 });
 
