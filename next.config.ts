@@ -1,7 +1,11 @@
 import type { NextConfig } from "next";
+import { SECURITY_HEADERS } from "./src/shared/config/security-headers";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  async headers() {
+    return [{ source: "/:path*", headers: [...SECURITY_HEADERS] }];
+  },
   partialPrefetching: true,
   // Do not advertise the framework in response headers.
   poweredByHeader: false,
