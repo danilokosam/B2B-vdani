@@ -32,9 +32,9 @@ async function PriceListsContent() {
         <PageHeader title="Tarifas" {...helpFor("/admin/tarifas")} />
         <ul className="grid gap-3 md:grid-cols-2">
           {lists.map((list) => (
-            <li key={list.id} className="grid gap-1 rounded-lg border p-4">
+            <li key={list.id} className="link-card bg-card grid gap-1 rounded-lg border p-4">
               <div className="flex items-center justify-between gap-2">
-                <Link href={`/admin/tarifas/${list.id}`} className="font-medium underline-offset-4 hover:underline">
+                <Link href={`/admin/tarifas/${list.id}`} className="link-card-target font-medium">
                   {list.name}
                 </Link>
                 {list.archivedAt ? <Badge variant="outline">Archivada</Badge> : null}

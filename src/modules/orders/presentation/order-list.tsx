@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { formatEuros } from "@/shared/ui/lib/money-format";
 import { formatDate } from "@/shared/ui/lib/format";
+import { cn } from "@/shared/ui/lib/utils";
 import type { OrderSummary } from "../application/ports";
 import { formatShortDate } from "./labels";
 import { OrderStatusBadge } from "./status-badge";
@@ -13,11 +14,11 @@ export function OrderList({ orders, href }: { readonly orders: readonly OrderSum
   return (
     <ul className="grid gap-3" aria-label="Pedidos">
       {orders.map((order) => (
-        <li key={order.id} className="grid gap-1 rounded-lg border p-4 sm:grid-cols-[1fr_auto] sm:items-center" data-testid="order-row">
+        <li key={order.id} className={cn("bg-card grid gap-1 rounded-lg border p-4 sm:grid-cols-[1fr_auto] sm:items-center", href && "link-card")} data-testid="order-row">
           <div className="grid gap-1">
             <div className="flex flex-wrap items-center gap-2">
               {href ? (
-                <Link href={href(order.id)} className="font-medium underline-offset-4 hover:underline">
+                <Link href={href(order.id)} className="link-card-target font-medium">
                   {order.orderNumber}
                 </Link>
               ) : (

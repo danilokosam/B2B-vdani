@@ -20,9 +20,9 @@ export function ProductList({ products }: { readonly products: readonly ProductS
     <>
       <ul className="grid gap-3 md:hidden">
         {products.map((product) => (
-          <li key={product.id} className="rounded-lg border p-4">
+          <li key={product.id} className="link-card bg-card rounded-lg border p-4">
             <div className="flex items-start justify-between gap-2">
-              <Link href={href(product.id)} className="font-medium underline-offset-4 hover:underline">
+              <Link href={href(product.id)} className="link-card-target font-medium">
                 {product.name}
               </Link>
               <Availability product={product} />
@@ -46,9 +46,9 @@ export function ProductList({ products }: { readonly products: readonly ProductS
           </TableHeader>
           <TableBody>
             {products.map((product) => (
-              <TableRow key={product.id}>
+              <TableRow key={product.id} className="link-card">
                 <TableCell className="font-medium">
-                  <Link href={href(product.id)} className="underline-offset-4 hover:underline">
+                  <Link href={href(product.id)} className="link-card-target">
                     {product.name}
                   </Link>
                 </TableCell>

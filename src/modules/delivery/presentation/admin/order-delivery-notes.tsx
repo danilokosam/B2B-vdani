@@ -18,9 +18,9 @@ export function OrderDeliveryNotes({
       {summary.notes.length > 0 ? (
         <ul className="divide-y rounded-lg border" aria-label="Albaranes">
           {summary.notes.map((note) => (
-            <li key={note.id} className="flex flex-wrap items-center justify-between gap-2 p-3" data-testid="order-note">
+            <li key={note.id} className="link-card hover:bg-muted/50 flex flex-wrap items-center justify-between gap-2 p-3" data-testid="order-note">
               <div className="flex flex-wrap items-center gap-2">
-                <Link href={`/admin/albaranes/${note.id}`} className="font-medium underline-offset-4 hover:underline">
+                <Link href={`/admin/albaranes/${note.id}`} className="link-card-target font-medium">
                   {note.number ?? "Borrador"}
                 </Link>
                 <NoteStatusBadge status={note.status} />
