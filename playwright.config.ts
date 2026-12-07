@@ -1,5 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
+import { PAGE_TOURS } from "./src/app/_components/page-tours";
+import { tourStorageKey } from "./src/shared/ui/lib/tour";
 
 const PORT = Number(process.env.E2E_PORT ?? 3100);
 const baseURL = process.env.E2E_BASE_URL ?? `http://127.0.0.1:${PORT}`;
@@ -47,6 +49,17 @@ export default defineConfig({
   reporter: process.env.CI ? "github" : "list",
   use: {
     baseURL,
+    // Guided tours start on a first visit; mark them seen so they do not cover
+    // the pages other journeys use. tests/e2e/tour.spec.ts starts clean.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: new URL(baseURL).origin,
+          localStorage: Object.values(PAGE_TOURS).map((tour) => ({ name: tourStorageKey(tour), value: "seen" })),
+        },
+      ],
+    },
     locale: "es-ES",
     timezoneId: "Europe/Madrid",
     trace: "retain-on-failure",
