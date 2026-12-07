@@ -39,7 +39,7 @@ ADR-0006 (error handling), ADR-0015 (registration, provisioning, sessions).
 
 ## 3. Row Level Security (defence in depth)
 - RLS enabled on all application tables; deny by default.
-- User work runs in `withUserContext` → `set local role authenticated` +
+- User work runs in `withUserContext` → transaction-local role `authenticated` +
   transaction-local JWT claims. **Verified** not to leak across pooled
   connections, after rollback, or under concurrency
   (`tests/integration/db/rls-context.int.test.ts`).

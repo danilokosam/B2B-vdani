@@ -177,7 +177,8 @@ Pattern (ADR-0004): `enable row level security`; `revoke all … from anon,
 authenticated`; then grant only what is needed to `authenticated`. The Data
 API does not expose `public`, so these policies are the second barrier behind
 the use cases; the application connects through `withUserContext`
-(transaction-scoped `set local role authenticated` + JWT claims).
+(transaction-scoped role `authenticated` + JWT claims, set in one
+statement, ADR-0028).
 
 Helper functions in schema `app` (`security definer`, `stable`,
 `search_path = ''`): `app.is_admin()` (ACTIVE admin) and
