@@ -4,7 +4,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import { BookOpen, Download, Lightbulb, X } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useRef, useState } from "react";
-import { manualPdfHref, type Manual, type ManualBlock } from "../lib/manual";
+import { manualPdfHref, sectionBeingRead, type Manual, type ManualBlock } from "../lib/manual";
 import { cn } from "../lib/utils";
 import { buttonVariants } from "./button";
 
@@ -73,13 +73,34 @@ function Block({ block }: { readonly block: ManualBlock }) {
         <div className="grid gap-2">
           {block.items.map((item) => (
             <details key={item.question} className="group rounded-lg border">
-              <summary className="hover:bg-muted/40 cursor-pointer list-none rounded-lg p-3 font-medium [&::-webkit-details-marker]:hidden">
-                <span className="text-primary mr-2 inline-block transition-transform group-open:rotate-90 motion-reduce:transition-none" aria-hidden>
+              <summary className="hover:bg-muted/40 flex cursor-pointer list-none gap-2 rounded-lg p-3 font-medium [&::-webkit-details-marker]:hidden">
+                <span className="text-primary inline-block shrink-0 transition-transform group-open:rotate-90 motion-reduce:transition-none" aria-hidden>
                   ›
                 </span>
-                {item.question}
+                <span>{item.question}</span>
               </summary>
-              <p className="text-muted-foreground border-t p-3">{item.answer}</p>
+              <div className="text-muted-foreground grid gap-3 border-t p-3 pl-8">
+                <p className="text-foreground">{item.answer}</p>
+                {item.points ? (
+                  <ul className="marker:text-primary ml-4 grid list-disc gap-1.5">
+                    {item.points.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+                ) : null}
+                {item.steps ? (
+                  <ol className="grid gap-2">
+                    {item.steps.map((step, index) => (
+                      <li key={step} className="flex gap-2.5">
+                        <span className="bg-primary text-primary-foreground grid size-5 shrink-0 place-items-center rounded-full text-[0.7rem] font-semibold" aria-hidden>
+                          {index + 1}
+                        </span>
+                        <span>{step}</span>
+                      </li>
+                    ))}
+                  </ol>
+                ) : null}
+              </div>
             </details>
           ))}
         </div>
@@ -97,21 +118,26 @@ export function PageManual({ manual }: { readonly manual: Manual }) {
   const [current, setCurrent] = useState(manual.sections[0]?.id ?? "");
   const anchor = (id: string) => `manual-${manual.id}-${id}`;
 
+  // A section chosen in the contents stays highlighted while the window scrolls to it,
+  // even if its heading cannot reach the top (a short last section).
+  const chosen = useRef<{ id: string; timer: number } | null>(null);
+
   const goTo = (id: string) => {
+    if (chosen.current) window.clearTimeout(chosen.current.timer);
+    chosen.current = { id, timer: window.setTimeout(() => (chosen.current = null), 1000) };
+    setCurrent(id);
     document.getElementById(anchor(id))?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   };
 
-  // The section being read is the last one whose heading has scrolled past the top.
   const trackSection = useCallback(() => {
     const container = body.current;
-    if (!container) return;
-    const top = container.getBoundingClientRect().top + 24;
-    let reading = manual.sections[0]?.id ?? "";
-    for (const section of manual.sections) {
-      const element = document.getElementById(`manual-${manual.id}-${section.id}`);
-      if (element && element.getBoundingClientRect().top <= top) reading = section.id;
-    }
-    setCurrent(reading);
+    if (!container || chosen.current) return;
+    const headings = manual.sections.map((section) => ({
+      id: section.id,
+      top: document.getElementById(`manual-${manual.id}-${section.id}`)?.getBoundingClientRect().top ?? Number.POSITIVE_INFINITY,
+    }));
+    const atBottom = container.scrollTop + container.clientHeight >= container.scrollHeight - 2;
+    setCurrent(sectionBeingRead(headings, container.getBoundingClientRect().top + 24, atBottom));
   }, [manual]);
 
   const contents = (onPhone: boolean) => (

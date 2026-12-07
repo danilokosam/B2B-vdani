@@ -16,7 +16,7 @@ async function openManual(page: Page, title: string) {
   return manual;
 }
 
-test("the admin reads the orders manual in the app and downloads it as a PDF", async ({ page }) => {
+test("the admin reads the orders manual in the app and downloads it as a PDF", async ({ page, isMobile }) => {
   const admin = adminCredentials();
   await signIn(page, admin.email, admin.password);
   await expect(page).toHaveURL(/\/admin\/inicio$/);
@@ -27,6 +27,17 @@ test("the admin reads the orders manual in the app and downloads it as a PDF", a
   await manual.getByRole("button", { name: /Crear y emitir el albarán/ }).first().click();
   await expect(manual.getByRole("heading", { name: /Crear y emitir el albarán/ })).toBeInViewport();
   await expect(manual.getByRole("img", { name: /Sección Albaranes del pedido/ })).toBeVisible();
+
+  if (!isMobile) {
+    // The last section is short: its heading never reaches the top, yet it is the one highlighted.
+    const contents = manual.getByRole("navigation", { name: "Contenido del manual" });
+    const questions = contents.getByRole("button", { name: /Preguntas frecuentes/ });
+    await questions.click();
+    await expect(questions).toHaveAttribute("aria-current", "true");
+    await page.waitForTimeout(1500); // after the scroll has ended
+    await expect(questions).toHaveAttribute("aria-current", "true");
+    await expect(contents.getByRole("button", { name: /El historial/ })).not.toHaveAttribute("aria-current");
+  }
 
   const [download] = await Promise.all([page.waitForEvent("download"), manual.getByRole("link", { name: "Descargar PDF" }).click()]);
   expect(download.suggestedFilename()).toBe("manual-pedidos-administracion.pdf");

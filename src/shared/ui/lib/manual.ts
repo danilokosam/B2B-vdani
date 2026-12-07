@@ -12,7 +12,12 @@ export interface ManualTerm {
 
 export interface ManualQuestion {
   readonly question: string;
+  /** The short answer and why. */
   readonly answer: string;
+  /** Cases or options, as a list. */
+  readonly points?: readonly string[];
+  /** What to do, as numbered steps. */
+  readonly steps?: readonly string[];
 }
 
 export type ManualBlock =
@@ -61,7 +66,7 @@ function blockTexts(block: ManualBlock): string[] {
     case "image":
       return [block.alt, block.caption];
     case "faq":
-      return block.items.flatMap((item) => [item.question, item.answer]);
+      return block.items.flatMap((item) => [item.question, item.answer, ...(item.points ?? []), ...(item.steps ?? [])]);
   }
 }
 
@@ -84,6 +89,18 @@ export function unsupportedPdfCharacters(text: string): string[] {
     const latin1 = (code >= 0x20 && code <= 0x7e) || (code >= 0xa0 && code <= 0xff);
     return !latin1 && !WIN_ANSI_EXTRAS.has(char);
   });
+}
+
+/**
+ * The section being read: the last one whose heading has reached the top of
+ * the reading area. At the very end it is the last section, whose heading
+ * may never reach the top when the section is shorter than the window.
+ */
+export function sectionBeingRead(headings: readonly { readonly id: string; readonly top: number }[], viewTop: number, atBottom: boolean): string {
+  if (atBottom) return headings.at(-1)?.id ?? "";
+  let reading = headings[0]?.id ?? "";
+  for (const heading of headings) if (heading.top <= viewTop) reading = heading.id;
+  return reading;
 }
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
