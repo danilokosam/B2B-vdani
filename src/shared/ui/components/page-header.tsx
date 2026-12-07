@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import { cn } from "../lib/utils";
+import type { Manual } from "../lib/manual";
 import type { Tour } from "../lib/tour";
 import { HelpTip } from "./help-tip";
+import { PageManual } from "./page-manual";
 import { PageTour } from "./page-tour";
 
 interface PageHeaderProps {
@@ -14,6 +16,8 @@ interface PageHeaderProps {
   readonly helpTopic?: string | undefined;
   /** Guided walk through the screen, offered as «Ver recorrido» (ADR-0029). */
   readonly tour?: Tour | undefined;
+  /** Detailed guide to the screen, offered as «Manual» (ADR-0034). */
+  readonly manual?: Manual | undefined;
   /** Badges or links shown next to the title. */
   readonly meta?: ReactNode;
   /** Buttons aligned to the right on wide screens. */
@@ -26,7 +30,7 @@ interface PageHeaderProps {
  * anyone can tell what the page is for. The help sits outside the <h1>, so
  * the heading keeps only the title.
  */
-export function PageHeader({ title, summary, tips, helpTopic, tour, meta, actions, className }: PageHeaderProps) {
+export function PageHeader({ title, summary, tips, helpTopic, tour, manual, meta, actions, className }: PageHeaderProps) {
   return (
     <header data-tour="page-header" className={cn("flex flex-wrap items-start justify-between gap-x-6 gap-y-3", className)}>
       <div className="grid min-w-0 gap-1">
@@ -42,6 +46,7 @@ export function PageHeader({ title, summary, tips, helpTopic, tour, meta, action
             </HelpTip>
           ) : null}
           {tour ? <PageTour tour={tour} /> : null}
+          {manual ? <PageManual manual={manual} /> : null}
           {meta}
         </div>
         {summary ? <p className="text-muted-foreground max-w-prose">{summary}</p> : null}

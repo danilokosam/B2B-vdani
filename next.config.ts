@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Do not advertise the framework in response headers.
   poweredByHeader: false,
+  // The manual PDFs embed the screenshots, read from disk by the route (ADR-0034).
+  outputFileTracingIncludes: { "/manuales/[id]": ["./public/manuales/**/*.png"] },
   experimental: {
     // Product image uploads go through a Server Action (max 4 MB image, ADR-0016).
     // Stays below Vercel's 4.5 MB request body limit.

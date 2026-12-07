@@ -26,7 +26,8 @@
     "db:studio": "drizzle-kit studio",
     "admin:create": "tsx --conditions=react-server scripts/create-admin.ts",
     "demo:seed": "tsx --conditions=react-server scripts/seed-demo.ts",
-    "smoke": "tsx scripts/smoke.ts"
+    "smoke": "tsx scripts/smoke.ts",
+    "manual:screenshots": "tsx scripts/manual-screenshots.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

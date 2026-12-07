@@ -1,11 +1,12 @@
 import type { Tour } from "@/shared/ui/lib/tour";
+import type { Manual } from "@/shared/ui/lib/manual";
+import { manualFor } from "./page-manuals";
 import { tourFor } from "./page-tours";
 
 /**
  * Short, plain-language help for every screen, keyed by route. Shown under
- * each page title and in its "?" button; it is also the starting point of
- * the future user manual (one chapter per route), so keep it here, in one
- * place, and keep it brief: the manual holds the detail.
+ * each page title and in its "?" button. Keep it brief: the detail belongs
+ * in the page manuals (page-manuals.ts, ADR-0034).
  */
 export interface PageHelp {
   /** Name of the screen in the menu and in the manual. */
@@ -218,7 +219,7 @@ export type HelpRoute = keyof typeof PAGE_HELP;
 
 /** Props for <PageHeader> from the help of a route. */
 /** Everything PageHeader needs to explain a screen: summary, tips and its guided tour (ADR-0029). */
-export function helpFor(route: HelpRoute): { summary: string; tips: readonly string[]; helpTopic: string; tour: Tour | undefined } {
+export function helpFor(route: HelpRoute): { summary: string; tips: readonly string[]; helpTopic: string; tour: Tour | undefined; manual: Manual | undefined } {
   const help: PageHelp = PAGE_HELP[route];
-  return { summary: help.summary, tips: help.tips, helpTopic: help.name, tour: tourFor(route) };
+  return { summary: help.summary, tips: help.tips, helpTopic: help.name, tour: tourFor(route), manual: manualFor(route) };
 }

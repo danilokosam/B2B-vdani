@@ -66,7 +66,7 @@ Smoke checks (`scripts/lib/smoke-checks.ts`, unit tested) also run in
   and products (unique emails, tax ids and SKUs per run and project), so runs
   never depend on existing data. Journeys: `customer-onboarding.spec.ts`
   (M1), `catalog-pricing.spec.ts` (M2), `ordering.spec.ts` (M3), `admin-operations.spec.ts` (M4),
-  `guidance.spec.ts` (home screen and help), `tour.spec.ts` (guided tours). Every
+  `guidance.spec.ts` (home screen and help), `tour.spec.ts` (guided tours), `manual.spec.ts` (page manuals and their PDF). Every
   journey starts with all guided tours seen (`support/tours.ts`), since a
   tour starting on a first visit would cover the page; the tour tests
   unmark only the tours they check. Journeys
