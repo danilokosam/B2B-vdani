@@ -37,7 +37,7 @@ async function PreparationContent({ searchParams }: { searchParams: Promise<Reco
     <AppShell session={session}>
       <div className="grid gap-6">
         <PageHeader title="Preparación" {...helpFor("/admin/preparacion")} />
-        <form method="get" className="grid gap-3 sm:grid-cols-[200px_1fr_auto] sm:items-end">
+        <form method="get" data-tour="filters" className="grid gap-3 sm:grid-cols-[200px_1fr_auto] sm:items-end">
           <TextField name="fecha" type="date" label="Fecha de entrega" defaultValue={result.ok ? result.value.date.toString() : date} />
           <CheckboxField name="pendientes" label="Incluir pedidos pendientes de confirmar" defaultChecked={includePending} />
           <Button type="submit">Ver</Button>
@@ -52,12 +52,15 @@ async function PreparationContent({ searchParams }: { searchParams: Promise<Reco
               <a
                 href={`/admin/preparacion/csv?${new URLSearchParams({ fecha: result.value.date.toString(), ...(includePending ? { pendientes: "on" } : {}) }).toString()}`}
                 className={buttonVariants({ variant: "outline", size: "sm" })}
+                data-tour="csv"
               >
                 <Download aria-hidden />
                 Descargar CSV
               </a>
             </div>
-            <ConsolidationTable lines={result.value.lines} unitShort={UNIT_SHORT} />
+            <div data-tour="consolidation">
+              <ConsolidationTable lines={result.value.lines} unitShort={UNIT_SHORT} />
+            </div>
           </>
         ) : (
           <p role="alert" className="text-destructive text-sm">

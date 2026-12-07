@@ -12,8 +12,13 @@ export function AdminOrderList({ orders }: { readonly orders: readonly AdminOrde
   }
   return (
     <ul className="grid gap-3" aria-label="Pedidos">
-      {orders.map((order) => (
-        <li key={order.id} className="link-card bg-card grid gap-1 rounded-lg border p-4 sm:grid-cols-[1fr_auto] sm:items-center" data-testid="admin-order-row">
+      {orders.map((order, index) => (
+        <li
+          key={order.id}
+          className="link-card bg-card grid gap-1 rounded-lg border p-4 sm:grid-cols-[1fr_auto] sm:items-center"
+          data-testid="admin-order-row"
+          data-tour={index === 0 ? "first-item" : undefined}
+        >
           <div className="grid gap-1">
             <div className="flex flex-wrap items-center gap-2">
               <Link href={`/admin/pedidos/${order.id}`} className="link-card-target font-medium">

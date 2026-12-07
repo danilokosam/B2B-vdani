@@ -58,7 +58,7 @@ async function NotificationsContent({ searchParams }: { searchParams: Promise<Se
             <AlertDescription>Los correos se registran aquí como «No enviado». Se activará cuando se configure el servicio de correo.</AlertDescription>
           </Alert>
         ) : null}
-        <form method="get" className="grid gap-3 sm:grid-cols-[220px_auto] sm:items-end">
+        <form method="get" data-tour="filters" className="grid gap-3 sm:grid-cols-[220px_auto] sm:items-end">
           <SelectField
             name="status"
             label="Estado"
@@ -74,7 +74,7 @@ async function NotificationsContent({ searchParams }: { searchParams: Promise<Se
         {items.length === 0 ? (
           <p className="text-muted-foreground text-sm">No hay correos con ese filtro.</p>
         ) : (
-          <ul className="grid gap-3" aria-label="Correos">
+          <ul className="grid gap-3" aria-label="Correos" data-tour="email-list">
             {items.map((entry) => {
               const explanation = explainNotificationCode(entry.status === "SENT" ? null : entry.lastErrorCode);
               const subject = entry.payload.orderNumber ?? entry.payload.businessName;

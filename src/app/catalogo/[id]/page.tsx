@@ -46,7 +46,7 @@ async function CatalogProduct({ params }: { params: Promise<{ id: string }> }) {
           }
         />
         {product.imageIds.length > 0 ? (
-          <ul className="flex gap-3 overflow-x-auto" aria-label="Fotos del producto">
+          <ul className="flex gap-3 overflow-x-auto" aria-label="Fotos del producto" data-tour="photos">
             {product.imageIds.map((imageId, index) => (
               <li key={imageId}>
                 <ProductThumbnail imageId={imageId} alt={`${product.name} (foto ${index + 1})`} size={200} />

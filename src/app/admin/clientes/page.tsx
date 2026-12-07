@@ -47,7 +47,7 @@ async function CustomersContent({ searchParams }: { searchParams: Promise<Search
     <AppShell session={session}>
       <div className="grid gap-6">
         <PageHeader title="Clientes" {...helpFor("/admin/clientes")} />
-        <form method="get" className="grid gap-3 sm:grid-cols-[1fr_200px_auto] sm:items-end">
+        <form method="get" data-tour="filters" className="grid gap-3 sm:grid-cols-[1fr_200px_auto] sm:items-end">
           <TextField name="q" type="search" label="Buscar" placeholder="Negocio, CIF, contacto o correo" defaultValue={search} />
           <SelectField
             name="status"
@@ -64,7 +64,9 @@ async function CustomersContent({ searchParams }: { searchParams: Promise<Search
           </p>
         ) : null}
         <p className="text-muted-foreground text-sm">{content.total} clientes</p>
-        <CustomerList customers={content.items} />
+        <div data-tour="customer-list">
+          <CustomerList customers={content.items} />
+        </div>
         {totalPages > 1 ? (
           <nav aria-label="Paginación" className="flex items-center justify-between text-sm">
             {currentPage > 1 ? <Link href={pageHref(currentPage - 1)}>← Anterior</Link> : <span />}

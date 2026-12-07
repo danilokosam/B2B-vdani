@@ -30,7 +30,7 @@ async function PriceListsContent() {
     <AppShell session={session}>
       <div className="grid gap-6">
         <PageHeader title="Tarifas" {...helpFor("/admin/tarifas")} />
-        <ul className="grid gap-3 md:grid-cols-2">
+        <ul className="grid gap-3 md:grid-cols-2" data-tour="price-lists">
           {lists.map((list) => (
             <li key={list.id} className="link-card bg-card grid gap-1 rounded-lg border p-4">
               <div className="flex items-center justify-between gap-2">

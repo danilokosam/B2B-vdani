@@ -13,8 +13,13 @@ export function OrderList({ orders, href }: { readonly orders: readonly OrderSum
   }
   return (
     <ul className="grid gap-3" aria-label="Pedidos">
-      {orders.map((order) => (
-        <li key={order.id} className={cn("bg-card grid gap-1 rounded-lg border p-4 sm:grid-cols-[1fr_auto] sm:items-center", href && "link-card")} data-testid="order-row">
+      {orders.map((order, index) => (
+        <li
+          key={order.id}
+          className={cn("bg-card grid gap-1 rounded-lg border p-4 sm:grid-cols-[1fr_auto] sm:items-center", href && "link-card")}
+          data-testid="order-row"
+          data-tour={index === 0 ? "first-item" : undefined}
+        >
           <div className="grid gap-1">
             <div className="flex flex-wrap items-center gap-2">
               {href ? (

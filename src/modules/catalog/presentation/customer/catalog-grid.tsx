@@ -31,8 +31,8 @@ export function CatalogGrid({
   }
   return (
     <ul className="grid gap-4 lg:grid-cols-2">
-      {products.map((product) => (
-        <li key={product.id} className="link-card bg-card grid content-start gap-3 rounded-lg border p-4">
+      {products.map((product, index) => (
+        <li key={product.id} className="link-card bg-card grid content-start gap-3 rounded-lg border p-4" data-tour={index === 0 ? "first-item" : undefined}>
           <div className="flex gap-3">
             <ProductThumbnail imageId={product.imageIds[0]} alt={product.name} size={72} />
             <div className="grid content-start gap-1">

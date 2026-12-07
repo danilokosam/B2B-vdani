@@ -53,7 +53,7 @@ async function CartContent() {
           </div>
         ) : (
           <>
-            <ul className="divide-y rounded-lg border" aria-label="Productos del carrito">
+            <ul className="divide-y rounded-lg border" aria-label="Productos del carrito" data-tour="cart-lines">
               {lines.map((line) => {
                 const label = line.format ? `${line.format.productName} · ${line.format.formatName}` : "Producto retirado del catálogo";
                 const unit = line.format ? UNIT_SHORT[line.format.unit] : "";
@@ -95,7 +95,9 @@ async function CartContent() {
                 );
               })}
             </ul>
-            <TotalsSummary taxBase={totals.taxBase} breakdown={totals.breakdown} vatTotal={totals.vatTotal} total={totals.total} />
+            <div data-tour="totals">
+              <TotalsSummary taxBase={totals.taxBase} breakdown={totals.breakdown} vatTotal={totals.vatTotal} total={totals.total} />
+            </div>
             {!minimumReached ? (
               <Alert variant="destructive">
                 <AlertTitle>No llega al pedido mínimo</AlertTitle>

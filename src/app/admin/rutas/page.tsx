@@ -39,7 +39,7 @@ async function RoutesContent() {
         {routes.length === 0 ? (
           <p className="text-muted-foreground text-sm">Todavía no hay rutas.</p>
         ) : (
-          <ul className="grid gap-4" aria-label="Rutas">
+          <ul className="grid gap-4" aria-label="Rutas" data-tour="route-list">
             {routes.map((route) => (
               <li key={route.id} className="grid gap-2 rounded-lg border p-4" data-testid="route-row">
                 <p className="flex flex-wrap items-center gap-2 text-sm">

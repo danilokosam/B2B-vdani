@@ -32,7 +32,9 @@ async function MyOrders({ searchParams }: { searchParams: Promise<Record<string,
     <AppShell session={session}>
       <div className="grid gap-6">
         <PageHeader title="Mis pedidos" {...helpFor("/pedidos")} />
-        <OrderList orders={content.items} href={(id) => `/pedidos/${id}`} />
+        <div data-tour="order-list">
+          <OrderList orders={content.items} href={(id) => `/pedidos/${id}`} />
+        </div>
         {totalPages > 1 ? (
           <nav aria-label="Paginación" className="flex items-center justify-between text-sm">
             {page > 1 ? <Link href={`/pedidos?page=${page - 1}`}>← Más recientes</Link> : <span />}

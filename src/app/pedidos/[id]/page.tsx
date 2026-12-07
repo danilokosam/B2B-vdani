@@ -60,7 +60,7 @@ async function OrderContent({
           </Alert>
         ) : null}
         <PageHeader title={`Pedido ${order.orderNumber}`} {...helpFor("/pedidos/[id]")} meta={<OrderStatusBadge status={order.status} />} />
-        <dl className="grid gap-3 text-sm sm:grid-cols-2">
+        <dl className="grid gap-3 text-sm sm:grid-cols-2" data-tour="order-summary">
           <div>
             <dt className="text-muted-foreground">Fecha de entrega</dt>
             <dd className="font-medium first-letter:uppercase">{formatLongDate(order.requestedDeliveryDate)}</dd>
@@ -124,7 +124,7 @@ async function OrderContent({
         </section>
 
         <Separator />
-        <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
+        <div className="grid gap-4 sm:grid-cols-2 sm:items-start" data-tour="order-actions">
           <div className="grid gap-2">
             <ActionButton action={repeatOrderAction.bind(null, order.id)} variant="outline" pendingLabel="Añadiendo…" className="justify-self-start">
               Repetir pedido
