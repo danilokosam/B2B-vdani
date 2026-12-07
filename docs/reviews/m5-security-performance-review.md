@@ -40,6 +40,43 @@ pending ([PENDINGS.md](../../PENDINGS.md)).
     esbuild's development server, which the project does not run. Accepted;
     revisit when `drizzle-kit` updates.
 
+## Performance (Lighthouse 12, approved by the product owner, 2026-12-07)
+
+- **How it was measured:**
+  - mobile profile with default throttling, against a local production build
+    with the demo data;
+  - signed-in pages were measured with a demo customer's or the admin's
+    session;
+  - 10 pages: home, sign-in, registration, catalog, cart, my orders, admin
+    home, orders, preparation and customers.
+
+| Run | Performance | Accessibility | Best practices | SEO | Avg LCP | Avg TBT | Fonts per page | Avg weight |
+|---|---|---|---|---|---|---|---|---|
+| Before | 91–96 | 100 | 100 | 60 | 3.00 s | 117 ms | 3 | 333 KiB |
+| After | 90–97 | 100 | 100 | 60 | 2.83 s | 133 ms | 1 | 301 KiB |
+
+- **SEO 60 is intended:** the portal is private and sends
+  `robots: noindex, nofollow`.
+- **CLS is 0** on every page.
+- **TBT** varies by tens of milliseconds between runs; after is within that
+  noise.
+- **Changes:**
+  - **Fonts:** removed Geist Mono (not used; system monospace instead) and
+    Figtree's `latin-ext` subset (`latin` covers Spanish and €). This
+    leaves one preloaded font file instead of three.
+  - **Skeletons:** keep the header bar (so it no longer disappears while a
+    page loads) and sketch each kind of page (list, cards, detail, form).
+    The sweep animates `transform` rather than `background-position`, so
+    it does not repaint on the main thread.
+  - **View transitions (ADR-0024):** the header stays still; the skeleton or
+    old page fades out quickly, and the new content fades in and rises 8 px.
+    Disabled under "reduce motion".
+- **Remaining:**
+  - LCP (~2.8 s simulated mobile) is the first text block of each page,
+    streamed after the session check.
+  - About 55 KiB of framework JavaScript is unused on first load.
+  - Neither has a cheap fix; revisit if real-user metrics show a problem.
+
 ## Recorded as pending
 
 - **Script CSP:** a nonce-based `script-src` would make every page dynamic,
@@ -52,10 +89,4 @@ pending ([PENDINGS.md](../../PENDINGS.md)).
   attempts beyond Supabase Auth's own limits.
   - Options: Vercel Firewall rate-limit rules or BotID, or a CAPTCHA
     (ADR-0015 future considerations).
-- **Lighthouse:** not run in this session (the tool could not be downloaded
-  here). To run it, start the production build locally
-  (`pnpm build && pnpm start --port 3100`), then
-  `npx lighthouse http://127.0.0.1:3100/acceso --view`.
-  - Also run it on the catalog and cart pages while signed in as a demo
-    customer on staging.
 - **Free plans:** backups and pausing (OPERATIONS.md §6).

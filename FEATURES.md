@@ -109,6 +109,7 @@ Statuses: NOT STARTED · IN PROGRESS · COMPLETED · BLOCKED
 | Staging and production with separate Supabase projects and env variables; staging with fictitious data and the demo profile; no production data in tests (ADR-0018 §4) | COMPLETED | OPERATIONS.md. E2E refuse non-local databases |
 | Health check (`GET /salud`) and smoke checks after each staging deployment | COMPLETED | GET only; `pnpm smoke <url>` |
 | Security headers | COMPLETED | CSP (framing, plugins, base, forms), HSTS, nosniff, Referrer-Policy, Permissions-Policy. Script CSP pending |
+| Loading skeletons that keep the header, and soft page transitions | COMPLETED | One skeleton per kind of page (list, cards, detail, form); React view transitions; off under reduced motion (ADR-0024) |
 | Password reset, e-mail verification, abuse protection | NOT STARTED | Need decisions / a domain: PENDINGS.md §3 |
 
 ## Not planned unless confirmed
