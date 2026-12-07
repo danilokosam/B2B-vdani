@@ -127,7 +127,9 @@ rewrite them. Hosted secrets: `.env.hosted-*` only, never `.env.production*`.
 ## 11. Current status
 - **Current work:** Milestone 5 (approved to start 2026-12-07).
   Milestones 0–4 approved 2026-12-06 (M4 decisions in ADR-0020); visual
-  design and in-app guidance approved 2026-12-07 (ADR-0021).
+  design and in-app guidance approved 2026-12-07 (ADR-0021). M5 merged to
+  `main` 2026-12-07 (approval pending). Now: UI/UX improvements requested
+  by the owner (side menu, cards, admin home; ADR-0025).
 - CI starts local Supabase with Storage (product images, ADR-0016).
 - Business decisions of 2026-12-06 recorded in ADR-0018, ADR-0019
   (configuration model, approved before M4) and DECISIONS.md;
