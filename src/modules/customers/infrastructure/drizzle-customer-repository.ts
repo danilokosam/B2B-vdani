@@ -290,6 +290,11 @@ export class DrizzleCustomerRepository implements CustomerRepository {
     return new Map(rows.flatMap((row) => (row.priceListId ? [[row.priceListId, row.value] as const] : [])));
   }
 
+  async activeIds(actor: Actor): Promise<readonly string[]> {
+    const rows = await withUserContext(this.db, actor, (tx) => tx.select({ id: customers.id }).from(customers).where(eq(customers.status, "ACTIVE")));
+    return rows.map((row) => row.id);
+  }
+
   private async updateDefaultAddress(tx: DatabaseTransaction, customerId: string, address: DeliveryAddress): Promise<void> {
     const updated = await tx
       .update(customerDeliveryAddresses)

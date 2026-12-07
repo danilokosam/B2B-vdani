@@ -67,6 +67,8 @@ export interface CustomerRepository {
   findLinkForUser(actor: Actor): Promise<CustomerLink | null>;
   /** Customers (any status) per assigned price list, so a list in use is never archived. */
   countByPriceList(actor: Actor): Promise<ReadonlyMap<string, number>>;
+  /** Ids of the customers that are ACTIVE now (order statistics, ADR-0031). */
+  activeIds(actor: Actor): Promise<readonly string[]>;
 }
 
 /** Account creation, provided by the identity module through the composition root. */

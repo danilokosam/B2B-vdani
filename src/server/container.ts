@@ -103,6 +103,8 @@ import {
   makeGetDeliverySettings,
   makeGetMyOrder,
   makeGetOrderForAdmin,
+  makeGetOrderHighlights,
+  makeGetOrderStatistics,
   makeListCustomerOrders,
   makeListMyOrders,
   makeListOrders,
@@ -112,6 +114,7 @@ import {
   makeRepeatOrder,
   makeUpdateCartLine,
   makeUpdateDeliverySettings,
+  type ActiveCustomerSource,
   type OrderableFormatSource,
   type OrderingCustomerSource,
   type OrderingPriceSource,
@@ -131,6 +134,7 @@ import {
 import { DrizzleNotificationLog } from "@/modules/notifications/infrastructure/drizzle-notification-log";
 import { RedirectingEmailSender, ResendEmailSender } from "@/modules/notifications/infrastructure/resend-email-sender";
 import { DrizzleOrderRepository } from "@/modules/orders/infrastructure/drizzle-order-repository";
+import { DrizzleOrderStatisticsRepository } from "@/modules/orders/infrastructure/drizzle-order-statistics-repository";
 import { getServerEnv } from "@/shared/config/env.server";
 import { createDatabase, type Database } from "@/shared/infrastructure/db/client";
 import { pingDatabase } from "@/shared/infrastructure/db/health";
@@ -169,6 +173,7 @@ function buildContainer(options: ContainerOptions = {}) {
   const catalogRepository = new DrizzleCatalogRepository(db);
   const cartRepository = new DrizzleCartRepository(db);
   const orderRepository = new DrizzleOrderRepository(db);
+  const orderStatistics = new DrizzleOrderStatisticsRepository(db);
   const deliverySettingsRepository = new DrizzleDeliverySettingsRepository(db);
   const companyRepository = new DrizzleCompanySettingsRepository(db);
   const routeRepository = new DrizzleRouteRepository(db);
@@ -257,6 +262,9 @@ function buildContainer(options: ContainerOptions = {}) {
     notifier: notifications,
   };
   const settingsDeps = { settings: deliverySettingsRepository, clock, timeZone };
+  // Cross-module port for order statistics (ADR-0031)
+  const activeCustomers: ActiveCustomerSource = { activeCustomerIds: (actor) => customerRepository.activeIds(actor) };
+  const statisticsDeps = { statistics: orderStatistics, clock, timeZone };
 
   // Cross-module ports for administration and delivery (ADR-0020)
   const routeCustomers: RouteCustomerSource = { customerIdsOfRoute: (actor, routeId) => routeRepository.customerIdsOfRoute(actor, routeId) };
@@ -341,6 +349,8 @@ function buildContainer(options: ContainerOptions = {}) {
       list: makeListOrders({ orders: orderRepository, routes: routeCustomers }),
       getForAdmin: makeGetOrderForAdmin({ orders: orderRepository }),
       getConsolidation: makeGetConsolidation({ orders: orderRepository, clock, timeZone }),
+      getStatistics: makeGetOrderStatistics({ ...statisticsDeps, customers: activeCustomers }),
+      getHighlights: makeGetOrderHighlights(statisticsDeps),
     },
     company: {
       getSettings: makeGetCompanySettings(companyDeps),
