@@ -81,7 +81,7 @@ Statuses: NOT STARTED · IN PROGRESS · COMPLETED · BLOCKED
 ## Module F — Daily preparation consolidation (M4)
 | Feature | Status | Acceptance criteria (summary) |
 |---|---|---|
-| Preparation sheet (`/admin/preparacion`) | COMPLETED | Totals per product format for a delivery date (never across formats or units); CONFIRMED, PREPARING, READY_FOR_DELIVERY by default, PENDING optional; order count and drill-down per format; «Descargar CSV» disabled with a reason when there is nothing to prepare |
+| Preparation sheet (`/admin/preparacion`) | COMPLETED | Totals per product format for a delivery date (never across formats or units); CONFIRMED, PREPARING, READY_FOR_DELIVERY by default, PENDING optional; order count and drill-down per format; «Descargar CSV» disabled with a reason when there is nothing to prepare; «Ver» disabled while the day shown is empty, until another date or option is chosen (also on the delivery sheet) |
 | «Limpiar filtros» on every filtered list | COMPLETED | Orders, customers, products, e-mails, preparation, delivery sheet, catalogue; shown only when a filter is on; a plain link to the list without parameters | `tests/e2e/filters.spec.ts`, `src/shared/ui/lib/filters.test.ts` |
 | CSV export | COMPLETED | Same data and filters; UTF-8 BOM, `;`, decimal comma; formula injection guarded |
 
