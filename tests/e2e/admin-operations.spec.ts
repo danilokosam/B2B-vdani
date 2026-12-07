@@ -197,12 +197,31 @@ test("the admin records the delivery on a note, issues it, opens the PDF, voids 
   await expect(page.getByRole("main").getByTestId("note-line").getByLabel("Entregado (paq.)")).toHaveValue("3");
 });
 
+test("the admin sees today's figures on the home and the statistics by period", async ({ page }) => {
+  await signInAsAdmin(page);
+  const glance = page.getByRole("region", { name: "De un vistazo" });
+  await expect(glance.getByRole("link", { name: /Pedidos por confirmar/ })).toHaveAttribute("href", "/admin/pedidos?status=PENDING");
+  await expect(glance.getByRole("link", { name: /Importe esta semana/ })).toContainText("€");
+
+  await openSection(page, "Estadísticas");
+  await expect(page.getByRole("heading", { level: 1, name: "Estadísticas" })).toBeVisible();
+  const period = page.getByRole("navigation", { name: "Periodo" });
+  await expect(period.getByRole("link", { name: "12 semanas" })).toHaveAttribute("aria-current", "page");
+  await period.getByRole("link", { name: "4 semanas" }).click();
+  await expect(period.getByRole("link", { name: "4 semanas" })).toHaveAttribute("aria-current", "page");
+  for (const name of ["Importe pedido por semana", "Productos más pedidos", "Mejores clientes", "Clientes a los que llamar"]) {
+    await expect(page.getByRole("region", { name })).toBeVisible();
+  }
+});
+
 test("a customer cannot reach the administration pages or the delivery note PDF", async ({ page }) => {
   await signIn(page, buyer.email, buyer.password);
   await expect(page).toHaveURL(/\/cuenta$/);
   await page.goto(orderPath);
   await expect(page).toHaveURL(/\/cuenta$/);
   await page.goto(notePath);
+  await expect(page).toHaveURL(/\/cuenta$/);
+  await page.goto("/admin/estadisticas");
   await expect(page).toHaveURL(/\/cuenta$/);
   const pdf = await page.request.get(`${notePath}/pdf`);
   expect(pdf.status()).toBe(403);

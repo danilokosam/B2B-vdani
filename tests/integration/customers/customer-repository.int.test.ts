@@ -52,6 +52,14 @@ describe("DrizzleCustomerRepository", () => {
     expect(page.total).toBe(1);
   });
 
+  it("lists the ids of active customers only", async () => {
+    const pending = await data.customer({ businessName: "Pendiente Activos" });
+    const active = await data.activeCustomer(priceListId);
+    const ids = await repo.activeIds({ userId: adminId });
+    expect(ids).toContain(active.customerId);
+    expect(ids).not.toContain(pending.customerId);
+  });
+
   it("persists status changes only when the expected status still matches", async () => {
     const { customerId } = await data.customer();
     const actor = { userId: adminId };

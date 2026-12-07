@@ -1,4 +1,5 @@
 import {
+  ChartColumn,
   ClipboardList,
   House,
   Mail,
@@ -51,7 +52,7 @@ const ADMIN_GROUPS: readonly NavGroup[] = [
   },
   {
     label: "Gestión",
-    items: [item("/admin/clientes", Users), item("/admin/productos", Package), item("/admin/tarifas", Tags), item("/admin/rutas", Route, "Rutas")],
+    items: [item("/admin/clientes", Users), item("/admin/productos", Package), item("/admin/tarifas", Tags), item("/admin/rutas", Route, "Rutas"), item("/admin/estadisticas", ChartColumn)],
   },
   { label: "Sistema", items: [item("/admin/correos", Mail), item("/admin/ajustes", Settings)] },
 ];

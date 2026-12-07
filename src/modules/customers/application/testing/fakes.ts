@@ -101,6 +101,10 @@ export class FakeCustomerRepository implements CustomerRepository {
     return counts;
   }
 
+  async activeIds(): Promise<readonly string[]> {
+    return [...this.customers.values()].filter((c) => c.status === "ACTIVE").map((c) => c.id);
+  }
+
   async findLinkForUser(actor: Actor): Promise<CustomerLink | null> {
     const id = this.userLinks.get(actor.userId);
     const customer = id ? this.customers.get(id) : undefined;

@@ -39,6 +39,12 @@ describe("LocalDate", () => {
     expect(date("2026-12-07").equals(date("2026-12-07"))).toBe(true);
     expect(date("2027-01-01").year).toBe(2027);
   });
+
+  it("counts whole days since an earlier date", () => {
+    expect(date("2026-12-07").daysSince(date("2026-11-07"))).toBe(30);
+    expect(date("2027-01-01").daysSince(date("2026-12-31"))).toBe(1);
+    expect(date("2026-12-07").daysSince(date("2026-12-08"))).toBe(-1);
+  });
 });
 
 describe("zonedNow", () => {

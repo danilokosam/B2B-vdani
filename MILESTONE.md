@@ -44,6 +44,23 @@ Previous milestones: [Milestone 0](docs/milestones/milestone-0.md) ·
   - production sends nothing until a domain is verified in Resend.
 - **Accounts:** Vercel account available. Supabase projects go in the DEVDANI2 organization (EU), free plan; another project is paused to free the second slot.
 
+### Order statistics (requested by the owner, 2026-12-07; ADR-0031, proposed)
+Outside the MVP list; built on request as a first version, pending the owner's review.
+
+| # | Acceptance criteria | Status |
+|---|---|---|
+| S1 | Only admins see the figures (use case `requireAdmin` + RLS); customers and anonymous users get `FORBIDDEN` / the sign-in page | ✅ |
+| S2 | Amounts are the net tax base of non-cancelled orders from the order snapshot, grouped by requested delivery date in ISO weeks (Mon–Sun, business time zone); money stays in integer cents | ✅ |
+| S3 | Period of 4, 12, 26 or 52 weeks ending with the current week (default 12); any other value falls back to 12; weeks without orders show zero | ✅ |
+| S4 | Top 10 formats by amount, each with its quantity in its own unit; quantities are never added across formats (ADR-0008) | ✅ |
+| S5 | Top 10 customers by amount with order count and last delivery date | ✅ |
+| S6 | «Clientes a los que llamar»: active customers whose last order is 30+ days old, oldest first, at most 20; deactivated customers and customers who never ordered are not listed | ✅ |
+| S7 | Admin home shows orders to confirm, orders for today and this week vs last week (change in %; no % when last week was zero); each figure links to its screen | ✅ |
+| S8 | No new dependency; bars in theme tokens (light and dark); every value is also readable as text; empty period shows a plain message | ✅ |
+| S9 | `PAGE_HELP` entry, menu item and guided tour; unit, integration (aggregates + RLS) and E2E tests | ✅ unit + integration green; E2E written, to be confirmed in CI |
+
+Edge cases: period with no orders; a format whose name changed (latest snapshot name is shown); a week with only cancelled orders (zero); amounts above 2^53 cents stay exact (bigint); time zone around midnight on Sunday/Monday.
+
 ### Pending manufacturer confirmation (unchanged, ADR-0019; still open)
 1. Pricing basis for variable weight: ordered quantity, delivered quantity or
    actual weight? The same for every product?

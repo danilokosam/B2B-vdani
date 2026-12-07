@@ -2,6 +2,7 @@ import { ArrowRight, ClipboardList, FileText, PackageCheck, Truck, type LucideIc
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { OrderHighlights } from "@/modules/orders/presentation/admin/statistics/order-highlights";
 import { getContainer } from "@/server/container";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/components/alert";
 import { PageHeader } from "@/shared/ui/components/page-header";
@@ -84,7 +85,9 @@ export default function AdminHomePage() {
 
 async function AdminHomeContent() {
   const session = await requireAdminPage();
-  const failed = await getContainer().notifications.countFailed(session);
+  const container = getContainer();
+  // Independent reads in parallel (ADR-0028).
+  const [failed, highlights] = await Promise.all([container.notifications.countFailed(session), container.orders.getHighlights(session)]);
   const failedEmails = failed.ok ? failed.value : 0;
   return (
     <AppShell session={session}>
@@ -100,6 +103,7 @@ async function AdminHomeContent() {
             </AlertDescription>
           </Alert>
         ) : null}
+        {highlights.ok ? <OrderHighlights view={highlights.value} /> : null}
         <DailySteps />
         <section aria-labelledby="sections" className="grid gap-3">
           <div className="grid gap-0.5">

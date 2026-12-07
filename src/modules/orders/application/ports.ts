@@ -7,6 +7,7 @@ import type { Result } from "@/shared/kernel/result";
 import type { DeliverySchedule } from "../domain/delivery-date-policy";
 import type { ConsolidationRow } from "../domain/consolidation";
 import type { OrderableFormat } from "../domain/order";
+import type { WeekTotal } from "../domain/statistics";
 import type { CustomerNotifiedStatus, OrderStatus, StatusChangeRole } from "../domain/order-status";
 
 // ---------------------------------------------------------------------------
@@ -259,4 +260,69 @@ export interface OrderNotice {
 export interface OrderNotifier {
   orderPlaced(actor: Actor, notice: OrderNotice): Promise<void>;
   orderStatusChanged(actor: Actor, notice: OrderNotice & { readonly status: CustomerNotifiedStatus; readonly reason: string | null }): Promise<void>;
+}
+
+// ---------------------------------------------------------------------------
+// Statistics (ADR-0031): read-only aggregates of non-cancelled orders
+// ---------------------------------------------------------------------------
+
+/** Customers: ids of the customers that are active now. */
+export interface ActiveCustomerSource {
+  activeCustomerIds(actor: Actor): Promise<readonly string[]>;
+}
+
+export interface DateRange {
+  readonly from: LocalDate;
+  /** Inclusive. */
+  readonly to: LocalDate;
+}
+
+/** A product format's totals; the quantity is in the format's own unit (ADR-0008). */
+export interface FormatTotal {
+  readonly formatId: string;
+  /** Names as in the most recent order of the range. */
+  readonly productName: string;
+  readonly formatName: string;
+  readonly sku: string;
+  readonly unit: MeasurementUnit;
+  readonly decimals: number;
+  readonly quantityMilli: number;
+  readonly net: Money;
+  readonly orderCount: number;
+}
+
+export interface CustomerTotal {
+  readonly customerId: string;
+  /** As in the customer's most recent order of the range. */
+  readonly businessName: string;
+  readonly net: Money;
+  readonly orderCount: number;
+  readonly lastDeliveryDate: LocalDate;
+}
+
+export interface CustomerLastOrder {
+  readonly customerId: string;
+  readonly businessName: string;
+  readonly lastDeliveryDate: LocalDate;
+}
+
+export interface OrderHighlightCounts {
+  readonly pending: number;
+  readonly forDate: number;
+}
+
+export interface OrderStatisticsRepository {
+  /** Net amount and order count per ISO week (Monday) of requested delivery date. */
+  weeklyTotals(actor: Actor, range: DateRange): Promise<readonly WeekTotal[]>;
+  /** Formats by net amount, highest first. */
+  topFormats(actor: Actor, range: DateRange, limit: number): Promise<readonly FormatTotal[]>;
+  /** Customers by net amount, highest first. */
+  topCustomers(actor: Actor, range: DateRange, limit: number): Promise<readonly CustomerTotal[]>;
+  /**
+   * Among `customerIds`, those whose latest order is due on or before
+   * `onOrBefore`, oldest first. Customers without orders are absent.
+   */
+  customersLastOrderedBefore(actor: Actor, query: { readonly customerIds: readonly string[]; readonly onOrBefore: LocalDate; readonly limit: number }): Promise<readonly CustomerLastOrder[]>;
+  /** Orders waiting for confirmation, and non-cancelled orders due on `date`. */
+  highlightCounts(actor: Actor, date: LocalDate): Promise<OrderHighlightCounts>;
 }

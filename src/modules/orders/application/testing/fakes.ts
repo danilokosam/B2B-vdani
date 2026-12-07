@@ -6,20 +6,27 @@ import { err, ok, type Result } from "@/shared/kernel/result";
 import type { ConsolidationRow } from "../../domain/consolidation";
 import type { OrderableFormat } from "../../domain/order";
 import type { OrderStatus } from "../../domain/order-status";
+import type { WeekTotal } from "../../domain/statistics";
 import { formatOrderNumber } from "../../domain/order";
 import type {
+  ActiveCustomerSource,
   AdminOrderFilter,
   AdminOrderPage,
   BlackoutDate,
   Cart,
   CartLine,
   CartRepository,
+  CustomerLastOrder,
+  CustomerTotal,
+  DateRange,
   DeliverySettings,
   DeliverySettingsRepository,
   DeliveryDayOrder,
+  FormatTotal,
   NewOrder,
   OrderableFormatSource,
   OrderDetail,
+  OrderHighlightCounts,
   OrderingCustomer,
   OrderingCustomerSource,
   OrderingPriceSource,
@@ -27,6 +34,7 @@ import type {
   OrderNotifier,
   OrderPage,
   OrderRepository,
+  OrderStatisticsRepository,
   RouteCustomerSource,
   StatusChange,
 } from "../ports";
@@ -221,5 +229,48 @@ export class FakeRouteCustomers implements RouteCustomerSource {
   readonly routes = new Map<string, readonly string[]>();
   async customerIdsOfRoute(_actor: Actor, routeId: string): Promise<readonly string[] | null> {
     return this.routes.get(routeId) ?? null;
+  }
+}
+
+/** Returns canned aggregates and records what was asked (the SQL is covered by integration tests). */
+export class FakeOrderStatistics implements OrderStatisticsRepository {
+  weeks: readonly WeekTotal[] = [];
+  formats: readonly FormatTotal[] = [];
+  customers: readonly CustomerTotal[] = [];
+  lastOrders: readonly CustomerLastOrder[] = [];
+  counts: OrderHighlightCounts = { pending: 0, forDate: 0 };
+  readonly ranges: DateRange[] = [];
+  readonly lastOrderQueries: { customerIds: readonly string[]; onOrBefore: string; limit: number }[] = [];
+  readonly countDates: LocalDate[] = [];
+
+  async weeklyTotals(_actor: Actor, range: DateRange): Promise<readonly WeekTotal[]> {
+    this.ranges.push(range);
+    return this.weeks;
+  }
+  async topFormats(_actor: Actor, range: DateRange, limit: number): Promise<readonly FormatTotal[]> {
+    this.ranges.push(range);
+    return this.formats.slice(0, limit);
+  }
+  async topCustomers(_actor: Actor, range: DateRange, limit: number): Promise<readonly CustomerTotal[]> {
+    this.ranges.push(range);
+    return this.customers.slice(0, limit);
+  }
+  async customersLastOrderedBefore(
+    _actor: Actor,
+    query: { readonly customerIds: readonly string[]; readonly onOrBefore: LocalDate; readonly limit: number },
+  ): Promise<readonly CustomerLastOrder[]> {
+    this.lastOrderQueries.push({ customerIds: query.customerIds, onOrBefore: query.onOrBefore.toString(), limit: query.limit });
+    return this.lastOrders;
+  }
+  async highlightCounts(_actor: Actor, date: LocalDate): Promise<OrderHighlightCounts> {
+    this.countDates.push(date);
+    return this.counts;
+  }
+}
+
+export class FakeActiveCustomers implements ActiveCustomerSource {
+  ids: readonly string[] = [];
+  async activeCustomerIds(): Promise<readonly string[]> {
+    return this.ids;
   }
 }

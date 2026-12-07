@@ -91,7 +91,7 @@ export const PAGE_HELP = {
   },
   "/admin/inicio": {
     name: "Inicio",
-    summary: "Un resumen de cada sección de la administración y para qué sirve.",
+    summary: "Lo más urgente de hoy de un vistazo y un resumen de cada sección de la administración.",
     tips: ["El día a día suele seguir este orden: Pedidos → Preparación → Reparto → Albaranes."],
   },
   "/admin/pedidos": {
@@ -192,6 +192,16 @@ export const PAGE_HELP = {
       "Sin razón social, CIF/NIF y dirección fiscal no se pueden emitir albaranes.",
       "Las reglas de reparto deciden qué días puede elegir el cliente para recibir su pedido.",
       "Al correo de la empresa llegan los avisos de pedidos y solicitudes nuevas.",
+    ],
+  },
+  "/admin/estadisticas": {
+    name: "Estadísticas",
+    summary: "Cuánto te piden, qué productos salen más y qué clientes compran, semana a semana.",
+    tips: [
+      "Los importes son sin IVA, de los pedidos no cancelados, según su fecha de entrega.",
+      "Es lo pedido, no lo facturado: lo entregado puede variar en el albarán.",
+      "Elige el periodo: 4, 12, 26 o 52 semanas.",
+      "«Clientes a los que llamar» son los que llevan 30 días o más sin pedir.",
     ],
   },
   "/admin/correos": {
