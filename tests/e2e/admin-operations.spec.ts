@@ -72,7 +72,7 @@ test("setup: company data, a product with nominal weight, a route and an approve
   await page.goto("/admin/productos/nuevo");
   await page.getByLabel("Referencia (SKU)").fill(product.sku);
   await page.getByLabel("Nombre", { exact: true }).fill(product.name);
-  await page.getByLabel("IVA").selectOption({ label: "IVA 10 %" });
+  await page.getByLabel("IVA", { exact: true }).selectOption({ label: "IVA 10 %" });
   await page.getByRole("button", { name: "Crear producto" }).click();
   await expect(page.getByRole("heading", { level: 1, name: product.name })).toBeVisible();
   const newFormat = page.getByRole("main").locator("form").filter({ has: page.getByRole("button", { name: "Añadir formato" }) });
