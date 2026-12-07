@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import type { Database } from "@/shared/infrastructure/db/client";
-import { withUserContext } from "@/shared/infrastructure/db/rls";
+import { withPrivilegedTransaction, withUserContext } from "@/shared/infrastructure/db/rls";
 import type { Actor } from "@/shared/kernel/actor";
 import { InfrastructureError } from "@/shared/kernel/errors";
 import type { CompanySettingsData, CompanySettingsRepository } from "../application/ports";
@@ -30,6 +30,21 @@ export class DrizzleCompanySettingsRepository implements CompanySettingsReposito
       priceDisplayMode: row.priceDisplayMode,
       defaultDeliveryNoteValued: row.defaultDeliveryNoteValued,
     };
+  }
+
+  /**
+   * The office e-mail and the sender name for notifications. Privileged
+   * (system operation): e-mails follow actions by anonymous visitors and
+   * customers, who may not read the settings row. Only these two fields leave.
+   */
+  async notificationContact(): Promise<{ email: string | null; companyName: string | null }> {
+    const [row] = await withPrivilegedTransaction(this.db, (tx) =>
+      tx
+        .select({ email: companySettings.email, commercialName: companySettings.commercialName, legalName: companySettings.legalName })
+        .from(companySettings)
+        .where(eq(companySettings.id, SETTINGS_ROW)),
+    );
+    return { email: row?.email ?? null, companyName: row?.commercialName ?? row?.legalName ?? null };
   }
 
   async save(actor: Actor, data: CompanySettingsData): Promise<void> {

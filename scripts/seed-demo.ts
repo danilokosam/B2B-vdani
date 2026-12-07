@@ -501,7 +501,8 @@ async function main(): Promise<void> {
     current = at.getTime() > realNow.getTime() ? realNow : at;
   };
   const { createContainer } = await import("../src/server/container");
-  const app = createContainer({ clock });
+  // The simulated history must not send e-mails to anyone (ADR-0022).
+  const app = createContainer({ clock, sendNotifications: false });
   const today = isoOf(realNow);
   const userIdOf = async (email: string) => {
     const [row] = await sql<{ id: string }[]>`select id from public.app_users where email = ${email}`;
