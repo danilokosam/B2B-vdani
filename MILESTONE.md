@@ -8,8 +8,9 @@ Previous milestones: [Milestone 0](docs/milestones/milestone-0.md) ·
 
 ## Between Milestone 4 and Milestone 5 — Visual design and in-app guidance
 
-**Status:** 🚧 IN PROGRESS (requested by the product owner, 2026-12-06).
-Milestone 5 does **not** start until the product owner approves it.
+**Status:** ✅ APPROVED by the product owner on 2026-12-07 (requested
+2026-12-06; merged in PR #9). The product owner approved starting Milestone 5
+the same day.
 
 ### Objectives
 - A colour palette and typeface that suit the business (an artisan
@@ -54,5 +55,5 @@ Milestone 5 does **not** start until the product owner approves it.
 
 ### Definition of Done
 - [x] Tests green (unit, integration, E2E); `pnpm check` green
-- [ ] Green in CI (pull request)
-- [ ] Docs updated; product owner review
+- [x] Green in CI (pull request #9)
+- [x] Docs updated; product owner review (approved 2026-12-07)
