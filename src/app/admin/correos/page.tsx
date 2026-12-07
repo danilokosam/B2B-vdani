@@ -10,7 +10,7 @@ import { Badge } from "@/shared/ui/components/badge";
 import { Button } from "@/shared/ui/components/button";
 import { SelectField } from "@/shared/ui/components/form-field";
 import { PageHeader } from "@/shared/ui/components/page-header";
-import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
+import { PageSkeleton } from "../../_components/page-skeleton";
 import { formatDateTime } from "@/shared/ui/lib/format";
 import { AppShell } from "../../_components/app-shell";
 import { requireAdminPage } from "../../_components/guards";
@@ -31,7 +31,7 @@ const STATUS_VARIANTS: Record<NotificationStatus, "success" | "destructive" | "w
 
 export default function NotificationsPage({ searchParams }: PageProps<"/admin/correos">) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="list" />}>
       <NotificationsContent searchParams={searchParams} />
     </Suspense>
   );

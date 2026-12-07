@@ -7,7 +7,7 @@ import { getContainer } from "@/server/container";
 import { Button, buttonVariants } from "@/shared/ui/components/button";
 import { CheckboxField } from "@/shared/ui/components/checkbox-field";
 import { TextField } from "@/shared/ui/components/form-field";
-import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
+import { PageSkeleton } from "../../_components/page-skeleton";
 import { AppShell } from "../../_components/app-shell";
 import { requireAdminPage } from "../../_components/guards";
 import { Download } from "lucide-react";
@@ -20,7 +20,7 @@ const first = (value: string | string[] | undefined): string => (Array.isArray(v
 
 export default function PreparationPage({ searchParams }: PageProps<"/admin/preparacion">) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="list" />}>
       <PreparationContent searchParams={searchParams} />
     </Suspense>
   );

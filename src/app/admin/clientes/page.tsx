@@ -7,7 +7,7 @@ import { CUSTOMER_STATUS_LABELS } from "@/modules/customers/presentation/labels"
 import { getContainer } from "@/server/container";
 import { Button } from "@/shared/ui/components/button";
 import { SelectField, TextField } from "@/shared/ui/components/form-field";
-import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
+import { PageSkeleton } from "../../_components/page-skeleton";
 import { AppShell } from "../../_components/app-shell";
 import { requireAdminPage } from "../../_components/guards";
 import { PageHeader } from "@/shared/ui/components/page-header";
@@ -21,7 +21,7 @@ const first = (value: string | string[] | undefined): string | undefined => (Arr
 
 export default function CustomersPage({ searchParams }: PageProps<"/admin/clientes">) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="list" />}>
       <CustomersContent searchParams={searchParams} />
     </Suspense>
   );

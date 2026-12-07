@@ -13,7 +13,7 @@ import { Quantity } from "@/shared/kernel/quantity";
 import { ActionButton } from "@/shared/ui/components/action-button";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/components/alert";
 import { buttonVariants } from "@/shared/ui/components/button";
-import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
+import { PageSkeleton } from "../../../_components/page-skeleton";
 import { Separator } from "@/shared/ui/components/separator";
 import { formatDateTime } from "@/shared/ui/lib/format";
 import { formatEuros, formatPercentFromBasisPoints, formatQuantity } from "@/shared/ui/lib/money-format";
@@ -31,7 +31,7 @@ const quantity = (milli: number) => formatQuantity(Quantity.fromMilli(milli).toD
 
 export default function DeliveryNotePage({ params }: PageProps<"/admin/albaranes/[id]">) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="detail" />}>
       <NoteContent params={params} />
     </Suspense>
   );

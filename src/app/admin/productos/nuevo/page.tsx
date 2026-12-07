@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ProductForm } from "@/modules/catalog/presentation/admin/product-form";
-import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
+import { PageSkeleton } from "../../../_components/page-skeleton";
 import { AppShell } from "../../../_components/app-shell";
 import { requireAdminPage } from "../../../_components/guards";
 import { createProductAction } from "./actions";
@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Nuevo producto" };
 
 export default function NewProductPage() {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="form" />}>
       <NewProduct />
     </Suspense>
   );

@@ -7,7 +7,7 @@ import { OrderStatusBadge } from "@/modules/orders/presentation/status-badge";
 import { getContainer } from "@/server/container";
 import { Button } from "@/shared/ui/components/button";
 import { TextField } from "@/shared/ui/components/form-field";
-import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
+import { PageSkeleton } from "../../_components/page-skeleton";
 import { AppShell } from "../../_components/app-shell";
 import { requireAdminPage } from "../../_components/guards";
 import { PageHeader } from "@/shared/ui/components/page-header";
@@ -20,7 +20,7 @@ const isOrderStatus = (value: string): value is OrderStatus => (ORDER_STATUSES a
 
 export default function RouteSheetPage({ searchParams }: PageProps<"/admin/reparto">) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="list" />}>
       <SheetContent searchParams={searchParams} />
     </Suspense>
   );

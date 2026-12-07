@@ -6,7 +6,7 @@ import { ProductThumbnail } from "@/modules/catalog/presentation/customer/catalo
 import { getContainer } from "@/server/container";
 import { getPriceDisplay } from "../../_components/price-display";
 import { Badge } from "@/shared/ui/components/badge";
-import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
+import { PageSkeleton } from "../../_components/page-skeleton";
 import { AppShell } from "../../_components/app-shell";
 import { requireActiveCustomerPage } from "../../_components/guards";
 import { renderAddToCart } from "../_components/add-to-cart";
@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: "Producto" };
 
 export default function CatalogProductPage({ params }: PageProps<"/catalogo/[id]">) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="detail" />}>
       <CatalogProduct params={params} />
     </Suspense>
   );

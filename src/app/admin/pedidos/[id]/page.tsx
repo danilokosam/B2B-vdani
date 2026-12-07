@@ -10,7 +10,7 @@ import { OrderStatusBadge } from "@/modules/orders/presentation/status-badge";
 import { TotalsSummary } from "@/modules/orders/presentation/totals-summary";
 import { getContainer } from "@/server/container";
 import { Quantity } from "@/shared/kernel/quantity";
-import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
+import { PageSkeleton } from "../../../_components/page-skeleton";
 import { Separator } from "@/shared/ui/components/separator";
 import { formatDateTime } from "@/shared/ui/lib/format";
 import { formatEuros, formatPercentFromBasisPoints, formatQuantity } from "@/shared/ui/lib/money-format";
@@ -27,7 +27,7 @@ const ROLE_LABELS: Readonly<Record<string, string>> = { ADMIN: "administración"
 
 export default function AdminOrderPage({ params }: PageProps<"/admin/pedidos/[id]">) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="detail" />}>
       <OrderContent params={params} />
     </Suspense>
   );

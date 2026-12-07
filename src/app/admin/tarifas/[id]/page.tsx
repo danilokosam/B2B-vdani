@@ -7,7 +7,7 @@ import { PriceListForm } from "@/modules/pricing/presentation/admin/price-list-f
 import { getContainer } from "@/server/container";
 import { ActionButton } from "@/shared/ui/components/action-button";
 import { Badge } from "@/shared/ui/components/badge";
-import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
+import { PageSkeleton } from "../../../_components/page-skeleton";
 import { Separator } from "@/shared/ui/components/separator";
 import { toPriceInput } from "@/shared/ui/lib/money-format";
 import type { MeasurementUnit } from "@/shared/kernel/quantity-rule";
@@ -22,7 +22,7 @@ export const metadata: Metadata = { title: "Tarifa" };
 
 export default function PriceListPage({ params }: PageProps<"/admin/tarifas/[id]">) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="detail" />}>
       <PriceListDetail params={params} />
     </Suspense>
   );

@@ -7,7 +7,7 @@ import { CustomerStatusBadge } from "@/modules/customers/presentation/customer-s
 import { CustomerRouteForm } from "@/modules/delivery/presentation/admin/customer-route-form";
 import { OrderList } from "@/modules/orders/presentation/order-list";
 import { getContainer } from "@/server/container";
-import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
+import { PageSkeleton } from "../../../_components/page-skeleton";
 import { Separator } from "@/shared/ui/components/separator";
 import { formatDate, formatDateTime } from "@/shared/ui/lib/format";
 import { AppShell } from "../../../_components/app-shell";
@@ -21,7 +21,7 @@ export const metadata: Metadata = { title: "Ficha de cliente" };
 
 export default function CustomerDetailPage({ params }: PageProps<"/admin/clientes/[id]">) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="detail" />}>
       <CustomerDetail params={params} />
     </Suspense>
   );

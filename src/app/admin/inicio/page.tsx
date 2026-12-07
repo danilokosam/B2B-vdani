@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { getContainer } from "@/server/container";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/components/alert";
 import { PageHeader } from "@/shared/ui/components/page-header";
-import { PageSkeleton } from "@/shared/ui/components/page-skeleton";
+import { PageSkeleton } from "../../_components/page-skeleton";
 import { AppShell } from "../../_components/app-shell";
 import { requireAdminPage } from "../../_components/guards";
 import { ADMIN_NAV } from "../../_components/navigation";
@@ -23,7 +23,7 @@ const DAILY_STEPS = [
 
 export default function AdminHomePage() {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<PageSkeleton variant="cards" />}>
       <AdminHomeContent />
     </Suspense>
   );
