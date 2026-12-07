@@ -4,9 +4,11 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { MAX_IMAGES_PER_PRODUCT } from "@/modules/catalog";
 import { FormatForm } from "@/modules/catalog/presentation/admin/format-form";
+import { FormatCard } from "@/modules/catalog/presentation/admin/format-card";
 import { ImageUploadForm } from "@/modules/catalog/presentation/admin/image-upload-form";
 import { ProductForm } from "@/modules/catalog/presentation/admin/product-form";
-import { productImageUrl, UNIT_LABELS } from "@/modules/catalog/presentation/labels";
+import { productImageUrl } from "@/modules/catalog/presentation/labels";
+import { Archive, ArchiveRestore, Plus } from "lucide-react";
 import { getContainer } from "@/server/container";
 import { ActionButton } from "@/shared/ui/components/action-button";
 import { Badge } from "@/shared/ui/components/badge";
@@ -83,40 +85,47 @@ async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
         <section aria-labelledby="formats" className="grid gap-4">
           <SectionHeader id="formats" title="Formatos de venta" description="Cómo se vende el producto: paquete, caja, kilo… El precio de cada formato se pone en «Tarifas»." help={<p>Mínimo: la cantidad más pequeña que se puede pedir. Incremento: de cuánto en cuánto se pide (por ejemplo, de 1 en 1 o de 0,5 en 0,5 kg).</p>} />
           {formats.length === 0 ? <p className="text-muted-foreground text-sm">Este producto aún no tiene formatos.</p> : null}
-          <ul className="grid gap-3">
+          <ul className="grid gap-3" aria-label="Formatos del producto">
             {formats.map((format) => (
-              <li key={format.id} className="rounded-lg border p-4" data-testid="format-item">
-                <details>
-                  <summary className="flex cursor-pointer flex-wrap items-center gap-2">
-                    <span className="font-medium">{format.name}</span>
-                    <span className="text-muted-foreground text-sm">{UNIT_LABELS[format.unit]}</span>
-                    {format.archivedAt ? <Badge variant="outline">Archivado</Badge> : null}
-                    {!format.isAvailable ? <Badge variant="secondary">No disponible</Badge> : null}
-                  </summary>
-                  <div className="mt-4 grid gap-4">
-                    <FormatForm
-                      action={updateFormatAction.bind(null, product.id, format.id)}
-                      format={format}
-                      idPrefix={`format-${format.id}`}
-                      submitLabel="Guardar formato"
-                    />
-                    {format.archivedAt ? (
-                      <ActionButton action={restoreFormatAction.bind(null, product.id, format.id)} variant="outline" size="sm" className="justify-self-start">
-                        Restaurar formato
-                      </ActionButton>
-                    ) : (
-                      <ActionButton action={archiveFormatAction.bind(null, product.id, format.id)} variant="outline" size="sm" className="justify-self-start">
-                        Archivar formato
-                      </ActionButton>
-                    )}
-                  </div>
-                </details>
-              </li>
+              <FormatCard key={format.id} format={format}>
+                <FormatForm
+                  action={updateFormatAction.bind(null, product.id, format.id)}
+                  format={format}
+                  idPrefix={`format-${format.id}`}
+                  submitLabel="Guardar formato"
+                />
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+                  <p className="text-muted-foreground max-w-prose text-sm">
+                    {format.archivedAt
+                      ? "Archivado: no se ve en el catálogo. Restáuralo para volver a venderlo."
+                      : "¿Ya no lo vendes? Archívalo: deja de verse en el catálogo y los pedidos hechos no cambian."}
+                  </p>
+                  {format.archivedAt ? (
+                    <ActionButton action={restoreFormatAction.bind(null, product.id, format.id)} variant="outline" size="sm">
+                      <ArchiveRestore aria-hidden />
+                      Restaurar formato
+                    </ActionButton>
+                  ) : (
+                    <ActionButton action={archiveFormatAction.bind(null, product.id, format.id)} variant="outline" size="sm">
+                      <Archive aria-hidden />
+                      Archivar formato
+                    </ActionButton>
+                  )}
+                </div>
+              </FormatCard>
             ))}
           </ul>
           {!archived ? (
-            <div className="grid gap-3 rounded-lg border border-dashed p-4">
-              <h3 className="font-medium">Añadir formato</h3>
+            <div className="bg-muted/20 grid gap-4 rounded-lg border border-dashed p-4 sm:p-5">
+              <div className="flex items-start gap-3">
+                <span className="bg-primary text-primary-foreground grid size-8 shrink-0 place-items-center rounded-lg">
+                  <Plus className="size-4" aria-hidden />
+                </span>
+                <div className="grid gap-0.5">
+                  <h3 className="font-semibold">Añadir formato</h3>
+                  <p className="text-muted-foreground text-sm">Otra forma de vender este producto: una caja, otro tamaño de paquete, a granel…</p>
+                </div>
+              </div>
               <FormatForm action={createFormatAction.bind(null, product.id)} idPrefix="new-format" submitLabel="Añadir formato" resetOnSuccess />
             </div>
           ) : null}

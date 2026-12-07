@@ -43,7 +43,7 @@ Statuses: NOT STARTED · IN PROGRESS · COMPLETED · BLOCKED
 | Feature | Status | Acceptance criteria (summary) |
 |---|---|---|
 | Admin products (`/admin/productos`) | COMPLETED | Create/edit (SKU unique and uppercased, name, description, VAT 0/4/10/21 %, availability); search by name/SKU; active/archived filter; pagination; archive/restore |
-| Product formats | COMPLETED | Name, unit, decimals, minimum, increment, availability, order; rule invariants explained in Spanish; archive/restore; not on archived products |
+| Product formats | COMPLETED | Name, unit, decimals, minimum, increment, availability, order; rule invariants explained in Spanish; archive/restore; not on archived products; each format is a card with unit icon, status, minimum/increment/weight at a glance and a visible «Editar»; the form groups its fields with explanations |
 | Product images | COMPLETED | JPEG/PNG/WebP by signature, ≤ 4 MB, ≤ 8 per product, alt text, delete; private bucket served by `/imagenes/productos/[id]` to admins and active customers only; each browser downloads an image once (immutable cache + ETag/304, ADR-0027); demo products have WebP photos |
 | Customer catalog (`/catalogo`, `/catalogo/[id]`) | COMPLETED | Active customers only; search by name/SKU; own prices; unavailable items labelled; archived and unpriced formats hidden; photos |
 | Roles & RLS | COMPLETED | Customers read only the non-archived catalog while ACTIVE; writes admin-only; anon nothing |
@@ -91,7 +91,7 @@ Statuses: NOT STARTED · IN PROGRESS · COMPLETED · BLOCKED
 | Void and reissue | COMPLETED | Reason required; voided note kept; a new draft can be created |
 | PDF (`/admin/albaranes/[id]/pdf`) | COMPLETED | Rendered on demand from the snapshot; "no válido como factura"; ANULADO on voided notes; signature box; admins only |
 | Valued notes | COMPLETED | Unit price and VAT rate per line, without line amounts or totals (ADR-0020 §7) |
-| Company data (`/admin/ajustes`) | COMPLETED | Legal and commercial name, CIF/NIF, fiscal address, phone, email, logo (PNG/JPEG), optional Registro Mercantil, RGSEAA and legal text; price display; default valued |
+| Company data (`/admin/ajustes`) | COMPLETED | Legal and commercial name, CIF/NIF, fiscal address, phone, email, logo (PNG/JPEG), optional Registro Mercantil, RGSEAA and legal text; price display; default valued; grouped in icon cards (fiscal data with complete/required status, contact and registries, delivery note and prices, logo) |
 | Nominal weight per product format | COMPLETED | Optional, UNIT/PACKAGE/BOX only; shown in the catalog; snapshotted on new orders |
 | Price display mode | COMPLETED | Net + VAT (default) or VAT-inclusive in catalog, cart and orders; presentation only |
 | Valued line amount: ordered quantity, delivered quantity or actual weight | PENDING CONFIRMATION (ADR-0019 §3) |  |
