@@ -43,7 +43,10 @@ Do not implement until confirmed.
 | 5 | **Script Content-Security-Policy** | Current CSP does not restrict scripts (nonces conflict with partial prerendering). Revisit with Next.js support for nonces under PPR. The inline theme script (ADR-0026) then needs its hash in `script-src` |
 | 6 | **PWA evaluation** | Listed in ROADMAP M5; not evaluated yet. Decide whether "add to home screen" is wanted for the MVP |
 | 7 | **Uptime monitor and backups** | Point a monitor at `/salud`; take a manual backup before each production migration and do one restore test (OPERATIONS.md §6) |
-| 8 | **Staging URL on a custom domain** | Today `b2b-vdani-staging.vercel.app` follows the `staging` branch (OPERATIONS.md §1). When a domain is bought, consider `staging.<domain>`; any change is made in Vercel → Domains |
+| 8 | **Photos on staging** | The local demo has them. To add them to the staging demo: `--images-only --staging` (OPERATIONS.md §7). It writes to staging storage (about 0.5 MB) |
+| 9 | **Smaller admin uploads (optional)** | Uploads are stored as sent (up to 4 MB). Converting them to WebP or AVIF on upload would make each first view lighter. Needs an image library on the server and, for AVIF, the buckets' allowed types (ADR-0027) |
+| 10 | **Shared image cache (optional)** | `'use cache: remote'` would download each image from the bucket once for everyone, not once per browser. Check Vercel's cost and entry size limits first (ADR-0027) |
+| 11 | **Staging URL on a custom domain** | Today `b2b-vdani-staging.vercel.app` follows the `staging` branch (OPERATIONS.md §1). When a domain is bought, consider `staging.<domain>`; any change is made in Vercel → Domains |
 
 ## 4. Accepted risks to re-check
 
