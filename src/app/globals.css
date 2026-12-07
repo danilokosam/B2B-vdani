@@ -144,6 +144,53 @@
     will-change: transform;
   }
 }
+/*
+ * Cards and table rows that open a page when clicked anywhere, not only on
+ * their title. The title link (.link-card-target) stretches over the whole
+ * card with ::after; other links, buttons and fields inside stay clickable
+ * above it, and .link-card-ignore keeps an area (e.g. add-to-cart controls)
+ * out of the link so a mis-tap there never leaves the page.
+ */
+@layer components {
+  .link-card {
+    position: relative;
+    cursor: pointer;
+    transition:
+      border-color 150ms,
+      box-shadow 150ms,
+      background-color 150ms;
+  }
+  .link-card:not(tr):hover {
+    border-color: color-mix(in oklch, var(--primary) 45%, var(--border));
+    box-shadow: 0 4px 14px -6px color-mix(in oklch, var(--foreground) 25%, transparent);
+  }
+  .link-card:hover .link-card-target {
+    color: var(--primary);
+  }
+  .link-card:has(.link-card-target:focus-visible) {
+    outline: 3px solid color-mix(in oklch, var(--ring) 50%, transparent);
+    outline-offset: 2px;
+  }
+  tr.link-card:has(.link-card-target:focus-visible) {
+    outline-offset: -3px;
+  }
+  .link-card-target {
+    outline: none;
+  }
+  .link-card-target::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .link-card :is(a, button, input, select, textarea, label, summary):not(.link-card-target),
+  .link-card-ignore {
+    position: relative;
+    z-index: 1;
+  }
+  .link-card-ignore {
+    cursor: auto;
+  }
+}
 @keyframes skeleton-sweep {
   to {
     transform: translateX(100%);
@@ -152,20 +199,23 @@
 
 /*
  * View transitions between pages (React <ViewTransition>, Next.js guide
- * "Designing view transitions"). The header keeps still; the old content
+ * "Designing view transitions"). The header and side menu keep still; the old content
  * leaves quickly, the new content fades in and rises a few pixels.
  */
 ::view-transition {
   pointer-events: none;
 }
-::view-transition-group(site-header) {
+::view-transition-group(site-header),
+::view-transition-group(site-sidebar) {
   animation: none;
   z-index: 100;
 }
-::view-transition-old(site-header) {
+::view-transition-old(site-header),
+::view-transition-old(site-sidebar) {
   display: none;
 }
-::view-transition-new(site-header) {
+::view-transition-new(site-header),
+::view-transition-new(site-sidebar) {
   animation: none;
 }
 ::view-transition-old(.skeleton-exit),

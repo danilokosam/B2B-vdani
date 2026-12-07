@@ -20,12 +20,12 @@ export async function signOut(page: Page): Promise<void> {
   await expect(page).toHaveURL(/\/acceso$/);
 }
 
-/** Below 1280 px the main menu lives in the "Menú" side panel (see AppShell). */
-const MENU_IN_HEADER_FROM = 1280;
+/** Below 1024 px the main menu lives in the "Menú" panel; from 1024 px in the side menu (see AppShell). */
+const SIDE_MENU_FROM = 1024;
 
 /** The main menu, opening the side panel first on narrow screens. */
 export async function mainMenu(page: Page): Promise<Locator> {
-  if ((page.viewportSize()?.width ?? MENU_IN_HEADER_FROM) < MENU_IN_HEADER_FROM) {
+  if ((page.viewportSize()?.width ?? SIDE_MENU_FROM) < SIDE_MENU_FROM) {
     await page.getByRole("button", { name: "Abrir menú" }).click();
   }
   return page.getByRole("navigation", { name: "Principal" });

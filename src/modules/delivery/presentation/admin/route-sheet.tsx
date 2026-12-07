@@ -22,7 +22,7 @@ export function RouteSheet({ sheet, renderStatus }: { readonly sheet: Sheet; rea
             {group.orders.map((order) => {
               const address = order.deliveryAddress;
               return (
-                <li key={order.id} className="grid gap-1 p-3 sm:grid-cols-[1fr_auto]" data-testid="route-order">
+                <li key={order.id} className="link-card hover:bg-muted/50 grid gap-1 p-3 sm:grid-cols-[1fr_auto]" data-testid="route-order">
                   <div className="grid gap-0.5">
                     <p className="flex flex-wrap items-center gap-2">
                       <span className="font-medium">{order.customerBusinessName}</span>
@@ -34,7 +34,7 @@ export function RouteSheet({ sheet, renderStatus }: { readonly sheet: Sheet; rea
                     {address.instructions ? <p className="text-muted-foreground text-xs">{address.instructions}</p> : null}
                   </div>
                   <div className="text-sm sm:text-right">
-                    <Link href={`/admin/pedidos/${order.id}`} className="underline-offset-4 hover:underline">
+                    <Link href={`/admin/pedidos/${order.id}`} className="link-card-target font-medium">
                       {order.orderNumber}
                     </Link>
                     <p className="text-muted-foreground text-xs">

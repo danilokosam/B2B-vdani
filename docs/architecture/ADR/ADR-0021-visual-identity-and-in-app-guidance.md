@@ -2,6 +2,7 @@
 
 - **Status:** Accepted (product-owner request, 2026-12-06; between Milestones
   4 and 5)
+- **Note:** the "Responsive header" point is superseded by ADR-0025 (side menu, 2026-12-07).
 - **Date:** 2026-12-06
 
 ## Context

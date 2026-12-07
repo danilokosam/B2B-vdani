@@ -16,9 +16,9 @@ export function CustomerList({ customers }: { readonly customers: readonly Custo
     <>
       <ul className="grid gap-3 md:hidden">
         {customers.map((customer) => (
-          <li key={customer.id} className="rounded-lg border p-4">
+          <li key={customer.id} className="link-card bg-card rounded-lg border p-4">
             <div className="flex items-start justify-between gap-2">
-              <Link href={detailHref(customer.id)} className="font-medium underline-offset-4 hover:underline">
+              <Link href={detailHref(customer.id)} className="link-card-target font-medium">
                 {customer.businessName}
               </Link>
               <CustomerStatusBadge status={customer.status} />
@@ -46,9 +46,9 @@ export function CustomerList({ customers }: { readonly customers: readonly Custo
           </TableHeader>
           <TableBody>
             {customers.map((customer) => (
-              <TableRow key={customer.id}>
+              <TableRow key={customer.id} className="link-card">
                 <TableCell className="font-medium">
-                  <Link href={detailHref(customer.id)} className="underline-offset-4 hover:underline">
+                  <Link href={detailHref(customer.id)} className="link-card-target">
                     {customer.businessName}
                   </Link>
                 </TableCell>
