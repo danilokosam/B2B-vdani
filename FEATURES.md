@@ -19,6 +19,7 @@ Statuses: NOT STARTED · IN PROGRESS · COMPLETED · BLOCKED
 |---|---|---|
 | Palette and typeface | COMPLETED | Warm "obrador" palette with separate status colours (success, warning, info), WCAG AA text contrast; Figtree via `next/font` |
 | Help on every screen | COMPLETED | Title, one-sentence summary and "?" tips from `PAGE_HELP` on every page (unit test checks coverage and length); section descriptions |
+| Guided tour (pilot: `/admin/productos`) | COMPLETED | Driver.js walk of the page on the first visit and from «Ver recorrido»; steps skip what is not on screen; Spanish, light/dark, Esc; «i» on each product column explains the term (ADR-0029) | `src/shared/ui/lib/tour.test.ts`, `src/app/_components/page-tours.test.ts`, `tests/e2e/tour.spec.ts` |
 | Help popover | COMPLETED | Opens on hover (mouse) and on tap (phone); keyboard accessible; announced as "Ayuda: …" |
 | Home screens | COMPLETED | Admin home `/admin/inicio` (working day in four steps, one card per section; admins land here after sign-in); section cards on the active customer's `/cuenta` |
 | Main menu and header | COMPLETED | One-row header aligned with the content; full menu from 1280 px, "Menú" side panel with section explanations below; account button (initials) with sign-out; no horizontal overflow from 375 px |

@@ -143,7 +143,7 @@ rewrite them. Hosted secrets: `.env.hosted-*` only, never `.env.production*`.
   by the owner (side menu, cards, admin home; ADR-0025; light/dark
   palettes and theme button, ADR-0026; image caching and demo photos,
   ADR-0027; functions in Frankfurt and fewer database round trips,
-  ADR-0028).
+  ADR-0028; guided tour pilot on Productos, ADR-0029).
 - CI starts local Supabase with Storage (product images, ADR-0016).
 - Business decisions of 2026-12-06 recorded in ADR-0018, ADR-0019
   (configuration model, approved before M4) and DECISIONS.md;
