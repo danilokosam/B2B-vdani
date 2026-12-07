@@ -209,7 +209,9 @@ test("the admin sees today's figures on the home and the statistics by period", 
   await expect(period.getByRole("link", { name: "12 semanas" })).toHaveAttribute("aria-current", "page");
   await period.getByRole("link", { name: "4 semanas" }).click();
   await expect(period.getByRole("link", { name: "4 semanas" })).toHaveAttribute("aria-current", "page");
-  for (const name of ["Importe pedido por semana", "Productos más pedidos", "Mejores clientes", "Clientes a los que llamar"]) {
+  // Every block says what it shows, and how the figures are calculated is always on screen.
+  await expect(page.getByRole("complementary", { name: "Cómo se calculan estas cifras" })).toContainText("no lo entregado ni lo facturado");
+  for (const name of ["Importe pedido por semana", "Ya pedido para las próximas semanas", "Productos más pedidos", "Mejores clientes", "Clientes a los que llamar"]) {
     await expect(page.getByRole("region", { name })).toBeVisible();
   }
 });
