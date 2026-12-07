@@ -77,6 +77,11 @@ creates production administrators.
 
 ## 3. Deploying
 
+The functions run in Frankfurt (`fra1`, `vercel.json`), the same region as
+both Supabase projects (`eu-central-1`). Keep them together: each page makes
+several sequential database queries, and a distant region multiplies their
+latency (ADR-0028).
+
 1. Work on a branch; push it. Vercel builds a Preview deployment with the
    staging variables. The **Smoke checks (staging)** workflow runs when the
    deployment succeeds.
