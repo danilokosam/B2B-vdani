@@ -32,7 +32,38 @@ test("with nothing to prepare, the CSV cannot be downloaded and says why", async
   await expect(main.getByRole("link", { name: "Descargar CSV" })).toHaveCount(0);
   await expect(main.getByRole("button", { name: "Descargar CSV" })).toBeDisabled();
   await expect(main.getByText("No hay nada que descargar para este día.")).toBeVisible();
-  // «Ver» stays available to choose another day.
+});
+
+for (const { path, empty } of [
+  { path: "/admin/preparacion", empty: "No hay nada que preparar para este día." },
+  { path: "/admin/reparto", empty: "No hay pedidos para este día." },
+]) {
+  test(`${path}: with no data «Ver» is disabled until another day is chosen`, async ({ page }) => {
+    await page.goto(`${path}?fecha=2091-01-01`);
+    const main = page.getByRole("main");
+    const view = main.getByRole("button", { name: "Ver", exact: true });
+    await expect(main.getByText(empty)).toBeVisible();
+    await expect(view).toBeDisabled();
+    await expect(main.getByText("Elige otra fecha para ver otro día.")).toBeVisible();
+
+    await main.getByLabel("Fecha de entrega").fill("2091-01-02");
+    await expect(view).toBeEnabled();
+    // Back to the day already shown: nothing new to see.
+    await main.getByLabel("Fecha de entrega").fill("2091-01-01");
+    await expect(view).toBeDisabled();
+
+    await main.getByLabel("Fecha de entrega").fill("2091-01-02");
+    await view.click();
+    await expect(page).toHaveURL(new RegExp(`${path}\\?fecha=2091-01-02`));
+    await expect(view).toBeDisabled();
+  });
+}
+
+test("on the preparation sheet, ticking «pendientes» also enables «Ver»", async ({ page }) => {
+  await page.goto("/admin/preparacion?fecha=2091-01-01");
+  const main = page.getByRole("main");
+  await expect(main.getByRole("button", { name: "Ver", exact: true })).toBeDisabled();
+  await main.getByLabel("Incluir pedidos pendientes de confirmar").check();
   await expect(main.getByRole("button", { name: "Ver", exact: true })).toBeEnabled();
 });
 
