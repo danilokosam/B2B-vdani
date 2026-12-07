@@ -24,7 +24,8 @@ The manual is the detailed level of help.
    - the window and the PDF are both rendered from it, so they cannot
      disagree.
    - **Blocks:** text, numbered steps, lists, terms (statuses, buttons,
-     fields), screenshots, tips and frequent questions.
+     fields), screenshots, tips and frequent questions. Each answer says
+     why first, then lists the cases or the steps to follow.
 2. **Where it shows:**
    - `helpFor(route)` returns the route's manual and `PageHeader` shows
      «Manual» (book icon) next to «Ver recorrido»;
@@ -34,7 +35,9 @@ The manual is the detailed level of help.
 3. **Window:**
    - a Base UI `Dialog` (focus trap, Esc, title and description announced);
    - on a computer: contents on the side, with the section being read
-     highlighted;
+     highlighted. A section chosen in the contents is highlighted at once and
+     stays so while the window scrolls; at the end, the last section is
+     highlighted even if its heading cannot reach the top;
    - on a phone: full screen, with the contents at the top, the summary
      capped at two lines, and screenshots that open full size on tap.
 4. **PDF:**
