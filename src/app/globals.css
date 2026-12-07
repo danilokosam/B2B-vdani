@@ -385,3 +385,208 @@
     animation: none;
   }
 }
+
+/*
+ * Landing page (ADR-0032). CSS only. The hero order card runs a 12 s loop:
+ * Pendiente (0–3 s) → Confirmado (3–6 s, e-mail notice) → En reparto
+ * (6–9 s, the van crosses the road) → Entregado (9–12 s). Sections rise
+ * into view where scroll-driven animations exist. Reduced motion stops all
+ * of it and leaves the static picture: first status, every line, every
+ * section visible.
+ */
+.landing-grid {
+  background-image:
+    linear-gradient(to right, currentColor 1px, transparent 1px),
+    linear-gradient(to bottom, currentColor 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at 30% 40%, black, transparent 70%);
+}
+.landing-blob {
+  animation: landing-drift 20s ease-in-out infinite alternate;
+}
+.landing-blob-slow {
+  animation-duration: 28s;
+  animation-direction: alternate-reverse;
+}
+.landing-float {
+  animation: landing-float 6s ease-in-out infinite alternate;
+}
+.landing-rise {
+  animation: landing-rise 700ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--landing-delay, 0s) both;
+}
+.landing-line {
+  animation: landing-line 500ms ease-out var(--landing-delay, 0s) both;
+}
+.landing-status-pill:not(:first-child) {
+  opacity: 0;
+}
+.landing-status-pill {
+  animation: landing-status 12s ease-in-out calc(var(--i, 0) * 3s) infinite both;
+}
+.landing-road {
+  width: 0;
+  background: var(--primary);
+  animation: landing-road 12s ease-in-out infinite;
+}
+.landing-truck {
+  left: 0;
+  animation: landing-truck 12s ease-in-out infinite;
+}
+.landing-toast {
+  animation: landing-toast 12s ease-in-out infinite;
+}
+.landing-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.45) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: landing-shine 4.5s ease-in-out 1.5s infinite;
+  pointer-events: none;
+}
+@supports (animation-timeline: view()) {
+  .landing-reveal {
+    animation: landing-reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 5% cover 25%;
+  }
+  .landing-thread {
+    transform-origin: left;
+    animation: landing-thread linear both;
+    animation-timeline: view();
+    animation-range: entry 20% cover 45%;
+  }
+}
+
+@keyframes landing-drift {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    transform: translate(60px, 40px) scale(1.15);
+  }
+}
+@keyframes landing-float {
+  from {
+    transform: translateY(0) rotate(-1deg);
+  }
+  to {
+    transform: translateY(-10px) rotate(0.5deg);
+  }
+}
+@keyframes landing-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes landing-line {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes landing-status {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  3%,
+  22% {
+    opacity: 1;
+    transform: none;
+  }
+  25%,
+  100% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes landing-road {
+  0%,
+  50% {
+    width: 0;
+  }
+  75%,
+  100% {
+    width: 100%;
+  }
+}
+@keyframes landing-truck {
+  0%,
+  50% {
+    left: 0;
+  }
+  75%,
+  100% {
+    left: calc(100% - 2.25rem);
+  }
+}
+@keyframes landing-toast {
+  0%,
+  25% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  29%,
+  47% {
+    opacity: 1;
+    transform: none;
+  }
+  51%,
+  100% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+}
+@keyframes landing-shine {
+  0% {
+    transform: translateX(-120%);
+  }
+  40%,
+  100% {
+    transform: translateX(120%);
+  }
+}
+@keyframes landing-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes landing-thread {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-blob,
+  .landing-float,
+  .landing-rise,
+  .landing-line,
+  .landing-status-pill,
+  .landing-road,
+  .landing-truck,
+  .landing-toast,
+  .landing-reveal,
+  .landing-thread,
+  .landing-shine::after {
+    animation: none;
+  }
+}
