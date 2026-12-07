@@ -79,7 +79,16 @@ export function PageTour({ tour }: { readonly tour: Tour }) {
   }, [tour, key]);
 
   useEffect(() => {
-    const timer = hasSeen(key) ? undefined : window.setTimeout(() => void start(), START_DELAY_MS);
+    const timer = hasSeen(key)
+      ? undefined
+      : window.setTimeout(() => {
+          // Someone who already opened a window (such as the manual) is not interrupted;
+          // the tour stays unseen and starts on the next visit. Only a window on screen
+          // counts: the phone menu and the previous page stay in the DOM, hidden.
+          const windowOpen = [...document.querySelectorAll('[role="dialog"]')].some((element) => element.checkVisibility());
+          if (windowOpen) return;
+          void start();
+        }, START_DELAY_MS);
     return () => {
       window.clearTimeout(timer);
       // Leaving the page ends its tour.
