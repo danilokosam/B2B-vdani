@@ -235,6 +235,8 @@ export class FakeRouteCustomers implements RouteCustomerSource {
 /** Returns canned aggregates and records what was asked (the SQL is covered by integration tests). */
 export class FakeOrderStatistics implements OrderStatisticsRepository {
   weeks: readonly WeekTotal[] = [];
+  /** Answers for ranges starting on a given Monday (e.g. upcoming weeks); otherwise `weeks`. */
+  readonly weeksByFrom = new Map<string, readonly WeekTotal[]>();
   formats: readonly FormatTotal[] = [];
   customers: readonly CustomerTotal[] = [];
   lastOrders: readonly CustomerLastOrder[] = [];
@@ -245,7 +247,7 @@ export class FakeOrderStatistics implements OrderStatisticsRepository {
 
   async weeklyTotals(_actor: Actor, range: DateRange): Promise<readonly WeekTotal[]> {
     this.ranges.push(range);
-    return this.weeks;
+    return this.weeksByFrom.get(range.from.toString()) ?? this.weeks;
   }
   async topFormats(_actor: Actor, range: DateRange, limit: number): Promise<readonly FormatTotal[]> {
     this.ranges.push(range);

@@ -11,6 +11,8 @@ export const DEFAULT_STATISTICS_WEEKS: StatisticsWeeks = 12;
 export const INACTIVE_AFTER_DAYS = 30;
 export const STATISTICS_TOP_LIMIT = 10;
 export const INACTIVE_CUSTOMERS_LIMIT = 20;
+/** About three months ahead: longer than the longest delivery horizon allowed (90 days). */
+export const UPCOMING_WEEKS = 13;
 
 /** A URL parameter is never an error here: anything unexpected shows the default period. */
 export function parseWeeks(value: unknown): StatisticsWeeks {
@@ -35,6 +37,15 @@ export function statisticsPeriod(today: LocalDate, weeks: number): StatisticsPer
   const current = weekStartOf(today);
   const weekStarts = Array.from({ length: weeks }, (_, index) => current.addDays(-7 * (weeks - 1 - index)));
   return { from: weekStarts[0] ?? current, to: current.addDays(6), weekStarts };
+}
+
+/**
+ * The `weeks` ISO weeks after the current one. Orders due then are already
+ * placed but kept apart from the history, so a period never mixes what has
+ * happened with what is still to come (ADR-0031).
+ */
+export function upcomingPeriod(today: LocalDate, weeks: number): StatisticsPeriod {
+  return statisticsPeriod(today.addDays(7 * weeks), weeks);
 }
 
 export interface WeekTotal {
