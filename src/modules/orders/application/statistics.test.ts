@@ -47,9 +47,11 @@ describe("getOrderStatistics", () => {
     expect(result.value.from.toString()).toBe("2026-09-21");
     expect(result.value.to.toString()).toBe("2026-12-13");
     expect(result.value.weekly).toHaveLength(12);
-    expect(statistics.ranges.map((range) => `${range.from.toString()}..${range.to.toString()}`)).toEqual(
-      Array(3).fill("2026-09-21..2026-12-13"),
-    );
+    expect(result.value.currentWeek.toString()).toBe("2026-12-07");
+    const asked = statistics.ranges.map((range) => `${range.from.toString()}..${range.to.toString()}`);
+    expect(asked.filter((range) => range === "2026-09-21..2026-12-13")).toHaveLength(3);
+    // Orders already placed for later weeks: 13 weeks from next Monday.
+    expect(asked).toContain("2026-12-14..2027-03-14");
   });
 
   it("fills empty weeks and totals the period exactly", async () => {
@@ -64,6 +66,24 @@ describe("getOrderStatistics", () => {
     expect(result.value.totals.orderCount).toBe(3);
     // 150.01 / 3 = 50.0033… → 50.00
     expect(result.value.totals.averageOrder?.cents).toBe(5_000n);
+  });
+
+  it("shows orders already placed for later weeks apart, only the weeks that have some", async () => {
+    statistics.weeksByFrom.set("2026-12-14", [
+      { weekStart: day("2026-12-14"), net: Money.fromCents(7_000), orderCount: 2 },
+      { weekStart: day("2026-12-28"), net: Money.fromCents(1_000), orderCount: 1 },
+    ]);
+    const result = await useCase()(admin, {});
+    if (!result.ok) throw new Error(result.error.code);
+    expect(result.value.upcoming.from.toString()).toBe("2026-12-14");
+    expect(result.value.upcoming.weeks.map((week) => [week.weekStart.toString(), week.net.cents])).toEqual([
+      ["2026-12-14", 7_000n],
+      ["2026-12-28", 1_000n],
+    ]);
+    expect(result.value.upcoming.net.cents).toBe(8_000n);
+    expect(result.value.upcoming.orderCount).toBe(3);
+    // Never mixed into the period's totals.
+    expect(result.value.totals.net.isZero()).toBe(true);
   });
 
   it("has no average order when the period has no orders", async () => {

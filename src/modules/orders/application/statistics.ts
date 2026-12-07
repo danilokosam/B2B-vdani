@@ -15,6 +15,8 @@ import {
   parseWeeks,
   STATISTICS_TOP_LIMIT,
   statisticsPeriod,
+  UPCOMING_WEEKS,
+  upcomingPeriod,
   weekStartOf,
   type StatisticsWeeks,
   type WeekTotal,
@@ -32,6 +34,8 @@ export interface OrderStatisticsView {
   readonly weeks: StatisticsWeeks;
   readonly from: LocalDate;
   readonly to: LocalDate;
+  /** Monday of the current week: it is still running, so its figures can grow. */
+  readonly currentWeek: LocalDate;
   readonly weekly: readonly WeekTotal[];
   readonly totals: {
     readonly net: Money;
@@ -42,6 +46,15 @@ export interface OrderStatisticsView {
   readonly formats: readonly FormatTotal[];
   readonly customers: readonly CustomerTotal[];
   readonly inactiveCustomers: readonly InactiveCustomer[];
+  /** Orders already placed for the weeks after the current one; not in `totals`. */
+  readonly upcoming: {
+    readonly from: LocalDate;
+    readonly to: LocalDate;
+    /** Only the weeks that have orders. */
+    readonly weeks: readonly WeekTotal[];
+    readonly net: Money;
+    readonly orderCount: number;
+  };
 }
 
 export interface OrderHighlightsView {
@@ -72,10 +85,12 @@ export function makeGetOrderStatistics(deps: StatisticsDeps & { readonly custome
     const { weeks } = parsed.value;
     const today = zonedNow(deps.clock.now(), deps.timeZone).date;
     const period = statisticsPeriod(today, weeks);
+    const later = upcomingPeriod(today, UPCOMING_WEEKS);
 
     // Independent reads in parallel: each is one short transaction (ADR-0028).
-    const [weekRows, formats, customers, inactiveCustomers] = await Promise.all([
+    const [weekRows, upcomingRows, formats, customers, inactiveCustomers] = await Promise.all([
       deps.statistics.weeklyTotals(actor.value, period),
+      deps.statistics.weeklyTotals(actor.value, later),
       deps.statistics.topFormats(actor.value, period, STATISTICS_TOP_LIMIT),
       deps.statistics.topCustomers(actor.value, period, STATISTICS_TOP_LIMIT),
       (async () => {
@@ -94,15 +109,24 @@ export function makeGetOrderStatistics(deps: StatisticsDeps & { readonly custome
     const net = Money.sum(weekly.map((week) => week.net));
     const orderCount = weekly.reduce((sum, week) => sum + week.orderCount, 0);
     const averageOrder = orderCount > 0 ? Money.fromCents(divideRoundHalfUp(net.cents, BigInt(orderCount))) : null;
+    const upcomingWeeks = fillWeeks(later, upcomingRows).filter((week) => week.orderCount > 0);
     return ok({
       weeks,
       from: period.from,
       to: period.to,
+      currentWeek: weekStartOf(today),
       weekly,
       totals: { net, orderCount, averageOrder },
       formats,
       customers,
       inactiveCustomers,
+      upcoming: {
+        from: later.from,
+        to: later.to,
+        weeks: upcomingWeeks,
+        net: Money.sum(upcomingWeeks.map((week) => week.net)),
+        orderCount: upcomingWeeks.reduce((sum, week) => sum + week.orderCount, 0),
+      },
     });
   };
 }

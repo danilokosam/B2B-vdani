@@ -48,6 +48,7 @@ Do not implement until confirmed.
 | 10 | **Shared image cache (optional)** | `'use cache: remote'` would download each image from the bucket once for everyone, not once per browser. Check Vercel's cost and entry size limits first (ADR-0027) |
 | 11 | **Staging URL on a custom domain** | Today `b2b-vdani-staging.vercel.app` follows the `staging` branch (OPERATIONS.md §1). When a domain is bought, consider `staging.<domain>`; any change is made in Vercel → Domains |
 | 12 | **Option: switch tours off** | Every signed-in screen has a tour that starts on its first visit (ADR-0030). If users find it too much, add a «no mostrar más recorridos» choice; the replay button would stay |
+| 13 | **Statistics, next steps (ADR-0031)** | Delivered amounts from delivery notes once the pricing basis for variable weight is confirmed (MILESTONE pending question 1); small charts on the customer and product detail screens; amounts per route; CSV export |
 
 ## 4. Accepted risks to re-check
 

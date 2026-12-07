@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LocalDate } from "@/shared/kernel/local-date";
 import { Money } from "@/shared/kernel/money";
-import { changeBasisPoints, fillWeeks, parseWeeks, statisticsPeriod, weekStartOf } from "./statistics";
+import { changeBasisPoints, fillWeeks, parseWeeks, statisticsPeriod, upcomingPeriod, weekStartOf } from "./statistics";
 
 const day = (iso: string) => {
   const parsed = LocalDate.parse(iso);
@@ -31,6 +31,15 @@ describe("statisticsPeriod", () => {
     expect(period.from.toString()).toBe("2026-11-16");
     expect(period.to.toString()).toBe("2026-12-13");
     expect(period.weekStarts.map(String)).toEqual(["2026-11-16", "2026-11-23", "2026-11-30", "2026-12-07"]);
+  });
+});
+
+describe("upcomingPeriod", () => {
+  it("starts next Monday and never overlaps the current week", () => {
+    const period = upcomingPeriod(day("2026-12-13"), 3); // a Sunday
+    expect(period.from.toString()).toBe("2026-12-14");
+    expect(period.to.toString()).toBe("2027-01-03");
+    expect(period.weekStarts.map(String)).toEqual(["2026-12-14", "2026-12-21", "2026-12-28"]);
   });
 });
 
