@@ -35,7 +35,7 @@ async function SheetContent({ searchParams }: { searchParams: Promise<Record<str
     <AppShell session={session}>
       <div className="grid gap-6">
         <PageHeader title="Hoja de reparto" {...helpFor("/admin/reparto")} />
-        <form method="get" className="grid gap-3 sm:grid-cols-[200px_auto] sm:items-end">
+        <form method="get" data-tour="filters" className="grid gap-3 sm:grid-cols-[200px_auto] sm:items-end">
           <TextField name="fecha" type="date" label="Fecha de entrega" defaultValue={result.ok ? result.value.date.toString() : date} />
           <Button type="submit" className="justify-self-start">
             Ver
@@ -44,7 +44,9 @@ async function SheetContent({ searchParams }: { searchParams: Promise<Record<str
         {result.ok ? (
           <>
             <p className="font-medium first-letter:uppercase">{formatLongDate(result.value.date)}</p>
-            <RouteSheet sheet={result.value} renderStatus={(status) => (isOrderStatus(status) ? <OrderStatusBadge status={status} /> : null)} />
+            <div data-tour="route-sheet">
+              <RouteSheet sheet={result.value} renderStatus={(status) => (isOrderStatus(status) ? <OrderStatusBadge status={status} /> : null)} />
+            </div>
           </>
         ) : (
           <p role="alert" className="text-destructive text-sm">

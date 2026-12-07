@@ -52,7 +52,7 @@ async function OrdersContent({ searchParams }: { searchParams: Promise<SearchPar
     <AppShell session={session}>
       <div className="grid gap-6">
         <PageHeader title="Pedidos" {...helpFor("/admin/pedidos")} />
-        <form method="get" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_180px_170px_180px_auto] lg:items-end">
+        <form method="get" data-tour="filters" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_180px_170px_180px_auto] lg:items-end">
           <TextField name="q" type="search" label="Buscar" placeholder="Cliente o número de pedido" defaultValue={filters.search} />
           <SelectField
             name="status"
@@ -71,7 +71,9 @@ async function OrdersContent({ searchParams }: { searchParams: Promise<SearchPar
           </p>
         ) : null}
         <p className="text-muted-foreground text-sm">{content.total === 1 ? "1 pedido" : `${content.total} pedidos`}</p>
-        <AdminOrderList orders={content.items} />
+        <div data-tour="order-list">
+          <AdminOrderList orders={content.items} />
+        </div>
         {totalPages > 1 ? (
           <nav aria-label="Paginación" className="flex items-center justify-between text-sm">
             {currentPage > 1 ? <Link href={pageHref(currentPage - 1)}>← Anterior</Link> : <span />}

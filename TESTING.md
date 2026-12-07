@@ -66,7 +66,10 @@ Smoke checks (`scripts/lib/smoke-checks.ts`, unit tested) also run in
   and products (unique emails, tax ids and SKUs per run and project), so runs
   never depend on existing data. Journeys: `customer-onboarding.spec.ts`
   (M1), `catalog-pricing.spec.ts` (M2), `ordering.spec.ts` (M3), `admin-operations.spec.ts` (M4),
-  `guidance.spec.ts` (home screen and help). Journeys
+  `guidance.spec.ts` (home screen and help), `tour.spec.ts` (guided tours). Every
+  journey starts with all guided tours seen (`support/tours.ts`), since a
+  tour starting on a first visit would cover the page; the tour tests
+  unmark only the tours they check. Journeys
   never change the shared delivery settings or price display; company data
   is filled in only when empty; blackout dates use far-future,
   per-project dates and are removed again.

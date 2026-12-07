@@ -37,21 +37,23 @@ async function CatalogContent({ searchParams }: { searchParams: Promise<Record<s
           title="Catálogo"
           {...helpFor("/catalogo")}
           actions={
-            <Link href="/carrito" className={buttonVariants({ variant: "outline" })}>
+            <Link href="/carrito" className={buttonVariants({ variant: "outline" })} data-tour="cart-link">
               <ShoppingCart aria-hidden />
               Ver carrito
             </Link>
           }
         />
-        <p className="bg-accent/60 text-accent-foreground rounded-lg px-3 py-2 text-sm">
+        <p className="bg-accent/60 text-accent-foreground rounded-lg px-3 py-2 text-sm" data-tour="price-note">
           {priceDisplay === "VAT_INCLUSIVE" ? "Precios de tu tarifa, IVA incluido." : "Precios de tu tarifa, sin IVA."} El IVA se indica en cada producto.
         </p>
-        <form method="get" role="search" className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+        <form method="get" role="search" data-tour="filters" className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
           <TextField name="q" type="search" label="Buscar producto" placeholder="Nombre o referencia" defaultValue={search} />
           <Button type="submit">Buscar</Button>
         </form>
         {result.ok ? (
-          <CatalogGrid products={result.value} priceDisplay={priceDisplay} renderAction={renderAddToCart} />
+          <div data-tour="product-list">
+            <CatalogGrid products={result.value} priceDisplay={priceDisplay} renderAction={renderAddToCart} />
+          </div>
         ) : (
           <p role="alert" className="text-destructive text-sm">
             Revisa la búsqueda.

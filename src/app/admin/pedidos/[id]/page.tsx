@@ -49,7 +49,7 @@ async function OrderContent({ params }: { params: Promise<{ id: string }> }) {
       <article className="grid gap-6">
         <BackLink href="/admin/pedidos">Pedidos</BackLink>
         <PageHeader title={`Pedido ${order.orderNumber}`} {...helpFor("/admin/pedidos/[id]")} meta={<OrderStatusBadge status={order.status} />} />
-        <dl className="grid gap-3 text-sm sm:grid-cols-2">
+        <dl className="grid gap-3 text-sm sm:grid-cols-2" data-tour="order-summary">
           <div>
             <dt className="text-muted-foreground">Cliente</dt>
             <dd>

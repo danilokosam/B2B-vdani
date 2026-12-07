@@ -61,7 +61,9 @@ async function AccountContent() {
           </Alert>
         ) : null}
         {status === "ACTIVE" ? (
-          <SectionCards items={[...CUSTOMER_SHOPPING, CUSTOMER_PROFILE]} />
+          <div data-tour="shortcuts">
+            <SectionCards items={[...CUSTOMER_SHOPPING, CUSTOMER_PROFILE]} />
+          </div>
         ) : (
           <Link href="/cuenta/perfil" className={buttonVariants({ variant: "outline", className: "justify-self-start" })}>
             Ver mis datos

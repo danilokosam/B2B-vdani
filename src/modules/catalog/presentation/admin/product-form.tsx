@@ -24,19 +24,20 @@ export function ProductForm({ action, product, submitLabel }: ProductFormProps) 
     <form action={formAction} className="grid gap-4" noValidate>
       <FormMessage state={state} />
       <div className="grid gap-4 sm:grid-cols-[200px_1fr]">
-        <TextField name="sku" label="Referencia (SKU)" autoCapitalize="characters" defaultValue={value("sku", product?.sku)} error={state.fieldErrors?.sku} required />
+        <TextField name="sku" label="Referencia (SKU)" data-tour="sku" autoCapitalize="characters" defaultValue={value("sku", product?.sku)} error={state.fieldErrors?.sku} required />
         <TextField name="name" label="Nombre" defaultValue={value("name", product?.name)} error={state.fieldErrors?.name} required />
       </div>
       <TextAreaField name="description" label="Descripción (opcional)" defaultValue={value("description", product?.description)} error={state.fieldErrors?.description} />
       <SelectField
         name="vatRateBp"
         label="IVA"
+        data-tour="vat"
         options={VAT_OPTIONS}
         defaultValue={value("vatRateBp", product ? String(product.vatRateBp) : "1000")}
         error={state.fieldErrors?.vatRateBp}
         className="sm:max-w-48"
       />
-      <CheckboxField key={String(available)} name="isAvailable" label="Disponible para pedidos" defaultChecked={available} />
+      <CheckboxField key={String(available)} name="isAvailable" label="Disponible para pedidos" data-tour="available" defaultChecked={available} />
       <SubmitButton pendingLabel="Guardando…" className="justify-self-start">
         {submitLabel}
       </SubmitButton>
